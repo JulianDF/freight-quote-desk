@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>__PAGE_TITLE__ · __BRAND_TITLE__</title>
+<style>
+__BRAND_CSS__
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+a { color: var(--accent); }
+header.top { display: flex; align-items: center; gap: 18px; padding: 10px 20px; background: var(--panel); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+header.top .brand { font-weight: 700; } header.top .brand span { color: var(--muted); font-weight: 500; }
+header.top .spacer { flex: 1; }
+main { max-width: 980px; margin: 20px auto; padding: 0 20px 60px; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; margin-bottom: 16px; }
+.panel > h3 { margin: 0; padding: 10px 14px; font-size: 13px; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); border-bottom: 1px solid var(--line); background: var(--soft); border-radius: 10px 10px 0 0; }
+.panel .body { padding: 12px 14px; }
+.muted { color: var(--muted); } .small { font-size: 12px; }
+table { border-collapse: collapse; width: 100%; } td, th { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.btn { border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 7px; padding: 7px 12px; cursor: pointer; font: inherit; text-decoration: none; display: inline-block; }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; align-items: center; }
+.msg { border-radius: 8px; padding: 8px 12px; margin-bottom: 14px; }
+.msg.ok { background: var(--ready-bg); color: var(--ready); } .msg.err { background: var(--unread-bg); color: var(--unread); }
+.msg.warn { background: var(--warn-bg); color: var(--warn-ink); }
+.sev-error { color: var(--unread); font-weight: 600; } .sev-warning { color: var(--warn-ink); }
+.hidden { display: none; }
+</style>
+</head>
+<body>
+__DEMO_BANNER__
+<header class="top">
+  <div class="brand">__BRAND_LOGO__ __BRAND_COMPANY__ <span>· __BRAND_PRODUCT__</span></div>
+  <a class="btn" href="/">← Desk</a> <a class="btn" href="/admin/branding">Branding</a>
+  <div class="spacer"></div>
+  <span class="muted small">__USER__</span>
+</header>
+<main>
+  <h2>Rate sheets</h2>
+  <p class="muted">Prices come only from these sheets. Upload your rate workbook (.xlsx): it is checked first, and you see every error and warning with its sheet and row. Nothing is imported until you confirm, and nothing is written while any error remains. Sheet types in the workbook replace the current files of the same type; other sheets stay as they are. See docs/rate-sheets.md for the layout.</p>
+  <div id="msg" class="msg hidden"></div>
+  <div class="panel"><h3>In use now</h3><div class="body" id="current"></div></div>
+  <div class="panel"><h3>Upload a workbook</h3><div class="body">
+    <input type="file" id="workbook" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+    <div class="actions"><button class="btn" id="checkBtn">Check workbook</button><button class="btn primary" id="importBtn" disabled>Import these rate sheets</button><span class="small muted" id="importNote"></span></div>
+  </div></div>
+  <div class="panel hidden" id="reportPanel"><h3>Check result</h3><div class="body" id="report"></div></div>
+</main>
+<script>
+"use strict";
+const CSRF = __CSRF_JSON__;
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $ = id => document.getElementById(id);
+let state = null, checked = null;
+function show(text, kind) { const m = $("msg"); m.textContent = text; m.className = "msg " + kind; }
+async function call(path, file) {
+  let body;
+  if (file) { body = new FormData(); body.append("workbook", file, file.name); }
+  const res = await fetch(path, {method: file ? "POST" : "GET", credentials: "same-origin", headers: file ? {"X-CSRF-Token": CSRF} : {}, body});
+  if (res.status === 401) { location.href = "/login"; return null; }
+  const out = await res.json().catch(() => ({}));
+  if (!res.ok && !out.report) { show(out.detail || `The server refused this (${res.status}).`, "err"); return null; }
+  return out;
+}
+function renderState(st) {
+  state = st;
+  const s = st.status, names = {groupage: "Road groupage", ftl: "Road FTL", fcl: "Sea FCL", lcl: "Sea LCL", surcharges: "Surcharges and fees", distances: "Distances"};
+  const rows = Object.keys(names).map(k => `<tr><td>${names[k]}</td><td>${s.files[k] ? esc(s.files[k]) : `<span class="${["groupage", "surcharges", "distances"].includes(k) ? "sev-error" : "muted"}">missing${["ftl", "fcl", "lcl"].includes(k) ? ": no rates for this service" : ""}</span>`}</td></tr>`).join("");
+  const last = st.last_import ? `<p class="small muted">Last import: ${esc(st.last_import.source_workbook)}, ${esc(st.last_import.imported_at)}.</p>` : "";
+  const problems = s.problems.length ? `<div class="msg err">${s.problems.map(esc).join("<br>")}</div>` : "";
+  $("current").innerHTML = `${problems}<table>${rows}</table>${last}`;
+  $("importNote").textContent = st.import_allowed ? "" : st.import_refused;
+}
+function renderReport(rep) {
+  const issues = [...rep.errors, ...rep.warnings];
+  const where = i => [i.sheet && `sheet ${i.sheet}`, i.row && `row ${i.row}`, i.column && `column ${i.column}`].filter(Boolean).join(", ");
+  const files = Object.entries(rep.files).map(([f, n]) => `<tr><td>${esc(f)}</td><td>${n} rows</td></tr>`).join("");
+  const sheets = rep.sheets.map(s => `<tr><td>${esc(s.name)}${s.visible ? "" : " (hidden)"}</td><td>${esc(s.type || "not recognised")}</td><td>${s.header_row ? "header on row " + s.header_row : ""}</td><td>${s.rows} rows</td></tr>`).join("");
+  $("report").innerHTML = `
+    <div class="msg ${rep.ok ? (rep.warnings.length ? "warn" : "ok") : "err"}">${rep.ok ? (rep.written ? "Imported." : "No errors.") + (rep.warnings.length ? ` ${rep.warnings.length} warning(s) below.` : "") : `${rep.errors.length} error(s): nothing was written.`}</div>
+    <h4>Sheets found</h4><table>${sheets}</table>
+    ${files ? `<h4>Files ${rep.written ? "written" : "to be written"}</h4><table>${files}</table>` : ""}
+    ${issues.length ? `<h4>Errors and warnings</h4><table><tr><th>Severity</th><th>Where</th><th>Message</th></tr>${issues.slice(0, 500).map(i => `<tr><td class="sev-${i.severity}">${esc(i.severity)}</td><td>${esc(where(i))}</td><td>${esc(i.message)}</td></tr>`).join("")}</table>${issues.length > 500 ? `<p class="small muted">${issues.length - 500} more not shown.</p>` : ""}` : ""}`;
+  $("reportPanel").classList.remove("hidden");
+}
+$("workbook").onchange = () => { checked = null; $("importBtn").disabled = true; };
+$("checkBtn").onclick = async () => {
+  const file = $("workbook").files[0];
+  if (!file) return show("Choose an .xlsx workbook first.", "err");
+  $("msg").className = "msg hidden";
+  const out = await call("/api/rate-sheets/check", file);
+  if (!out) return;
+  renderState(out); renderReport(out.report);
+  checked = out.report.ok ? file : null;
+  $("importBtn").disabled = !(checked && state.import_allowed);
+};
+$("importBtn").onclick = async () => {
+  if (!checked || !confirm("Import these rate sheets? New quotes will be priced from them. Quotes already drafted keep their prices.")) return;
+  const out = await call("/api/rate-sheets/import", checked);
+  if (!out) return;
+  renderState(out); renderReport(out.report);
+  if (out.report.written) show("Imported. New requests are priced from these sheets.", "ok");
+  checked = null; $("importBtn").disabled = true;
+};
+call("/api/rate-sheets").then(st => st && renderState(st));
+</script>
+</body>
+</html>

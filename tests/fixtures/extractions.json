@@ -1,0 +1,75 @@
+{
+  "_note": "Hand-written extractions for five emails of the synthetic demo inbox, used to build and test the page without a model. Not model output, not ground truth.",
+  "extractions": [
+    {
+      "email_id": "E0004",
+      "kind": "quote_request",
+      "language": "en",
+      "service": "groupage",
+      "origin_city": {"value": "Brescia", "source": "body", "quote": "Pick-up: 25121 Brescia"},
+      "destination_city": {"value": "Milan", "source": "body", "quote": "20121 Milan, IT"},
+      "destination_country": {"value": "IT", "source": "body", "quote": "20121 Milan, IT"},
+      "pickup_date": {"value": "2026-09-10", "source": "body", "quote": "Ready for pick-up: 10 Sep"},
+      "pieces": {"value": 6, "source": "body", "quote": "Packages: 6 pallets"},
+      "gross_weight_kg": {"value": 2112, "source": "E0004_packing_list.xlsx!H12", "quote": "H12=2112"},
+      "dimensions": {
+        "value": [
+          {"count": 1, "length_cm": 120, "width_cm": 80, "height_cm": 160},
+          {"count": 1, "length_cm": 120, "width_cm": 100, "height_cm": 140},
+          {"count": 1, "length_cm": 120, "width_cm": 80, "height_cm": 160},
+          {"count": 1, "length_cm": 120, "width_cm": 80, "height_cm": 200},
+          {"count": 1, "length_cm": 120, "width_cm": 100, "height_cm": 120},
+          {"count": 1, "length_cm": 120, "width_cm": 80, "height_cm": 180}
+        ],
+        "source": "E0004_packing_list.xlsx!E5:G10",
+        "quote": "E5=120 | F5=80 | G5=160 … E6=120 | F6=100 | G6=140 … E7=120 | F7=80 | G7=160 … E8=120 | F8=80 | G8=200 … E9=120 | F9=100 | G9=120 … E10=120 | F10=80 | G10=180"
+      },
+      "commodity": {"value": "toys", "source": "body", "quote": "Goods: toys"}
+    },
+    {
+      "email_id": "E0067",
+      "kind": "quote_request",
+      "language": "de",
+      "service": "fcl",
+      "port_of_loading": {"value": "Shanghai", "source": "body", "quote": "Verladehafen: Shanghai"},
+      "destination_city": {"value": "Regensburg", "source": "body", "quote": "Zustellung: Regensburg (DE)"},
+      "destination_country": {"value": "DE", "source": "body", "quote": "Zustellung: Regensburg (DE)"},
+      "port_of_discharge": {"value": "Hamburg", "source": "body", "quote": "über Hamburg"},
+      "pickup_date": {"value": "2026-09-19", "source": "body", "quote": "Ware bereit ab: 19.09.2026"},
+      "containers": {"value": [{"type": "40HC", "count": 1}], "source": "body", "quote": "Equipment: 1 x 40HC"},
+      "gross_weight_kg": {"value": 20138, "source": "body", "quote": "Bruttogewicht: 20.138 kg"},
+      "commodity": {"value": "Harz in Fässern", "source": "body", "quote": "Ware: Harz in Fässern"}
+    },
+    {
+      "email_id": "E0013",
+      "kind": "quote_request",
+      "language": "en",
+      "service": "groupage",
+      "origin_city": {"value": "Bergamo", "source": "body", "quote": "24121 Bergamo, IT"},
+      "origin_country": {"value": "IT", "source": "body", "quote": "24121 Bergamo, IT"},
+      "destination_city": {"value": "Barcelona", "source": "body", "quote": "08001 Barcelona, ES"},
+      "destination_country": {"value": "ES", "source": "body", "quote": "08001 Barcelona, ES"},
+      "pickup_date": {"value": "2026-09-13", "source": "body", "quote": "ready 2026-09-13"},
+      "pieces": {"value": 1, "source": "body", "quote": "Packages: 1 pallet"},
+      "dimensions": {"value": [{"count": 1, "length_cm": 120, "width_cm": 100, "height_cm": 140}],
+                     "source": "body", "quote": "Dimensions: 1 x 120x100x140 cm"},
+      "gross_weight_kg": {"value": 251, "source": "body", "quote": "Gross weight: 251 kg"},
+      "dangerous_goods": {"value": true, "source": "body", "quote": "Dangerous goods: UN3480, class 9"},
+      "un_number": {"value": "UN3480", "source": "body", "quote": "UN3480"},
+      "adr_class": {"value": "9", "source": "body", "quote": "class 9"},
+      "commodity": {"value": "lithium-ion batteries", "source": "body", "quote": "lithium-ion batteries"},
+      "tail_lift": {"value": true, "source": "body", "quote": "tail lift needed at delivery"}
+    },
+    {
+      "email_id": "E0032",
+      "kind": "quote_request",
+      "language": "en",
+      "unreadable_reason": "the only shipment details are in a scanned attachment (E0032_scan.pdf) that is illegible"
+    },
+    {
+      "email_id": "E0002",
+      "kind": "carrier_offer",
+      "language": "en"
+    }
+  ]
+}

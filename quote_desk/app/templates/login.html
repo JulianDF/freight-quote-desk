@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in · __BRAND_TITLE__</title>
+<style>
+__BRAND_CSS__
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.box { max-width: 380px; margin: 12vh auto 0; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 26px; }
+h1 { font-size: 20px; margin: 0 0 2px; }
+.muted { color: var(--muted); }
+label { display: block; margin: 14px 0 4px; font-weight: 600; }
+input { width: 100%; font: inherit; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; }
+button { margin-top: 18px; width: 100%; font: inherit; font-weight: 600; border: 1px solid var(--accent); background: var(--accent); color: var(--accent-ink); border-radius: 7px; padding: 9px 12px; cursor: pointer; }
+.error { background: var(--unread-bg); color: var(--unread); border-radius: 8px; padding: 8px 12px; margin-top: 14px; }
+.hint { background: var(--warn-bg); color: var(--warn-ink); border-radius: 8px; padding: 8px 12px; margin-top: 14px; font-size: 13px; }
+</style>
+</head>
+<body>
+__DEMO_BANNER__
+<form class="box" method="post" action="/login">
+  <h1>__BRAND_LOGO__ __BRAND_COMPANY__</h1>
+  <div class="muted">__BRAND_PRODUCT__ · sign in</div>
+  __LOGIN_HINT__
+  __LOGIN_ERROR__
+  <input type="hidden" name="csrf" value="__CSRF__">
+  <label for="username">User</label>
+  <input id="username" name="username" autocomplete="username" required autofocus value="__USERNAME__">
+  <label for="password">Password</label>
+  <input id="password" name="password" type="password" autocomplete="current-password" required>
+  <button type="submit">Sign in</button>
+</form>
+</body>
+</html>

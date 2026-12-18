@@ -1,0 +1,20 @@
+code,description,applies_to,amount,unit,valid_from,valid_to
+FUEL_ROAD,Road fuel surcharge on freight,road,16.0,percent of freight,2026-09-01,2026-09-30
+FUEL_ROAD_AUG,Road fuel surcharge on freight,road,16.5,percent of freight,2026-08-01,2026-08-31
+ADR_GROUPAGE,"Dangerous goods surcharge, groupage",road groupage,65,EUR per shipment,2026-07-01,2026-12-31
+ADR_FTL,"Dangerous goods surcharge, full truck",road FTL,150,EUR per shipment,2026-07-01,2026-12-31
+TAIL_LIFT,Tail-lift delivery,road,45,EUR per shipment,2026-07-01,2026-12-31
+PRIVATE,Delivery to private address,road,35,EUR per shipment,2026-07-01,2026-12-31
+THC_20GP,Destination terminal handling,sea FCL,245,EUR per container,2026-01-01,2026-12-31
+THC_40,"Destination terminal handling, 40GP and 40HC",sea FCL,285,EUR per container,2026-01-01,2026-12-31
+DOC,Documentation fee,sea,65,EUR per shipment,2026-01-01,2026-12-31
+CUSTOMS,Import customs clearance,sea,95,EUR per shipment,2026-01-01,2026-12-31
+ORIGIN_EXW,Origin pick-up and export clearance (EXW and FCA only),sea FCL,280,USD per container,2026-01-01,2026-12-31
+ORIGIN_EXW_LCL,Origin pick-up and export clearance (EXW and FCA only),sea LCL,168,USD per shipment,2026-01-01,2026-12-31
+ORIGIN_DOCS,Origin documentation (EXW and FCA only),sea FCL,95,USD per shipment,2026-01-01,2026-12-31
+HAZ_SEA_FCL,Dangerous goods surcharge,sea FCL,180,EUR per container,2026-01-01,2026-12-31
+HAZ_SEA_LCL,Dangerous goods surcharge,sea LCL,95,EUR per shipment,2026-01-01,2026-12-31
+CFS,Destination CFS handling,sea LCL,38,"EUR per W/M, minimum 75",2026-01-01,2026-12-31
+HAULAGE_KM,Container haulage port to door,sea FCL,2.11,EUR per km per container,2026-07-01,2026-09-30
+HAULAGE_MIN,"Container haulage port to door, minimum",sea FCL,388,EUR per container,2026-07-01,2026-09-30
+EURUSD,Conversion rate used for quoting,sea,1.16,USD per EUR,2026-01-01,2026-12-31

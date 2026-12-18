@@ -1,0 +1,1137 @@
+lane_id,origin_city,origin_country,destination_city,destination_country,carrier,distance_km,rate_eur_excl_fuel,transit_days,valid_from,valid_to
+FTL0001,Munich,DE,Augsburg,DE,Brennerline Trans GmbH,72,540,1,2026-07-01,2026-09-30
+FTL0002,Munich,DE,Stuttgart,DE,Westfalen Spedition GmbH,243,600,1,2026-07-01,2026-09-30
+FTL0003,Munich,DE,Nuremberg,DE,Alpine Cargo Link AG,193,595,1,2026-07-01,2026-09-30
+FTL0004,Munich,DE,Regensburg,DE,Brennerline Trans GmbH,134,565,1,2026-07-01,2026-09-30
+FTL0005,Munich,DE,Frankfurt,DE,Alpine Cargo Link AG,389,785,1,2026-07-01,2026-09-30
+FTL0006,Munich,DE,Cologne,DE,Alpine Cargo Link AG,583,1025,1,2026-07-01,2026-09-30
+FTL0007,Munich,DE,Cologne,DE,Brennerline Trans GmbH,583,1070,2,2026-07-01,2026-09-30
+FTL0008,Munich,DE,Hamburg,DE,Westfalen Spedition GmbH,784,1305,2,2026-07-01,2026-09-30
+FTL0009,Munich,DE,Hamburg,DE,Alpine Cargo Link AG,784,1365,3,2026-07-01,2026-09-30
+FTL0010,Munich,DE,Leipzig,DE,Brennerline Trans GmbH,462,955,1,2026-07-01,2026-09-30
+FTL0011,Munich,DE,Milan,IT,Padana Autotrasporti S.r.l.,446,955,1,2026-07-01,2026-09-30
+FTL0012,Munich,DE,Verona,IT,Alpine Cargo Link AG,388,740,1,2026-07-01,2026-09-30
+FTL0013,Munich,DE,Bologna,IT,Westfalen Spedition GmbH,519,885,1,2026-07-01,2026-09-30
+FTL0014,Munich,DE,Bologna,IT,Alpine Cargo Link AG,519,925,2,2026-07-01,2026-09-30
+FTL0015,Munich,DE,Turin,IT,Westfalen Spedition GmbH,579,1050,1,2026-07-01,2026-09-30
+FTL0016,Munich,DE,Turin,IT,Alpine Cargo Link AG,579,1095,2,2026-07-01,2026-09-30
+FTL0017,Munich,DE,Padua,IT,Alpine Cargo Link AG,390,815,1,2026-07-01,2026-09-30
+FTL0018,Munich,DE,Brescia,IT,Padana Autotrasporti S.r.l.,393,815,1,2026-07-01,2026-09-30
+FTL0019,Munich,DE,Florence,IT,Westfalen Spedition GmbH,622,1200,1,2026-07-01,2026-09-30
+FTL0020,Munich,DE,Florence,IT,Alpine Cargo Link AG,622,1255,2,2026-07-01,2026-09-30
+FTL0021,Munich,DE,Bergamo,IT,Padana Autotrasporti S.r.l.,393,845,1,2026-07-01,2026-09-30
+FTL0022,Munich,DE,Vienna,AT,Padana Autotrasporti S.r.l.,455,945,1,2026-07-01,2026-09-30
+FTL0023,Munich,DE,Linz,AT,Padana Autotrasporti S.r.l.,258,555,1,2026-07-01,2026-09-30
+FTL0024,Munich,DE,Innsbruck,AT,Alpine Cargo Link AG,125,520,1,2026-07-01,2026-09-30
+FTL0025,Munich,DE,Zurich,CH,Padana Autotrasporti S.r.l.,310,685,1,2026-07-01,2026-09-30
+FTL0026,Munich,DE,Lyon,FR,Westfalen Spedition GmbH,736,1325,2,2026-07-01,2026-09-30
+FTL0027,Munich,DE,Lyon,FR,Alpine Cargo Link AG,736,1385,3,2026-07-01,2026-09-30
+FTL0028,Munich,DE,Paris,FR,Alpine Cargo Link AG,875,1555,2,2026-07-01,2026-09-30
+FTL0029,Munich,DE,Paris,FR,Brennerline Trans GmbH,875,1625,3,2026-07-01,2026-09-30
+FTL0030,Munich,DE,Rotterdam,NL,Westfalen Spedition GmbH,843,1475,2,2026-07-01,2026-09-30
+FTL0031,Munich,DE,Rotterdam,NL,Alpine Cargo Link AG,843,1545,3,2026-07-01,2026-09-30
+FTL0032,Munich,DE,Venlo,NL,Brennerline Trans GmbH,677,1300,2,2026-07-01,2026-09-30
+FTL0033,Munich,DE,Venlo,NL,Padana Autotrasporti S.r.l.,677,1360,3,2026-07-01,2026-09-30
+FTL0034,Munich,DE,Antwerp,BE,Padana Autotrasporti S.r.l.,792,1370,2,2026-07-01,2026-09-30
+FTL0035,Munich,DE,Antwerp,BE,Westfalen Spedition GmbH,792,1435,3,2026-07-01,2026-09-30
+FTL0036,Munich,DE,Prague,CZ,Brennerline Trans GmbH,384,850,1,2026-07-01,2026-09-30
+FTL0037,Augsburg,DE,Munich,DE,Brennerline Trans GmbH,72,540,1,2026-07-01,2026-09-30
+FTL0038,Augsburg,DE,Stuttgart,DE,Westfalen Spedition GmbH,171,530,1,2026-07-01,2026-09-30
+FTL0039,Augsburg,DE,Nuremberg,DE,Alpine Cargo Link AG,155,545,1,2026-07-01,2026-09-30
+FTL0040,Augsburg,DE,Regensburg,DE,Brennerline Trans GmbH,145,515,1,2026-07-01,2026-09-30
+FTL0041,Augsburg,DE,Frankfurt,DE,Alpine Cargo Link AG,322,615,1,2026-07-01,2026-09-30
+FTL0042,Augsburg,DE,Cologne,DE,Alpine Cargo Link AG,515,1045,1,2026-07-01,2026-09-30
+FTL0043,Augsburg,DE,Cologne,DE,Brennerline Trans GmbH,515,1090,2,2026-07-01,2026-09-30
+FTL0044,Augsburg,DE,Hamburg,DE,Westfalen Spedition GmbH,742,1410,2,2026-07-01,2026-09-30
+FTL0045,Augsburg,DE,Hamburg,DE,Alpine Cargo Link AG,742,1470,3,2026-07-01,2026-09-30
+FTL0046,Augsburg,DE,Leipzig,DE,Brennerline Trans GmbH,444,845,1,2026-07-01,2026-09-30
+FTL0047,Augsburg,DE,Milan,IT,Padana Autotrasporti S.r.l.,446,875,1,2026-07-01,2026-09-30
+FTL0048,Augsburg,DE,Verona,IT,Alpine Cargo Link AG,418,885,1,2026-07-01,2026-09-30
+FTL0049,Augsburg,DE,Bologna,IT,Westfalen Spedition GmbH,554,1060,1,2026-07-01,2026-09-30
+FTL0050,Augsburg,DE,Bologna,IT,Alpine Cargo Link AG,554,1110,2,2026-07-01,2026-09-30
+FTL0051,Augsburg,DE,Turin,IT,Westfalen Spedition GmbH,565,1155,1,2026-07-01,2026-09-30
+FTL0052,Augsburg,DE,Turin,IT,Alpine Cargo Link AG,565,1210,2,2026-07-01,2026-09-30
+FTL0053,Augsburg,DE,Padua,IT,Alpine Cargo Link AG,433,805,1,2026-07-01,2026-09-30
+FTL0054,Augsburg,DE,Brescia,IT,Padana Autotrasporti S.r.l.,408,760,1,2026-07-01,2026-09-30
+FTL0055,Augsburg,DE,Florence,IT,Westfalen Spedition GmbH,656,1145,2,2026-07-01,2026-09-30
+FTL0056,Augsburg,DE,Florence,IT,Alpine Cargo Link AG,656,1195,3,2026-07-01,2026-09-30
+FTL0057,Augsburg,DE,Bergamo,IT,Padana Autotrasporti S.r.l.,398,775,1,2026-07-01,2026-09-30
+FTL0058,Augsburg,DE,Vienna,AT,Padana Autotrasporti S.r.l.,519,960,1,2026-07-01,2026-09-30
+FTL0059,Augsburg,DE,Vienna,AT,Westfalen Spedition GmbH,519,1000,2,2026-07-01,2026-09-30
+FTL0060,Augsburg,DE,Linz,AT,Padana Autotrasporti S.r.l.,321,730,1,2026-07-01,2026-09-30
+FTL0061,Augsburg,DE,Innsbruck,AT,Alpine Cargo Link AG,164,585,1,2026-07-01,2026-09-30
+FTL0062,Augsburg,DE,Zurich,CH,Padana Autotrasporti S.r.l.,266,560,1,2026-07-01,2026-09-30
+FTL0063,Augsburg,DE,Lyon,FR,Westfalen Spedition GmbH,695,1140,2,2026-07-01,2026-09-30
+FTL0064,Augsburg,DE,Lyon,FR,Alpine Cargo Link AG,695,1195,3,2026-07-01,2026-09-30
+FTL0065,Augsburg,DE,Paris,FR,Alpine Cargo Link AG,807,1315,2,2026-07-01,2026-09-30
+FTL0066,Augsburg,DE,Paris,FR,Brennerline Trans GmbH,807,1370,3,2026-07-01,2026-09-30
+FTL0067,Augsburg,DE,Rotterdam,NL,Westfalen Spedition GmbH,773,1240,2,2026-07-01,2026-09-30
+FTL0068,Augsburg,DE,Rotterdam,NL,Alpine Cargo Link AG,773,1295,3,2026-07-01,2026-09-30
+FTL0069,Augsburg,DE,Venlo,NL,Brennerline Trans GmbH,608,1085,1,2026-07-01,2026-09-30
+FTL0070,Augsburg,DE,Venlo,NL,Padana Autotrasporti S.r.l.,608,1130,2,2026-07-01,2026-09-30
+FTL0071,Augsburg,DE,Antwerp,BE,Padana Autotrasporti S.r.l.,721,1420,2,2026-07-01,2026-09-30
+FTL0072,Augsburg,DE,Antwerp,BE,Westfalen Spedition GmbH,721,1485,3,2026-07-01,2026-09-30
+FTL0073,Augsburg,DE,Prague,CZ,Brennerline Trans GmbH,409,815,1,2026-07-01,2026-09-30
+FTL0074,Stuttgart,DE,Munich,DE,Westfalen Spedition GmbH,243,600,1,2026-07-01,2026-09-30
+FTL0075,Stuttgart,DE,Augsburg,DE,Westfalen Spedition GmbH,171,530,1,2026-07-01,2026-09-30
+FTL0076,Stuttgart,DE,Nuremberg,DE,Padana Autotrasporti S.r.l.,201,585,1,2026-07-01,2026-09-30
+FTL0077,Stuttgart,DE,Regensburg,DE,Westfalen Spedition GmbH,275,625,1,2026-07-01,2026-09-30
+FTL0078,Stuttgart,DE,Frankfurt,DE,Padana Autotrasporti S.r.l.,195,530,1,2026-07-01,2026-09-30
+FTL0079,Stuttgart,DE,Cologne,DE,Padana Autotrasporti S.r.l.,369,695,1,2026-07-01,2026-09-30
+FTL0080,Stuttgart,DE,Hamburg,DE,Brennerline Trans GmbH,683,1135,2,2026-07-01,2026-09-30
+FTL0081,Stuttgart,DE,Hamburg,DE,Padana Autotrasporti S.r.l.,683,1190,3,2026-07-01,2026-09-30
+FTL0082,Stuttgart,DE,Leipzig,DE,Westfalen Spedition GmbH,467,950,1,2026-07-01,2026-09-30
+FTL0083,Stuttgart,DE,Milan,IT,Alpine Cargo Link AG,471,980,1,2026-07-01,2026-09-30
+FTL0084,Stuttgart,DE,Verona,IT,Padana Autotrasporti S.r.l.,506,895,1,2026-07-01,2026-09-30
+FTL0085,Stuttgart,DE,Verona,IT,Westfalen Spedition GmbH,506,935,2,2026-07-01,2026-09-30
+FTL0086,Stuttgart,DE,Bologna,IT,Brennerline Trans GmbH,645,1295,1,2026-07-01,2026-09-30
+FTL0087,Stuttgart,DE,Bologna,IT,Padana Autotrasporti S.r.l.,645,1350,2,2026-07-01,2026-09-30
+FTL0088,Stuttgart,DE,Turin,IT,Brennerline Trans GmbH,547,980,1,2026-07-01,2026-09-30
+FTL0089,Stuttgart,DE,Turin,IT,Padana Autotrasporti S.r.l.,547,1025,2,2026-07-01,2026-09-30
+FTL0090,Stuttgart,DE,Padua,IT,Padana Autotrasporti S.r.l.,546,1050,1,2026-07-01,2026-09-30
+FTL0091,Stuttgart,DE,Padua,IT,Westfalen Spedition GmbH,546,1095,2,2026-07-01,2026-09-30
+FTL0092,Stuttgart,DE,Brescia,IT,Alpine Cargo Link AG,471,920,1,2026-07-01,2026-09-30
+FTL0093,Stuttgart,DE,Florence,IT,Brennerline Trans GmbH,741,1370,2,2026-07-01,2026-09-30
+FTL0094,Stuttgart,DE,Florence,IT,Padana Autotrasporti S.r.l.,741,1430,3,2026-07-01,2026-09-30
+FTL0095,Stuttgart,DE,Bergamo,IT,Alpine Cargo Link AG,441,905,1,2026-07-01,2026-09-30
+FTL0096,Stuttgart,DE,Vienna,AT,Alpine Cargo Link AG,683,1300,2,2026-07-01,2026-09-30
+FTL0097,Stuttgart,DE,Vienna,AT,Brennerline Trans GmbH,683,1360,3,2026-07-01,2026-09-30
+FTL0098,Stuttgart,DE,Linz,AT,Alpine Cargo Link AG,485,875,1,2026-07-01,2026-09-30
+FTL0099,Stuttgart,DE,Innsbruck,AT,Padana Autotrasporti S.r.l.,301,610,1,2026-07-01,2026-09-30
+FTL0100,Stuttgart,DE,Zurich,CH,Alpine Cargo Link AG,208,550,1,2026-07-01,2026-09-30
+FTL0101,Stuttgart,DE,Lyon,FR,Brennerline Trans GmbH,600,1090,1,2026-07-01,2026-09-30
+FTL0102,Stuttgart,DE,Lyon,FR,Padana Autotrasporti S.r.l.,600,1140,2,2026-07-01,2026-09-30
+FTL0103,Stuttgart,DE,Paris,FR,Padana Autotrasporti S.r.l.,640,1165,1,2026-07-01,2026-09-30
+FTL0104,Stuttgart,DE,Paris,FR,Westfalen Spedition GmbH,640,1215,2,2026-07-01,2026-09-30
+FTL0105,Stuttgart,DE,Rotterdam,NL,Brennerline Trans GmbH,619,1110,1,2026-07-01,2026-09-30
+FTL0106,Stuttgart,DE,Rotterdam,NL,Padana Autotrasporti S.r.l.,619,1160,2,2026-07-01,2026-09-30
+FTL0107,Stuttgart,DE,Venlo,NL,Westfalen Spedition GmbH,460,930,1,2026-07-01,2026-09-30
+FTL0108,Stuttgart,DE,Antwerp,BE,Alpine Cargo Link AG,559,1000,1,2026-07-01,2026-09-30
+FTL0109,Stuttgart,DE,Antwerp,BE,Brennerline Trans GmbH,559,1045,2,2026-07-01,2026-09-30
+FTL0110,Stuttgart,DE,Prague,CZ,Westfalen Spedition GmbH,520,1060,1,2026-07-01,2026-09-30
+FTL0111,Stuttgart,DE,Prague,CZ,Alpine Cargo Link AG,520,1110,2,2026-07-01,2026-09-30
+FTL0112,Nuremberg,DE,Munich,DE,Alpine Cargo Link AG,193,595,1,2026-07-01,2026-09-30
+FTL0113,Nuremberg,DE,Augsburg,DE,Alpine Cargo Link AG,155,545,1,2026-07-01,2026-09-30
+FTL0114,Nuremberg,DE,Stuttgart,DE,Padana Autotrasporti S.r.l.,201,585,1,2026-07-01,2026-09-30
+FTL0115,Nuremberg,DE,Regensburg,DE,Alpine Cargo Link AG,114,570,1,2026-07-01,2026-09-30
+FTL0116,Nuremberg,DE,Frankfurt,DE,Westfalen Spedition GmbH,239,555,1,2026-07-01,2026-09-30
+FTL0117,Nuremberg,DE,Cologne,DE,Westfalen Spedition GmbH,431,810,1,2026-07-01,2026-09-30
+FTL0118,Nuremberg,DE,Hamburg,DE,Padana Autotrasporti S.r.l.,591,1035,1,2026-07-01,2026-09-30
+FTL0119,Nuremberg,DE,Hamburg,DE,Westfalen Spedition GmbH,591,1085,2,2026-07-01,2026-09-30
+FTL0120,Nuremberg,DE,Leipzig,DE,Alpine Cargo Link AG,293,685,1,2026-07-01,2026-09-30
+FTL0121,Nuremberg,DE,Milan,IT,Brennerline Trans GmbH,596,1220,1,2026-07-01,2026-09-30
+FTL0122,Nuremberg,DE,Milan,IT,Padana Autotrasporti S.r.l.,596,1275,2,2026-07-01,2026-09-30
+FTL0123,Nuremberg,DE,Verona,IT,Westfalen Spedition GmbH,571,1015,1,2026-07-01,2026-09-30
+FTL0124,Nuremberg,DE,Verona,IT,Alpine Cargo Link AG,571,1065,2,2026-07-01,2026-09-30
+FTL0125,Nuremberg,DE,Bologna,IT,Padana Autotrasporti S.r.l.,706,1160,2,2026-07-01,2026-09-30
+FTL0126,Nuremberg,DE,Bologna,IT,Westfalen Spedition GmbH,706,1210,3,2026-07-01,2026-09-30
+FTL0127,Nuremberg,DE,Turin,IT,Padana Autotrasporti S.r.l.,704,1250,2,2026-07-01,2026-09-30
+FTL0128,Nuremberg,DE,Turin,IT,Westfalen Spedition GmbH,704,1305,3,2026-07-01,2026-09-30
+FTL0129,Nuremberg,DE,Padua,IT,Westfalen Spedition GmbH,581,1135,1,2026-07-01,2026-09-30
+FTL0130,Nuremberg,DE,Padua,IT,Alpine Cargo Link AG,581,1185,2,2026-07-01,2026-09-30
+FTL0131,Nuremberg,DE,Brescia,IT,Brennerline Trans GmbH,563,1095,1,2026-07-01,2026-09-30
+FTL0132,Nuremberg,DE,Brescia,IT,Padana Autotrasporti S.r.l.,563,1145,2,2026-07-01,2026-09-30
+FTL0133,Nuremberg,DE,Florence,IT,Padana Autotrasporti S.r.l.,809,1520,2,2026-07-01,2026-09-30
+FTL0134,Nuremberg,DE,Florence,IT,Westfalen Spedition GmbH,809,1585,3,2026-07-01,2026-09-30
+FTL0135,Nuremberg,DE,Bergamo,IT,Brennerline Trans GmbH,551,1115,1,2026-07-01,2026-09-30
+FTL0136,Nuremberg,DE,Bergamo,IT,Padana Autotrasporti S.r.l.,551,1165,2,2026-07-01,2026-09-30
+FTL0137,Nuremberg,DE,Vienna,AT,Brennerline Trans GmbH,527,1075,1,2026-07-01,2026-09-30
+FTL0138,Nuremberg,DE,Vienna,AT,Padana Autotrasporti S.r.l.,527,1120,2,2026-07-01,2026-09-30
+FTL0139,Nuremberg,DE,Linz,AT,Brennerline Trans GmbH,342,685,1,2026-07-01,2026-09-30
+FTL0140,Nuremberg,DE,Innsbruck,AT,Westfalen Spedition GmbH,312,645,1,2026-07-01,2026-09-30
+FTL0141,Nuremberg,DE,Zurich,CH,Brennerline Trans GmbH,380,805,1,2026-07-01,2026-09-30
+FTL0142,Nuremberg,DE,Lyon,FR,Padana Autotrasporti S.r.l.,796,1430,2,2026-07-01,2026-09-30
+FTL0143,Nuremberg,DE,Lyon,FR,Westfalen Spedition GmbH,796,1495,3,2026-07-01,2026-09-30
+FTL0144,Nuremberg,DE,Paris,FR,Westfalen Spedition GmbH,816,1475,2,2026-07-01,2026-09-30
+FTL0145,Nuremberg,DE,Paris,FR,Alpine Cargo Link AG,816,1540,3,2026-07-01,2026-09-30
+FTL0146,Nuremberg,DE,Rotterdam,NL,Padana Autotrasporti S.r.l.,691,1255,2,2026-07-01,2026-09-30
+FTL0147,Nuremberg,DE,Rotterdam,NL,Westfalen Spedition GmbH,691,1310,3,2026-07-01,2026-09-30
+FTL0148,Nuremberg,DE,Venlo,NL,Alpine Cargo Link AG,522,1055,1,2026-07-01,2026-09-30
+FTL0149,Nuremberg,DE,Venlo,NL,Brennerline Trans GmbH,522,1105,2,2026-07-01,2026-09-30
+FTL0150,Nuremberg,DE,Antwerp,BE,Brennerline Trans GmbH,656,1175,2,2026-07-01,2026-09-30
+FTL0151,Nuremberg,DE,Antwerp,BE,Padana Autotrasporti S.r.l.,656,1230,3,2026-07-01,2026-09-30
+FTL0152,Nuremberg,DE,Prague,CZ,Alpine Cargo Link AG,321,750,1,2026-07-01,2026-09-30
+FTL0153,Regensburg,DE,Munich,DE,Brennerline Trans GmbH,134,565,1,2026-07-01,2026-09-30
+FTL0154,Regensburg,DE,Augsburg,DE,Brennerline Trans GmbH,145,515,1,2026-07-01,2026-09-30
+FTL0155,Regensburg,DE,Stuttgart,DE,Westfalen Spedition GmbH,275,625,1,2026-07-01,2026-09-30
+FTL0156,Regensburg,DE,Nuremberg,DE,Alpine Cargo Link AG,114,570,1,2026-07-01,2026-09-30
+FTL0157,Regensburg,DE,Frankfurt,DE,Alpine Cargo Link AG,352,695,1,2026-07-01,2026-09-30
+FTL0158,Regensburg,DE,Cologne,DE,Alpine Cargo Link AG,544,920,1,2026-07-01,2026-09-30
+FTL0159,Regensburg,DE,Cologne,DE,Brennerline Trans GmbH,544,960,2,2026-07-01,2026-09-30
+FTL0160,Regensburg,DE,Hamburg,DE,Westfalen Spedition GmbH,672,1350,2,2026-07-01,2026-09-30
+FTL0161,Regensburg,DE,Hamburg,DE,Alpine Cargo Link AG,672,1410,3,2026-07-01,2026-09-30
+FTL0162,Regensburg,DE,Leipzig,DE,Brennerline Trans GmbH,332,710,1,2026-07-01,2026-09-30
+FTL0163,Regensburg,DE,Milan,IT,Padana Autotrasporti S.r.l.,578,1130,1,2026-07-01,2026-09-30
+FTL0164,Regensburg,DE,Milan,IT,Westfalen Spedition GmbH,578,1180,2,2026-07-01,2026-09-30
+FTL0165,Regensburg,DE,Verona,IT,Alpine Cargo Link AG,520,885,1,2026-07-01,2026-09-30
+FTL0166,Regensburg,DE,Verona,IT,Brennerline Trans GmbH,520,925,2,2026-07-01,2026-09-30
+FTL0167,Regensburg,DE,Bologna,IT,Westfalen Spedition GmbH,647,1265,1,2026-07-01,2026-09-30
+FTL0168,Regensburg,DE,Bologna,IT,Alpine Cargo Link AG,647,1320,2,2026-07-01,2026-09-30
+FTL0169,Regensburg,DE,Turin,IT,Westfalen Spedition GmbH,706,1180,2,2026-07-01,2026-09-30
+FTL0170,Regensburg,DE,Turin,IT,Alpine Cargo Link AG,706,1235,3,2026-07-01,2026-09-30
+FTL0171,Regensburg,DE,Padua,IT,Alpine Cargo Link AG,514,970,1,2026-07-01,2026-09-30
+FTL0172,Regensburg,DE,Padua,IT,Brennerline Trans GmbH,514,1015,2,2026-07-01,2026-09-30
+FTL0173,Regensburg,DE,Brescia,IT,Padana Autotrasporti S.r.l.,527,980,1,2026-07-01,2026-09-30
+FTL0174,Regensburg,DE,Brescia,IT,Westfalen Spedition GmbH,527,1025,2,2026-07-01,2026-09-30
+FTL0175,Regensburg,DE,Florence,IT,Westfalen Spedition GmbH,751,1345,2,2026-07-01,2026-09-30
+FTL0176,Regensburg,DE,Florence,IT,Alpine Cargo Link AG,751,1410,3,2026-07-01,2026-09-30
+FTL0177,Regensburg,DE,Bergamo,IT,Padana Autotrasporti S.r.l.,526,1015,1,2026-07-01,2026-09-30
+FTL0178,Regensburg,DE,Bergamo,IT,Westfalen Spedition GmbH,526,1060,2,2026-07-01,2026-09-30
+FTL0179,Regensburg,DE,Vienna,AT,Padana Autotrasporti S.r.l.,418,845,1,2026-07-01,2026-09-30
+FTL0180,Regensburg,DE,Linz,AT,Padana Autotrasporti S.r.l.,229,490,1,2026-07-01,2026-09-30
+FTL0181,Regensburg,DE,Innsbruck,AT,Alpine Cargo Link AG,257,530,1,2026-07-01,2026-09-30
+FTL0182,Regensburg,DE,Zurich,CH,Padana Autotrasporti S.r.l.,410,810,1,2026-07-01,2026-09-30
+FTL0183,Regensburg,DE,Lyon,FR,Westfalen Spedition GmbH,838,1415,2,2026-07-01,2026-09-30
+FTL0184,Regensburg,DE,Lyon,FR,Alpine Cargo Link AG,838,1475,3,2026-07-01,2026-09-30
+FTL0185,Regensburg,DE,Paris,FR,Alpine Cargo Link AG,911,1535,2,2026-07-01,2026-09-30
+FTL0186,Regensburg,DE,Paris,FR,Brennerline Trans GmbH,911,1605,3,2026-07-01,2026-09-30
+FTL0187,Regensburg,DE,Rotterdam,NL,Westfalen Spedition GmbH,805,1350,2,2026-07-01,2026-09-30
+FTL0188,Regensburg,DE,Rotterdam,NL,Alpine Cargo Link AG,805,1410,3,2026-07-01,2026-09-30
+FTL0189,Regensburg,DE,Venlo,NL,Brennerline Trans GmbH,636,1180,1,2026-07-01,2026-09-30
+FTL0190,Regensburg,DE,Venlo,NL,Padana Autotrasporti S.r.l.,636,1230,2,2026-07-01,2026-09-30
+FTL0191,Regensburg,DE,Antwerp,BE,Padana Autotrasporti S.r.l.,769,1270,2,2026-07-01,2026-09-30
+FTL0192,Regensburg,DE,Antwerp,BE,Westfalen Spedition GmbH,769,1330,3,2026-07-01,2026-09-30
+FTL0193,Regensburg,DE,Prague,CZ,Brennerline Trans GmbH,263,615,1,2026-07-01,2026-09-30
+FTL0194,Frankfurt,DE,Munich,DE,Alpine Cargo Link AG,389,785,1,2026-07-01,2026-09-30
+FTL0195,Frankfurt,DE,Augsburg,DE,Alpine Cargo Link AG,322,615,1,2026-07-01,2026-09-30
+FTL0196,Frankfurt,DE,Stuttgart,DE,Padana Autotrasporti S.r.l.,195,530,1,2026-07-01,2026-09-30
+FTL0197,Frankfurt,DE,Nuremberg,DE,Westfalen Spedition GmbH,239,555,1,2026-07-01,2026-09-30
+FTL0198,Frankfurt,DE,Regensburg,DE,Alpine Cargo Link AG,352,695,1,2026-07-01,2026-09-30
+FTL0199,Frankfurt,DE,Cologne,DE,Westfalen Spedition GmbH,195,575,1,2026-07-01,2026-09-30
+FTL0200,Frankfurt,DE,Hamburg,DE,Padana Autotrasporti S.r.l.,503,1015,1,2026-07-01,2026-09-30
+FTL0201,Frankfurt,DE,Hamburg,DE,Westfalen Spedition GmbH,503,1060,2,2026-07-01,2026-09-30
+FTL0202,Frankfurt,DE,Leipzig,DE,Alpine Cargo Link AG,376,745,1,2026-07-01,2026-09-30
+FTL0203,Frankfurt,DE,Milan,IT,Brennerline Trans GmbH,663,1210,2,2026-07-01,2026-09-30
+FTL0204,Frankfurt,DE,Milan,IT,Padana Autotrasporti S.r.l.,663,1265,3,2026-07-01,2026-09-30
+FTL0205,Frankfurt,DE,Verona,IT,Westfalen Spedition GmbH,701,1355,2,2026-07-01,2026-09-30
+FTL0206,Frankfurt,DE,Verona,IT,Alpine Cargo Link AG,701,1415,3,2026-07-01,2026-09-30
+FTL0207,Frankfurt,DE,Bologna,IT,Padana Autotrasporti S.r.l.,839,1510,2,2026-07-01,2026-09-30
+FTL0208,Frankfurt,DE,Bologna,IT,Westfalen Spedition GmbH,839,1580,3,2026-07-01,2026-09-30
+FTL0209,Frankfurt,DE,Turin,IT,Padana Autotrasporti S.r.l.,724,1425,2,2026-07-01,2026-09-30
+FTL0210,Frankfurt,DE,Turin,IT,Westfalen Spedition GmbH,724,1490,3,2026-07-01,2026-09-30
+FTL0211,Frankfurt,DE,Padua,IT,Westfalen Spedition GmbH,736,1250,2,2026-07-01,2026-09-30
+FTL0212,Frankfurt,DE,Padua,IT,Alpine Cargo Link AG,736,1305,3,2026-07-01,2026-09-30
+FTL0213,Frankfurt,DE,Brescia,IT,Brennerline Trans GmbH,666,1135,2,2026-07-01,2026-09-30
+FTL0214,Frankfurt,DE,Brescia,IT,Padana Autotrasporti S.r.l.,666,1185,3,2026-07-01,2026-09-30
+FTL0215,Frankfurt,DE,Florence,IT,Padana Autotrasporti S.r.l.,936,1560,2,2026-07-01,2026-09-30
+FTL0216,Frankfurt,DE,Florence,IT,Westfalen Spedition GmbH,936,1630,3,2026-07-01,2026-09-30
+FTL0217,Frankfurt,DE,Bergamo,IT,Brennerline Trans GmbH,635,1135,1,2026-07-01,2026-09-30
+FTL0218,Frankfurt,DE,Bergamo,IT,Padana Autotrasporti S.r.l.,635,1185,2,2026-07-01,2026-09-30
+FTL0219,Frankfurt,DE,Vienna,AT,Brennerline Trans GmbH,765,1330,2,2026-07-01,2026-09-30
+FTL0220,Frankfurt,DE,Vienna,AT,Padana Autotrasporti S.r.l.,765,1390,3,2026-07-01,2026-09-30
+FTL0221,Frankfurt,DE,Linz,AT,Brennerline Trans GmbH,581,1165,1,2026-07-01,2026-09-30
+FTL0222,Frankfurt,DE,Linz,AT,Padana Autotrasporti S.r.l.,581,1215,2,2026-07-01,2026-09-30
+FTL0223,Frankfurt,DE,Innsbruck,AT,Westfalen Spedition GmbH,478,1000,1,2026-07-01,2026-09-30
+FTL0224,Frankfurt,DE,Zurich,CH,Brennerline Trans GmbH,389,740,1,2026-07-01,2026-09-30
+FTL0225,Frankfurt,DE,Lyon,FR,Padana Autotrasporti S.r.l.,719,1175,2,2026-07-01,2026-09-30
+FTL0226,Frankfurt,DE,Lyon,FR,Westfalen Spedition GmbH,719,1230,3,2026-07-01,2026-09-30
+FTL0227,Frankfurt,DE,Paris,FR,Westfalen Spedition GmbH,612,1035,1,2026-07-01,2026-09-30
+FTL0228,Frankfurt,DE,Paris,FR,Alpine Cargo Link AG,612,1080,2,2026-07-01,2026-09-30
+FTL0229,Frankfurt,DE,Rotterdam,NL,Padana Autotrasporti S.r.l.,456,795,1,2026-07-01,2026-09-30
+FTL0230,Frankfurt,DE,Venlo,NL,Alpine Cargo Link AG,289,605,1,2026-07-01,2026-09-30
+FTL0231,Frankfurt,DE,Antwerp,BE,Brennerline Trans GmbH,417,905,1,2026-07-01,2026-09-30
+FTL0232,Frankfurt,DE,Prague,CZ,Alpine Cargo Link AG,525,995,1,2026-07-01,2026-09-30
+FTL0233,Frankfurt,DE,Prague,CZ,Brennerline Trans GmbH,525,1040,2,2026-07-01,2026-09-30
+FTL0234,Cologne,DE,Munich,DE,Alpine Cargo Link AG,583,1025,1,2026-07-01,2026-09-30
+FTL0235,Cologne,DE,Munich,DE,Brennerline Trans GmbH,583,1070,2,2026-07-01,2026-09-30
+FTL0236,Cologne,DE,Augsburg,DE,Alpine Cargo Link AG,515,1045,1,2026-07-01,2026-09-30
+FTL0237,Cologne,DE,Augsburg,DE,Brennerline Trans GmbH,515,1090,2,2026-07-01,2026-09-30
+FTL0238,Cologne,DE,Stuttgart,DE,Padana Autotrasporti S.r.l.,369,695,1,2026-07-01,2026-09-30
+FTL0239,Cologne,DE,Nuremberg,DE,Westfalen Spedition GmbH,431,810,1,2026-07-01,2026-09-30
+FTL0240,Cologne,DE,Regensburg,DE,Alpine Cargo Link AG,544,920,1,2026-07-01,2026-09-30
+FTL0241,Cologne,DE,Regensburg,DE,Brennerline Trans GmbH,544,960,2,2026-07-01,2026-09-30
+FTL0242,Cologne,DE,Frankfurt,DE,Westfalen Spedition GmbH,195,575,1,2026-07-01,2026-09-30
+FTL0243,Cologne,DE,Hamburg,DE,Padana Autotrasporti S.r.l.,456,890,1,2026-07-01,2026-09-30
+FTL0244,Cologne,DE,Leipzig,DE,Alpine Cargo Link AG,487,860,1,2026-07-01,2026-09-30
+FTL0245,Cologne,DE,Milan,IT,Brennerline Trans GmbH,807,1355,2,2026-07-01,2026-09-30
+FTL0246,Cologne,DE,Milan,IT,Padana Autotrasporti S.r.l.,807,1415,3,2026-07-01,2026-09-30
+FTL0247,Cologne,DE,Verona,IT,Westfalen Spedition GmbH,871,1550,2,2026-07-01,2026-09-30
+FTL0248,Cologne,DE,Verona,IT,Alpine Cargo Link AG,871,1620,3,2026-07-01,2026-09-30
+FTL0249,Cologne,DE,Bologna,IT,Padana Autotrasporti S.r.l.,1008,1680,2,2026-07-01,2026-09-30
+FTL0250,Cologne,DE,Bologna,IT,Westfalen Spedition GmbH,1008,1755,3,2026-07-01,2026-09-30
+FTL0251,Cologne,DE,Turin,IT,Padana Autotrasporti S.r.l.,838,1540,2,2026-07-01,2026-09-30
+FTL0252,Cologne,DE,Turin,IT,Westfalen Spedition GmbH,838,1605,3,2026-07-01,2026-09-30
+FTL0253,Cologne,DE,Padua,IT,Westfalen Spedition GmbH,915,1765,2,2026-07-01,2026-09-30
+FTL0254,Cologne,DE,Padua,IT,Alpine Cargo Link AG,915,1845,3,2026-07-01,2026-09-30
+FTL0255,Cologne,DE,Brescia,IT,Brennerline Trans GmbH,827,1600,2,2026-07-01,2026-09-30
+FTL0256,Cologne,DE,Brescia,IT,Padana Autotrasporti S.r.l.,827,1675,3,2026-07-01,2026-09-30
+FTL0257,Cologne,DE,Florence,IT,Padana Autotrasporti S.r.l.,1101,1695,2,2026-07-01,2026-09-30
+FTL0258,Cologne,DE,Florence,IT,Westfalen Spedition GmbH,1101,1775,3,2026-07-01,2026-09-30
+FTL0259,Cologne,DE,Bergamo,IT,Brennerline Trans GmbH,789,1290,2,2026-07-01,2026-09-30
+FTL0260,Cologne,DE,Bergamo,IT,Padana Autotrasporti S.r.l.,789,1345,3,2026-07-01,2026-09-30
+FTL0261,Cologne,DE,Vienna,AT,Brennerline Trans GmbH,951,1520,2,2026-07-01,2026-09-30
+FTL0262,Cologne,DE,Vienna,AT,Padana Autotrasporti S.r.l.,951,1585,3,2026-07-01,2026-09-30
+FTL0263,Cologne,DE,Linz,AT,Brennerline Trans GmbH,772,1405,2,2026-07-01,2026-09-30
+FTL0264,Cologne,DE,Linz,AT,Padana Autotrasporti S.r.l.,772,1470,3,2026-07-01,2026-09-30
+FTL0265,Cologne,DE,Innsbruck,AT,Westfalen Spedition GmbH,666,1250,2,2026-07-01,2026-09-30
+FTL0266,Cologne,DE,Innsbruck,AT,Alpine Cargo Link AG,666,1305,3,2026-07-01,2026-09-30
+FTL0267,Cologne,DE,Zurich,CH,Brennerline Trans GmbH,528,1105,1,2026-07-01,2026-09-30
+FTL0268,Cologne,DE,Zurich,CH,Padana Autotrasporti S.r.l.,528,1155,2,2026-07-01,2026-09-30
+FTL0269,Cologne,DE,Lyon,FR,Padana Autotrasporti S.r.l.,763,1455,2,2026-07-01,2026-09-30
+FTL0270,Cologne,DE,Lyon,FR,Westfalen Spedition GmbH,763,1520,3,2026-07-01,2026-09-30
+FTL0271,Cologne,DE,Paris,FR,Westfalen Spedition GmbH,516,1055,1,2026-07-01,2026-09-30
+FTL0272,Cologne,DE,Paris,FR,Alpine Cargo Link AG,516,1105,2,2026-07-01,2026-09-30
+FTL0273,Cologne,DE,Rotterdam,NL,Padana Autotrasporti S.r.l.,261,620,1,2026-07-01,2026-09-30
+FTL0274,Cologne,DE,Venlo,NL,Alpine Cargo Link AG,93,490,1,2026-07-01,2026-09-30
+FTL0275,Cologne,DE,Antwerp,BE,Brennerline Trans GmbH,232,560,1,2026-07-01,2026-09-30
+FTL0276,Cologne,DE,Prague,CZ,Alpine Cargo Link AG,688,1180,2,2026-07-01,2026-09-30
+FTL0277,Cologne,DE,Prague,CZ,Brennerline Trans GmbH,688,1230,3,2026-07-01,2026-09-30
+FTL0278,Hamburg,DE,Munich,DE,Westfalen Spedition GmbH,784,1305,2,2026-07-01,2026-09-30
+FTL0279,Hamburg,DE,Munich,DE,Alpine Cargo Link AG,784,1365,3,2026-07-01,2026-09-30
+FTL0280,Hamburg,DE,Augsburg,DE,Westfalen Spedition GmbH,742,1410,2,2026-07-01,2026-09-30
+FTL0281,Hamburg,DE,Augsburg,DE,Alpine Cargo Link AG,742,1470,3,2026-07-01,2026-09-30
+FTL0282,Hamburg,DE,Stuttgart,DE,Brennerline Trans GmbH,683,1135,2,2026-07-01,2026-09-30
+FTL0283,Hamburg,DE,Stuttgart,DE,Padana Autotrasporti S.r.l.,683,1190,3,2026-07-01,2026-09-30
+FTL0284,Hamburg,DE,Nuremberg,DE,Padana Autotrasporti S.r.l.,591,1035,1,2026-07-01,2026-09-30
+FTL0285,Hamburg,DE,Nuremberg,DE,Westfalen Spedition GmbH,591,1085,2,2026-07-01,2026-09-30
+FTL0286,Hamburg,DE,Regensburg,DE,Westfalen Spedition GmbH,672,1350,2,2026-07-01,2026-09-30
+FTL0287,Hamburg,DE,Regensburg,DE,Alpine Cargo Link AG,672,1410,3,2026-07-01,2026-09-30
+FTL0288,Hamburg,DE,Frankfurt,DE,Padana Autotrasporti S.r.l.,503,1015,1,2026-07-01,2026-09-30
+FTL0289,Hamburg,DE,Frankfurt,DE,Westfalen Spedition GmbH,503,1060,2,2026-07-01,2026-09-30
+FTL0290,Hamburg,DE,Cologne,DE,Padana Autotrasporti S.r.l.,456,890,1,2026-07-01,2026-09-30
+FTL0291,Hamburg,DE,Leipzig,DE,Westfalen Spedition GmbH,376,695,1,2026-07-01,2026-09-30
+FTL0292,Hamburg,DE,Milan,IT,Alpine Cargo Link AG,1153,1845,2,2026-07-01,2026-09-30
+FTL0293,Hamburg,DE,Milan,IT,Brennerline Trans GmbH,1153,1925,3,2026-07-01,2026-09-30
+FTL0294,Hamburg,DE,Verona,IT,Padana Autotrasporti S.r.l.,1158,1980,2,2026-07-01,2026-09-30
+FTL0295,Hamburg,DE,Verona,IT,Westfalen Spedition GmbH,1158,2070,3,2026-07-01,2026-09-30
+FTL0296,Hamburg,DE,Bologna,IT,Brennerline Trans GmbH,1295,2090,2,2026-07-01,2026-09-30
+FTL0297,Hamburg,DE,Bologna,IT,Padana Autotrasporti S.r.l.,1295,2185,3,2026-07-01,2026-09-30
+FTL0298,Hamburg,DE,Turin,IT,Brennerline Trans GmbH,1226,2145,2,2026-07-01,2026-09-30
+FTL0299,Hamburg,DE,Turin,IT,Padana Autotrasporti S.r.l.,1226,2240,3,2026-07-01,2026-09-30
+FTL0300,Hamburg,DE,Padua,IT,Padana Autotrasporti S.r.l.,1172,2190,2,2026-07-01,2026-09-30
+FTL0301,Hamburg,DE,Padua,IT,Westfalen Spedition GmbH,1172,2285,3,2026-07-01,2026-09-30
+FTL0302,Hamburg,DE,Brescia,IT,Alpine Cargo Link AG,1140,2115,2,2026-07-01,2026-09-30
+FTL0303,Hamburg,DE,Brescia,IT,Brennerline Trans GmbH,1140,2210,3,2026-07-01,2026-09-30
+FTL0304,Hamburg,DE,Florence,IT,Brennerline Trans GmbH,1397,2595,3,2026-07-01,2026-09-30
+FTL0305,Hamburg,DE,Florence,IT,Padana Autotrasporti S.r.l.,1397,2710,4,2026-07-01,2026-09-30
+FTL0306,Hamburg,DE,Bergamo,IT,Alpine Cargo Link AG,1118,1740,2,2026-07-01,2026-09-30
+FTL0307,Hamburg,DE,Bergamo,IT,Brennerline Trans GmbH,1118,1815,3,2026-07-01,2026-09-30
+FTL0308,Hamburg,DE,Vienna,AT,Alpine Cargo Link AG,951,1505,2,2026-07-01,2026-09-30
+FTL0309,Hamburg,DE,Vienna,AT,Brennerline Trans GmbH,951,1570,3,2026-07-01,2026-09-30
+FTL0310,Hamburg,DE,Linz,AT,Alpine Cargo Link AG,840,1500,2,2026-07-01,2026-09-30
+FTL0311,Hamburg,DE,Linz,AT,Brennerline Trans GmbH,840,1565,3,2026-07-01,2026-09-30
+FTL0312,Hamburg,DE,Innsbruck,AT,Padana Autotrasporti S.r.l.,903,1615,2,2026-07-01,2026-09-30
+FTL0313,Hamburg,DE,Innsbruck,AT,Westfalen Spedition GmbH,903,1685,3,2026-07-01,2026-09-30
+FTL0314,Hamburg,DE,Zurich,CH,Alpine Cargo Link AG,888,1705,2,2026-07-01,2026-09-30
+FTL0315,Hamburg,DE,Zurich,CH,Brennerline Trans GmbH,888,1785,3,2026-07-01,2026-09-30
+FTL0316,Hamburg,DE,Lyon,FR,Brennerline Trans GmbH,1205,2170,2,2026-07-01,2026-09-30
+FTL0317,Hamburg,DE,Lyon,FR,Padana Autotrasporti S.r.l.,1205,2265,3,2026-07-01,2026-09-30
+FTL0318,Hamburg,DE,Paris,FR,Padana Autotrasporti S.r.l.,953,1770,2,2026-07-01,2026-09-30
+FTL0319,Hamburg,DE,Paris,FR,Westfalen Spedition GmbH,953,1850,3,2026-07-01,2026-09-30
+FTL0320,Hamburg,DE,Rotterdam,NL,Brennerline Trans GmbH,529,1050,1,2026-07-01,2026-09-30
+FTL0321,Hamburg,DE,Rotterdam,NL,Padana Autotrasporti S.r.l.,529,1095,2,2026-07-01,2026-09-30
+FTL0322,Hamburg,DE,Venlo,NL,Westfalen Spedition GmbH,454,795,1,2026-07-01,2026-09-30
+FTL0323,Hamburg,DE,Antwerp,BE,Alpine Cargo Link AG,588,1125,1,2026-07-01,2026-09-30
+FTL0324,Hamburg,DE,Antwerp,BE,Brennerline Trans GmbH,588,1175,2,2026-07-01,2026-09-30
+FTL0325,Hamburg,DE,Prague,CZ,Westfalen Spedition GmbH,630,1085,1,2026-07-01,2026-09-30
+FTL0326,Hamburg,DE,Prague,CZ,Alpine Cargo Link AG,630,1130,2,2026-07-01,2026-09-30
+FTL0327,Leipzig,DE,Munich,DE,Brennerline Trans GmbH,462,955,1,2026-07-01,2026-09-30
+FTL0328,Leipzig,DE,Augsburg,DE,Brennerline Trans GmbH,444,845,1,2026-07-01,2026-09-30
+FTL0329,Leipzig,DE,Stuttgart,DE,Westfalen Spedition GmbH,467,950,1,2026-07-01,2026-09-30
+FTL0330,Leipzig,DE,Nuremberg,DE,Alpine Cargo Link AG,293,685,1,2026-07-01,2026-09-30
+FTL0331,Leipzig,DE,Regensburg,DE,Brennerline Trans GmbH,332,710,1,2026-07-01,2026-09-30
+FTL0332,Leipzig,DE,Frankfurt,DE,Alpine Cargo Link AG,376,745,1,2026-07-01,2026-09-30
+FTL0333,Leipzig,DE,Cologne,DE,Alpine Cargo Link AG,487,860,1,2026-07-01,2026-09-30
+FTL0334,Leipzig,DE,Hamburg,DE,Westfalen Spedition GmbH,376,695,1,2026-07-01,2026-09-30
+FTL0335,Leipzig,DE,Milan,IT,Padana Autotrasporti S.r.l.,889,1665,2,2026-07-01,2026-09-30
+FTL0336,Leipzig,DE,Milan,IT,Westfalen Spedition GmbH,889,1740,3,2026-07-01,2026-09-30
+FTL0337,Leipzig,DE,Verona,IT,Alpine Cargo Link AG,850,1375,2,2026-07-01,2026-09-30
+FTL0338,Leipzig,DE,Verona,IT,Brennerline Trans GmbH,850,1435,3,2026-07-01,2026-09-30
+FTL0339,Leipzig,DE,Bologna,IT,Westfalen Spedition GmbH,979,1845,2,2026-07-01,2026-09-30
+FTL0340,Leipzig,DE,Bologna,IT,Alpine Cargo Link AG,979,1930,3,2026-07-01,2026-09-30
+FTL0341,Leipzig,DE,Turin,IT,Westfalen Spedition GmbH,997,1630,2,2026-07-01,2026-09-30
+FTL0342,Leipzig,DE,Turin,IT,Alpine Cargo Link AG,997,1705,3,2026-07-01,2026-09-30
+FTL0343,Leipzig,DE,Padua,IT,Alpine Cargo Link AG,846,1510,2,2026-07-01,2026-09-30
+FTL0344,Leipzig,DE,Padua,IT,Brennerline Trans GmbH,846,1575,3,2026-07-01,2026-09-30
+FTL0345,Leipzig,DE,Brescia,IT,Padana Autotrasporti S.r.l.,850,1500,2,2026-07-01,2026-09-30
+FTL0346,Leipzig,DE,Brescia,IT,Westfalen Spedition GmbH,850,1570,3,2026-07-01,2026-09-30
+FTL0347,Leipzig,DE,Florence,IT,Westfalen Spedition GmbH,1083,1900,2,2026-07-01,2026-09-30
+FTL0348,Leipzig,DE,Florence,IT,Alpine Cargo Link AG,1083,1985,3,2026-07-01,2026-09-30
+FTL0349,Leipzig,DE,Bergamo,IT,Padana Autotrasporti S.r.l.,842,1545,2,2026-07-01,2026-09-30
+FTL0350,Leipzig,DE,Bergamo,IT,Westfalen Spedition GmbH,842,1615,3,2026-07-01,2026-09-30
+FTL0351,Leipzig,DE,Vienna,AT,Padana Autotrasporti S.r.l.,578,1120,1,2026-07-01,2026-09-30
+FTL0352,Leipzig,DE,Vienna,AT,Westfalen Spedition GmbH,578,1170,2,2026-07-01,2026-09-30
+FTL0353,Leipzig,DE,Linz,AT,Padana Autotrasporti S.r.l.,466,835,1,2026-07-01,2026-09-30
+FTL0354,Leipzig,DE,Innsbruck,AT,Alpine Cargo Link AG,586,1020,1,2026-07-01,2026-09-30
+FTL0355,Leipzig,DE,Innsbruck,AT,Brennerline Trans GmbH,586,1065,2,2026-07-01,2026-09-30
+FTL0356,Leipzig,DE,Zurich,CH,Padana Autotrasporti S.r.l.,666,1225,2,2026-07-01,2026-09-30
+FTL0357,Leipzig,DE,Zurich,CH,Westfalen Spedition GmbH,666,1280,3,2026-07-01,2026-09-30
+FTL0358,Leipzig,DE,Lyon,FR,Westfalen Spedition GmbH,1064,1780,2,2026-07-01,2026-09-30
+FTL0359,Leipzig,DE,Lyon,FR,Alpine Cargo Link AG,1064,1860,3,2026-07-01,2026-09-30
+FTL0360,Leipzig,DE,Paris,FR,Alpine Cargo Link AG,980,1670,2,2026-07-01,2026-09-30
+FTL0361,Leipzig,DE,Paris,FR,Brennerline Trans GmbH,980,1745,3,2026-07-01,2026-09-30
+FTL0362,Leipzig,DE,Rotterdam,NL,Westfalen Spedition GmbH,702,1225,2,2026-07-01,2026-09-30
+FTL0363,Leipzig,DE,Rotterdam,NL,Alpine Cargo Link AG,702,1280,3,2026-07-01,2026-09-30
+FTL0364,Leipzig,DE,Venlo,NL,Brennerline Trans GmbH,551,1065,1,2026-07-01,2026-09-30
+FTL0365,Leipzig,DE,Venlo,NL,Padana Autotrasporti S.r.l.,551,1115,2,2026-07-01,2026-09-30
+FTL0366,Leipzig,DE,Antwerp,BE,Padana Autotrasporti S.r.l.,710,1210,2,2026-07-01,2026-09-30
+FTL0367,Leipzig,DE,Antwerp,BE,Westfalen Spedition GmbH,710,1265,3,2026-07-01,2026-09-30
+FTL0368,Leipzig,DE,Prague,CZ,Brennerline Trans GmbH,259,620,1,2026-07-01,2026-09-30
+FTL0369,Milan,IT,Munich,DE,Padana Autotrasporti S.r.l.,446,955,1,2026-07-01,2026-09-30
+FTL0370,Milan,IT,Augsburg,DE,Padana Autotrasporti S.r.l.,446,875,1,2026-07-01,2026-09-30
+FTL0371,Milan,IT,Stuttgart,DE,Alpine Cargo Link AG,471,980,1,2026-07-01,2026-09-30
+FTL0372,Milan,IT,Nuremberg,DE,Brennerline Trans GmbH,596,1220,1,2026-07-01,2026-09-30
+FTL0373,Milan,IT,Nuremberg,DE,Padana Autotrasporti S.r.l.,596,1275,2,2026-07-01,2026-09-30
+FTL0374,Milan,IT,Regensburg,DE,Padana Autotrasporti S.r.l.,578,1130,1,2026-07-01,2026-09-30
+FTL0375,Milan,IT,Regensburg,DE,Westfalen Spedition GmbH,578,1180,2,2026-07-01,2026-09-30
+FTL0376,Milan,IT,Frankfurt,DE,Brennerline Trans GmbH,663,1210,2,2026-07-01,2026-09-30
+FTL0377,Milan,IT,Frankfurt,DE,Padana Autotrasporti S.r.l.,663,1265,3,2026-07-01,2026-09-30
+FTL0378,Milan,IT,Cologne,DE,Brennerline Trans GmbH,807,1355,2,2026-07-01,2026-09-30
+FTL0379,Milan,IT,Cologne,DE,Padana Autotrasporti S.r.l.,807,1415,3,2026-07-01,2026-09-30
+FTL0380,Milan,IT,Hamburg,DE,Alpine Cargo Link AG,1153,1845,2,2026-07-01,2026-09-30
+FTL0381,Milan,IT,Hamburg,DE,Brennerline Trans GmbH,1153,1925,3,2026-07-01,2026-09-30
+FTL0382,Milan,IT,Leipzig,DE,Padana Autotrasporti S.r.l.,889,1665,2,2026-07-01,2026-09-30
+FTL0383,Milan,IT,Leipzig,DE,Westfalen Spedition GmbH,889,1740,3,2026-07-01,2026-09-30
+FTL0384,Milan,IT,Verona,IT,Brennerline Trans GmbH,180,510,1,2026-07-01,2026-09-30
+FTL0385,Milan,IT,Bologna,IT,Alpine Cargo Link AG,257,520,1,2026-07-01,2026-09-30
+FTL0386,Milan,IT,Turin,IT,Alpine Cargo Link AG,161,525,1,2026-07-01,2026-09-30
+FTL0387,Milan,IT,Padua,IT,Brennerline Trans GmbH,268,620,1,2026-07-01,2026-09-30
+FTL0388,Milan,IT,Brescia,IT,Westfalen Spedition GmbH,103,555,1,2026-07-01,2026-09-30
+FTL0389,Milan,IT,Florence,IT,Alpine Cargo Link AG,319,705,1,2026-07-01,2026-09-30
+FTL0390,Milan,IT,Bergamo,IT,Westfalen Spedition GmbH,59,575,1,2026-07-01,2026-09-30
+FTL0391,Milan,IT,Vienna,AT,Westfalen Spedition GmbH,801,1520,2,2026-07-01,2026-09-30
+FTL0392,Milan,IT,Vienna,AT,Alpine Cargo Link AG,801,1585,3,2026-07-01,2026-09-30
+FTL0393,Milan,IT,Linz,AT,Westfalen Spedition GmbH,640,1120,1,2026-07-01,2026-09-30
+FTL0394,Milan,IT,Linz,AT,Alpine Cargo Link AG,640,1170,2,2026-07-01,2026-09-30
+FTL0395,Milan,IT,Innsbruck,AT,Brennerline Trans GmbH,337,675,1,2026-07-01,2026-09-30
+FTL0396,Milan,IT,Zurich,CH,Westfalen Spedition GmbH,280,640,1,2026-07-01,2026-09-30
+FTL0397,Milan,IT,Lyon,FR,Alpine Cargo Link AG,436,860,1,2026-07-01,2026-09-30
+FTL0398,Milan,IT,Paris,FR,Brennerline Trans GmbH,819,1465,2,2026-07-01,2026-09-30
+FTL0399,Milan,IT,Paris,FR,Padana Autotrasporti S.r.l.,819,1530,3,2026-07-01,2026-09-30
+FTL0400,Milan,IT,Rotterdam,NL,Alpine Cargo Link AG,1020,1750,2,2026-07-01,2026-09-30
+FTL0401,Milan,IT,Rotterdam,NL,Brennerline Trans GmbH,1020,1825,3,2026-07-01,2026-09-30
+FTL0402,Milan,IT,Venlo,NL,Padana Autotrasporti S.r.l.,887,1645,2,2026-07-01,2026-09-30
+FTL0403,Milan,IT,Venlo,NL,Westfalen Spedition GmbH,887,1720,3,2026-07-01,2026-09-30
+FTL0404,Milan,IT,Antwerp,BE,Westfalen Spedition GmbH,936,1590,2,2026-07-01,2026-09-30
+FTL0405,Milan,IT,Antwerp,BE,Alpine Cargo Link AG,936,1660,3,2026-07-01,2026-09-30
+FTL0406,Milan,IT,Prague,CZ,Padana Autotrasporti S.r.l.,826,1600,2,2026-07-01,2026-09-30
+FTL0407,Milan,IT,Prague,CZ,Westfalen Spedition GmbH,826,1675,3,2026-07-01,2026-09-30
+FTL0408,Verona,IT,Munich,DE,Alpine Cargo Link AG,388,740,1,2026-07-01,2026-09-30
+FTL0409,Verona,IT,Augsburg,DE,Alpine Cargo Link AG,418,885,1,2026-07-01,2026-09-30
+FTL0410,Verona,IT,Stuttgart,DE,Padana Autotrasporti S.r.l.,506,895,1,2026-07-01,2026-09-30
+FTL0411,Verona,IT,Stuttgart,DE,Westfalen Spedition GmbH,506,935,2,2026-07-01,2026-09-30
+FTL0412,Verona,IT,Nuremberg,DE,Westfalen Spedition GmbH,571,1015,1,2026-07-01,2026-09-30
+FTL0413,Verona,IT,Nuremberg,DE,Alpine Cargo Link AG,571,1065,2,2026-07-01,2026-09-30
+FTL0414,Verona,IT,Regensburg,DE,Alpine Cargo Link AG,520,885,1,2026-07-01,2026-09-30
+FTL0415,Verona,IT,Regensburg,DE,Brennerline Trans GmbH,520,925,2,2026-07-01,2026-09-30
+FTL0416,Verona,IT,Frankfurt,DE,Westfalen Spedition GmbH,701,1355,2,2026-07-01,2026-09-30
+FTL0417,Verona,IT,Frankfurt,DE,Alpine Cargo Link AG,701,1415,3,2026-07-01,2026-09-30
+FTL0418,Verona,IT,Cologne,DE,Westfalen Spedition GmbH,871,1550,2,2026-07-01,2026-09-30
+FTL0419,Verona,IT,Cologne,DE,Alpine Cargo Link AG,871,1620,3,2026-07-01,2026-09-30
+FTL0420,Verona,IT,Hamburg,DE,Padana Autotrasporti S.r.l.,1158,1980,2,2026-07-01,2026-09-30
+FTL0421,Verona,IT,Hamburg,DE,Westfalen Spedition GmbH,1158,2070,3,2026-07-01,2026-09-30
+FTL0422,Verona,IT,Leipzig,DE,Alpine Cargo Link AG,850,1375,2,2026-07-01,2026-09-30
+FTL0423,Verona,IT,Leipzig,DE,Brennerline Trans GmbH,850,1435,3,2026-07-01,2026-09-30
+FTL0424,Verona,IT,Milan,IT,Brennerline Trans GmbH,180,510,1,2026-07-01,2026-09-30
+FTL0425,Verona,IT,Bologna,IT,Padana Autotrasporti S.r.l.,139,520,1,2026-07-01,2026-09-30
+FTL0426,Verona,IT,Turin,IT,Padana Autotrasporti S.r.l.,335,725,1,2026-07-01,2026-09-30
+FTL0427,Verona,IT,Padua,IT,Westfalen Spedition GmbH,89,595,1,2026-07-01,2026-09-30
+FTL0428,Verona,IT,Brescia,IT,Brennerline Trans GmbH,79,590,1,2026-07-01,2026-09-30
+FTL0429,Verona,IT,Florence,IT,Padana Autotrasporti S.r.l.,239,495,1,2026-07-01,2026-09-30
+FTL0430,Verona,IT,Bergamo,IT,Brennerline Trans GmbH,136,495,1,2026-07-01,2026-09-30
+FTL0431,Verona,IT,Vienna,AT,Brennerline Trans GmbH,656,1100,2,2026-07-01,2026-09-30
+FTL0432,Verona,IT,Vienna,AT,Padana Autotrasporti S.r.l.,656,1150,3,2026-07-01,2026-09-30
+FTL0433,Verona,IT,Linz,AT,Brennerline Trans GmbH,519,1005,1,2026-07-01,2026-09-30
+FTL0434,Verona,IT,Linz,AT,Padana Autotrasporti S.r.l.,519,1050,2,2026-07-01,2026-09-30
+FTL0435,Verona,IT,Innsbruck,AT,Westfalen Spedition GmbH,264,605,1,2026-07-01,2026-09-30
+FTL0436,Verona,IT,Zurich,CH,Brennerline Trans GmbH,366,825,1,2026-07-01,2026-09-30
+FTL0437,Verona,IT,Lyon,FR,Padana Autotrasporti S.r.l.,615,1210,1,2026-07-01,2026-09-30
+FTL0438,Verona,IT,Lyon,FR,Westfalen Spedition GmbH,615,1265,2,2026-07-01,2026-09-30
+FTL0439,Verona,IT,Paris,FR,Westfalen Spedition GmbH,967,1810,2,2026-07-01,2026-09-30
+FTL0440,Verona,IT,Paris,FR,Alpine Cargo Link AG,967,1890,3,2026-07-01,2026-09-30
+FTL0441,Verona,IT,Rotterdam,NL,Padana Autotrasporti S.r.l.,1107,2005,2,2026-07-01,2026-09-30
+FTL0442,Verona,IT,Rotterdam,NL,Westfalen Spedition GmbH,1107,2095,3,2026-07-01,2026-09-30
+FTL0443,Verona,IT,Venlo,NL,Alpine Cargo Link AG,959,1515,2,2026-07-01,2026-09-30
+FTL0444,Verona,IT,Venlo,NL,Brennerline Trans GmbH,959,1580,3,2026-07-01,2026-09-30
+FTL0445,Verona,IT,Antwerp,BE,Brennerline Trans GmbH,1032,1850,2,2026-07-01,2026-09-30
+FTL0446,Verona,IT,Antwerp,BE,Padana Autotrasporti S.r.l.,1032,1935,3,2026-07-01,2026-09-30
+FTL0447,Verona,IT,Prague,CZ,Alpine Cargo Link AG,738,1250,2,2026-07-01,2026-09-30
+FTL0448,Verona,IT,Prague,CZ,Brennerline Trans GmbH,738,1310,3,2026-07-01,2026-09-30
+FTL0449,Bologna,IT,Munich,DE,Westfalen Spedition GmbH,519,885,1,2026-07-01,2026-09-30
+FTL0450,Bologna,IT,Munich,DE,Alpine Cargo Link AG,519,925,2,2026-07-01,2026-09-30
+FTL0451,Bologna,IT,Augsburg,DE,Westfalen Spedition GmbH,554,1060,1,2026-07-01,2026-09-30
+FTL0452,Bologna,IT,Augsburg,DE,Alpine Cargo Link AG,554,1110,2,2026-07-01,2026-09-30
+FTL0453,Bologna,IT,Stuttgart,DE,Brennerline Trans GmbH,645,1295,1,2026-07-01,2026-09-30
+FTL0454,Bologna,IT,Stuttgart,DE,Padana Autotrasporti S.r.l.,645,1350,2,2026-07-01,2026-09-30
+FTL0455,Bologna,IT,Nuremberg,DE,Padana Autotrasporti S.r.l.,706,1160,2,2026-07-01,2026-09-30
+FTL0456,Bologna,IT,Nuremberg,DE,Westfalen Spedition GmbH,706,1210,3,2026-07-01,2026-09-30
+FTL0457,Bologna,IT,Regensburg,DE,Westfalen Spedition GmbH,647,1265,1,2026-07-01,2026-09-30
+FTL0458,Bologna,IT,Regensburg,DE,Alpine Cargo Link AG,647,1320,2,2026-07-01,2026-09-30
+FTL0459,Bologna,IT,Frankfurt,DE,Padana Autotrasporti S.r.l.,839,1510,2,2026-07-01,2026-09-30
+FTL0460,Bologna,IT,Frankfurt,DE,Westfalen Spedition GmbH,839,1580,3,2026-07-01,2026-09-30
+FTL0461,Bologna,IT,Cologne,DE,Padana Autotrasporti S.r.l.,1008,1680,2,2026-07-01,2026-09-30
+FTL0462,Bologna,IT,Cologne,DE,Westfalen Spedition GmbH,1008,1755,3,2026-07-01,2026-09-30
+FTL0463,Bologna,IT,Hamburg,DE,Brennerline Trans GmbH,1295,2090,2,2026-07-01,2026-09-30
+FTL0464,Bologna,IT,Hamburg,DE,Padana Autotrasporti S.r.l.,1295,2185,3,2026-07-01,2026-09-30
+FTL0465,Bologna,IT,Leipzig,DE,Westfalen Spedition GmbH,979,1845,2,2026-07-01,2026-09-30
+FTL0466,Bologna,IT,Leipzig,DE,Alpine Cargo Link AG,979,1930,3,2026-07-01,2026-09-30
+FTL0467,Bologna,IT,Milan,IT,Alpine Cargo Link AG,257,520,1,2026-07-01,2026-09-30
+FTL0468,Bologna,IT,Verona,IT,Padana Autotrasporti S.r.l.,139,520,1,2026-07-01,2026-09-30
+FTL0469,Bologna,IT,Turin,IT,Brennerline Trans GmbH,378,760,1,2026-07-01,2026-09-30
+FTL0470,Bologna,IT,Padua,IT,Padana Autotrasporti S.r.l.,141,570,1,2026-07-01,2026-09-30
+FTL0471,Bologna,IT,Brescia,IT,Alpine Cargo Link AG,187,565,1,2026-07-01,2026-09-30
+FTL0472,Bologna,IT,Florence,IT,Brennerline Trans GmbH,103,575,1,2026-07-01,2026-09-30
+FTL0473,Bologna,IT,Bergamo,IT,Alpine Cargo Link AG,240,600,1,2026-07-01,2026-09-30
+FTL0474,Bologna,IT,Vienna,AT,Alpine Cargo Link AG,723,1415,2,2026-07-01,2026-09-30
+FTL0475,Bologna,IT,Vienna,AT,Brennerline Trans GmbH,723,1475,3,2026-07-01,2026-09-30
+FTL0476,Bologna,IT,Linz,AT,Alpine Cargo Link AG,615,1105,1,2026-07-01,2026-09-30
+FTL0477,Bologna,IT,Linz,AT,Brennerline Trans GmbH,615,1155,2,2026-07-01,2026-09-30
+FTL0478,Bologna,IT,Innsbruck,AT,Padana Autotrasporti S.r.l.,395,780,1,2026-07-01,2026-09-30
+FTL0479,Bologna,IT,Zurich,CH,Alpine Cargo Link AG,495,1005,1,2026-07-01,2026-09-30
+FTL0480,Bologna,IT,Lyon,FR,Brennerline Trans GmbH,678,1255,2,2026-07-01,2026-09-30
+FTL0481,Bologna,IT,Lyon,FR,Padana Autotrasporti S.r.l.,678,1315,3,2026-07-01,2026-09-30
+FTL0482,Bologna,IT,Paris,FR,Padana Autotrasporti S.r.l.,1074,1900,2,2026-07-01,2026-09-30
+FTL0483,Bologna,IT,Paris,FR,Westfalen Spedition GmbH,1074,1985,3,2026-07-01,2026-09-30
+FTL0484,Bologna,IT,Rotterdam,NL,Brennerline Trans GmbH,1241,2130,2,2026-07-01,2026-09-30
+FTL0485,Bologna,IT,Rotterdam,NL,Padana Autotrasporti S.r.l.,1241,2225,3,2026-07-01,2026-09-30
+FTL0486,Bologna,IT,Venlo,NL,Westfalen Spedition GmbH,1095,2025,2,2026-07-01,2026-09-30
+FTL0487,Bologna,IT,Venlo,NL,Alpine Cargo Link AG,1095,2115,3,2026-07-01,2026-09-30
+FTL0488,Bologna,IT,Antwerp,BE,Alpine Cargo Link AG,1163,1970,2,2026-07-01,2026-09-30
+FTL0489,Bologna,IT,Antwerp,BE,Brennerline Trans GmbH,1163,2055,3,2026-07-01,2026-09-30
+FTL0490,Bologna,IT,Prague,CZ,Westfalen Spedition GmbH,848,1345,2,2026-07-01,2026-09-30
+FTL0491,Bologna,IT,Prague,CZ,Alpine Cargo Link AG,848,1405,3,2026-07-01,2026-09-30
+FTL0492,Turin,IT,Munich,DE,Westfalen Spedition GmbH,579,1050,1,2026-07-01,2026-09-30
+FTL0493,Turin,IT,Munich,DE,Alpine Cargo Link AG,579,1095,2,2026-07-01,2026-09-30
+FTL0494,Turin,IT,Augsburg,DE,Westfalen Spedition GmbH,565,1155,1,2026-07-01,2026-09-30
+FTL0495,Turin,IT,Augsburg,DE,Alpine Cargo Link AG,565,1210,2,2026-07-01,2026-09-30
+FTL0496,Turin,IT,Stuttgart,DE,Brennerline Trans GmbH,547,980,1,2026-07-01,2026-09-30
+FTL0497,Turin,IT,Stuttgart,DE,Padana Autotrasporti S.r.l.,547,1025,2,2026-07-01,2026-09-30
+FTL0498,Turin,IT,Nuremberg,DE,Padana Autotrasporti S.r.l.,704,1250,2,2026-07-01,2026-09-30
+FTL0499,Turin,IT,Nuremberg,DE,Westfalen Spedition GmbH,704,1305,3,2026-07-01,2026-09-30
+FTL0500,Turin,IT,Regensburg,DE,Westfalen Spedition GmbH,706,1180,2,2026-07-01,2026-09-30
+FTL0501,Turin,IT,Regensburg,DE,Alpine Cargo Link AG,706,1235,3,2026-07-01,2026-09-30
+FTL0502,Turin,IT,Frankfurt,DE,Padana Autotrasporti S.r.l.,724,1425,2,2026-07-01,2026-09-30
+FTL0503,Turin,IT,Frankfurt,DE,Westfalen Spedition GmbH,724,1490,3,2026-07-01,2026-09-30
+FTL0504,Turin,IT,Cologne,DE,Padana Autotrasporti S.r.l.,838,1540,2,2026-07-01,2026-09-30
+FTL0505,Turin,IT,Cologne,DE,Westfalen Spedition GmbH,838,1605,3,2026-07-01,2026-09-30
+FTL0506,Turin,IT,Hamburg,DE,Brennerline Trans GmbH,1226,2145,2,2026-07-01,2026-09-30
+FTL0507,Turin,IT,Hamburg,DE,Padana Autotrasporti S.r.l.,1226,2240,3,2026-07-01,2026-09-30
+FTL0508,Turin,IT,Leipzig,DE,Westfalen Spedition GmbH,997,1630,2,2026-07-01,2026-09-30
+FTL0509,Turin,IT,Leipzig,DE,Alpine Cargo Link AG,997,1705,3,2026-07-01,2026-09-30
+FTL0510,Turin,IT,Milan,IT,Alpine Cargo Link AG,161,525,1,2026-07-01,2026-09-30
+FTL0511,Turin,IT,Verona,IT,Padana Autotrasporti S.r.l.,335,725,1,2026-07-01,2026-09-30
+FTL0512,Turin,IT,Bologna,IT,Brennerline Trans GmbH,378,760,1,2026-07-01,2026-09-30
+FTL0513,Turin,IT,Padua,IT,Padana Autotrasporti S.r.l.,423,765,1,2026-07-01,2026-09-30
+FTL0514,Turin,IT,Brescia,IT,Alpine Cargo Link AG,261,530,1,2026-07-01,2026-09-30
+FTL0515,Turin,IT,Florence,IT,Brennerline Trans GmbH,407,750,1,2026-07-01,2026-09-30
+FTL0516,Turin,IT,Bergamo,IT,Alpine Cargo Link AG,218,510,1,2026-07-01,2026-09-30
+FTL0517,Turin,IT,Vienna,AT,Alpine Cargo Link AG,958,1575,2,2026-07-01,2026-09-30
+FTL0518,Turin,IT,Vienna,AT,Brennerline Trans GmbH,958,1645,3,2026-07-01,2026-09-30
+FTL0519,Turin,IT,Linz,AT,Alpine Cargo Link AG,792,1475,2,2026-07-01,2026-09-30
+FTL0520,Turin,IT,Linz,AT,Brennerline Trans GmbH,792,1545,3,2026-07-01,2026-09-30
+FTL0521,Turin,IT,Innsbruck,AT,Padana Autotrasporti S.r.l.,482,980,1,2026-07-01,2026-09-30
+FTL0522,Turin,IT,Zurich,CH,Alpine Cargo Link AG,339,645,1,2026-07-01,2026-09-30
+FTL0523,Turin,IT,Lyon,FR,Brennerline Trans GmbH,301,710,1,2026-07-01,2026-09-30
+FTL0524,Turin,IT,Paris,FR,Padana Autotrasporti S.r.l.,747,1480,2,2026-07-01,2026-09-30
+FTL0525,Turin,IT,Paris,FR,Westfalen Spedition GmbH,747,1545,3,2026-07-01,2026-09-30
+FTL0526,Turin,IT,Rotterdam,NL,Brennerline Trans GmbH,1021,1915,2,2026-07-01,2026-09-30
+FTL0527,Turin,IT,Rotterdam,NL,Padana Autotrasporti S.r.l.,1021,2000,3,2026-07-01,2026-09-30
+FTL0528,Turin,IT,Venlo,NL,Westfalen Spedition GmbH,908,1485,2,2026-07-01,2026-09-30
+FTL0529,Turin,IT,Venlo,NL,Alpine Cargo Link AG,908,1555,3,2026-07-01,2026-09-30
+FTL0530,Turin,IT,Antwerp,BE,Alpine Cargo Link AG,929,1730,2,2026-07-01,2026-09-30
+FTL0531,Turin,IT,Antwerp,BE,Brennerline Trans GmbH,929,1810,3,2026-07-01,2026-09-30
+FTL0532,Turin,IT,Prague,CZ,Westfalen Spedition GmbH,962,1630,2,2026-07-01,2026-09-30
+FTL0533,Turin,IT,Prague,CZ,Alpine Cargo Link AG,962,1700,3,2026-07-01,2026-09-30
+FTL0534,Padua,IT,Munich,DE,Alpine Cargo Link AG,390,815,1,2026-07-01,2026-09-30
+FTL0535,Padua,IT,Augsburg,DE,Alpine Cargo Link AG,433,805,1,2026-07-01,2026-09-30
+FTL0536,Padua,IT,Stuttgart,DE,Padana Autotrasporti S.r.l.,546,1050,1,2026-07-01,2026-09-30
+FTL0537,Padua,IT,Stuttgart,DE,Westfalen Spedition GmbH,546,1095,2,2026-07-01,2026-09-30
+FTL0538,Padua,IT,Nuremberg,DE,Westfalen Spedition GmbH,581,1135,1,2026-07-01,2026-09-30
+FTL0539,Padua,IT,Nuremberg,DE,Alpine Cargo Link AG,581,1185,2,2026-07-01,2026-09-30
+FTL0540,Padua,IT,Regensburg,DE,Alpine Cargo Link AG,514,970,1,2026-07-01,2026-09-30
+FTL0541,Padua,IT,Regensburg,DE,Brennerline Trans GmbH,514,1015,2,2026-07-01,2026-09-30
+FTL0542,Padua,IT,Frankfurt,DE,Westfalen Spedition GmbH,736,1250,2,2026-07-01,2026-09-30
+FTL0543,Padua,IT,Frankfurt,DE,Alpine Cargo Link AG,736,1305,3,2026-07-01,2026-09-30
+FTL0544,Padua,IT,Cologne,DE,Westfalen Spedition GmbH,915,1765,2,2026-07-01,2026-09-30
+FTL0545,Padua,IT,Cologne,DE,Alpine Cargo Link AG,915,1845,3,2026-07-01,2026-09-30
+FTL0546,Padua,IT,Hamburg,DE,Padana Autotrasporti S.r.l.,1172,2190,2,2026-07-01,2026-09-30
+FTL0547,Padua,IT,Hamburg,DE,Westfalen Spedition GmbH,1172,2285,3,2026-07-01,2026-09-30
+FTL0548,Padua,IT,Leipzig,DE,Alpine Cargo Link AG,846,1510,2,2026-07-01,2026-09-30
+FTL0549,Padua,IT,Leipzig,DE,Brennerline Trans GmbH,846,1575,3,2026-07-01,2026-09-30
+FTL0550,Padua,IT,Milan,IT,Brennerline Trans GmbH,268,620,1,2026-07-01,2026-09-30
+FTL0551,Padua,IT,Verona,IT,Westfalen Spedition GmbH,89,595,1,2026-07-01,2026-09-30
+FTL0552,Padua,IT,Bologna,IT,Padana Autotrasporti S.r.l.,141,570,1,2026-07-01,2026-09-30
+FTL0553,Padua,IT,Turin,IT,Padana Autotrasporti S.r.l.,423,765,1,2026-07-01,2026-09-30
+FTL0554,Padua,IT,Brescia,IT,Brennerline Trans GmbH,167,525,1,2026-07-01,2026-09-30
+FTL0555,Padua,IT,Florence,IT,Padana Autotrasporti S.r.l.,241,550,1,2026-07-01,2026-09-30
+FTL0556,Padua,IT,Bergamo,IT,Brennerline Trans GmbH,223,545,1,2026-07-01,2026-09-30
+FTL0557,Padua,IT,Vienna,AT,Brennerline Trans GmbH,592,1110,1,2026-07-01,2026-09-30
+FTL0558,Padua,IT,Vienna,AT,Padana Autotrasporti S.r.l.,592,1160,2,2026-07-01,2026-09-30
+FTL0559,Padua,IT,Linz,AT,Brennerline Trans GmbH,475,825,1,2026-07-01,2026-09-30
+FTL0560,Padua,IT,Innsbruck,AT,Westfalen Spedition GmbH,269,540,1,2026-07-01,2026-09-30
+FTL0561,Padua,IT,Zurich,CH,Brennerline Trans GmbH,431,835,1,2026-07-01,2026-09-30
+FTL0562,Padua,IT,Lyon,FR,Padana Autotrasporti S.r.l.,703,1200,2,2026-07-01,2026-09-30
+FTL0563,Padua,IT,Lyon,FR,Westfalen Spedition GmbH,703,1255,3,2026-07-01,2026-09-30
+FTL0564,Padua,IT,Paris,FR,Westfalen Spedition GmbH,1044,1720,2,2026-07-01,2026-09-30
+FTL0565,Padua,IT,Paris,FR,Alpine Cargo Link AG,1044,1795,3,2026-07-01,2026-09-30
+FTL0566,Padua,IT,Rotterdam,NL,Padana Autotrasporti S.r.l.,1158,1850,2,2026-07-01,2026-09-30
+FTL0567,Padua,IT,Rotterdam,NL,Westfalen Spedition GmbH,1158,1935,3,2026-07-01,2026-09-30
+FTL0568,Padua,IT,Venlo,NL,Alpine Cargo Link AG,1005,1740,2,2026-07-01,2026-09-30
+FTL0569,Padua,IT,Venlo,NL,Brennerline Trans GmbH,1005,1820,3,2026-07-01,2026-09-30
+FTL0570,Padua,IT,Antwerp,BE,Brennerline Trans GmbH,1088,1715,2,2026-07-01,2026-09-30
+FTL0571,Padua,IT,Antwerp,BE,Padana Autotrasporti S.r.l.,1088,1790,3,2026-07-01,2026-09-30
+FTL0572,Padua,IT,Prague,CZ,Alpine Cargo Link AG,708,1330,2,2026-07-01,2026-09-30
+FTL0573,Padua,IT,Prague,CZ,Brennerline Trans GmbH,708,1390,3,2026-07-01,2026-09-30
+FTL0574,Brescia,IT,Munich,DE,Padana Autotrasporti S.r.l.,393,815,1,2026-07-01,2026-09-30
+FTL0575,Brescia,IT,Augsburg,DE,Padana Autotrasporti S.r.l.,408,760,1,2026-07-01,2026-09-30
+FTL0576,Brescia,IT,Stuttgart,DE,Alpine Cargo Link AG,471,920,1,2026-07-01,2026-09-30
+FTL0577,Brescia,IT,Nuremberg,DE,Brennerline Trans GmbH,563,1095,1,2026-07-01,2026-09-30
+FTL0578,Brescia,IT,Nuremberg,DE,Padana Autotrasporti S.r.l.,563,1145,2,2026-07-01,2026-09-30
+FTL0579,Brescia,IT,Regensburg,DE,Padana Autotrasporti S.r.l.,527,980,1,2026-07-01,2026-09-30
+FTL0580,Brescia,IT,Regensburg,DE,Westfalen Spedition GmbH,527,1025,2,2026-07-01,2026-09-30
+FTL0581,Brescia,IT,Frankfurt,DE,Brennerline Trans GmbH,666,1135,2,2026-07-01,2026-09-30
+FTL0582,Brescia,IT,Frankfurt,DE,Padana Autotrasporti S.r.l.,666,1185,3,2026-07-01,2026-09-30
+FTL0583,Brescia,IT,Cologne,DE,Brennerline Trans GmbH,827,1600,2,2026-07-01,2026-09-30
+FTL0584,Brescia,IT,Cologne,DE,Padana Autotrasporti S.r.l.,827,1675,3,2026-07-01,2026-09-30
+FTL0585,Brescia,IT,Hamburg,DE,Alpine Cargo Link AG,1140,2115,2,2026-07-01,2026-09-30
+FTL0586,Brescia,IT,Hamburg,DE,Brennerline Trans GmbH,1140,2210,3,2026-07-01,2026-09-30
+FTL0587,Brescia,IT,Leipzig,DE,Padana Autotrasporti S.r.l.,850,1500,2,2026-07-01,2026-09-30
+FTL0588,Brescia,IT,Leipzig,DE,Westfalen Spedition GmbH,850,1570,3,2026-07-01,2026-09-30
+FTL0589,Brescia,IT,Milan,IT,Westfalen Spedition GmbH,103,555,1,2026-07-01,2026-09-30
+FTL0590,Brescia,IT,Verona,IT,Brennerline Trans GmbH,79,590,1,2026-07-01,2026-09-30
+FTL0591,Brescia,IT,Bologna,IT,Alpine Cargo Link AG,187,565,1,2026-07-01,2026-09-30
+FTL0592,Brescia,IT,Turin,IT,Alpine Cargo Link AG,261,530,1,2026-07-01,2026-09-30
+FTL0593,Brescia,IT,Padua,IT,Brennerline Trans GmbH,167,525,1,2026-07-01,2026-09-30
+FTL0594,Brescia,IT,Florence,IT,Alpine Cargo Link AG,273,595,1,2026-07-01,2026-09-30
+FTL0595,Brescia,IT,Bergamo,IT,Westfalen Spedition GmbH,58,540,1,2026-07-01,2026-09-30
+FTL0596,Brescia,IT,Vienna,AT,Westfalen Spedition GmbH,709,1280,2,2026-07-01,2026-09-30
+FTL0597,Brescia,IT,Vienna,AT,Alpine Cargo Link AG,709,1340,3,2026-07-01,2026-09-30
+FTL0598,Brescia,IT,Linz,AT,Westfalen Spedition GmbH,558,1155,1,2026-07-01,2026-09-30
+FTL0599,Brescia,IT,Linz,AT,Alpine Cargo Link AG,558,1205,2,2026-07-01,2026-09-30
+FTL0600,Brescia,IT,Innsbruck,AT,Brennerline Trans GmbH,272,540,1,2026-07-01,2026-09-30
+FTL0601,Brescia,IT,Zurich,CH,Westfalen Spedition GmbH,308,640,1,2026-07-01,2026-09-30
+FTL0602,Brescia,IT,Lyon,FR,Alpine Cargo Link AG,536,945,1,2026-07-01,2026-09-30
+FTL0603,Brescia,IT,Lyon,FR,Brennerline Trans GmbH,536,990,2,2026-07-01,2026-09-30
+FTL0604,Brescia,IT,Paris,FR,Brennerline Trans GmbH,894,1480,2,2026-07-01,2026-09-30
+FTL0605,Brescia,IT,Paris,FR,Padana Autotrasporti S.r.l.,894,1550,3,2026-07-01,2026-09-30
+FTL0606,Brescia,IT,Rotterdam,NL,Alpine Cargo Link AG,1055,1685,2,2026-07-01,2026-09-30
+FTL0607,Brescia,IT,Rotterdam,NL,Brennerline Trans GmbH,1055,1760,3,2026-07-01,2026-09-30
+FTL0608,Brescia,IT,Venlo,NL,Padana Autotrasporti S.r.l.,913,1585,2,2026-07-01,2026-09-30
+FTL0609,Brescia,IT,Venlo,NL,Westfalen Spedition GmbH,913,1655,3,2026-07-01,2026-09-30
+FTL0610,Brescia,IT,Antwerp,BE,Westfalen Spedition GmbH,976,1540,2,2026-07-01,2026-09-30
+FTL0611,Brescia,IT,Antwerp,BE,Alpine Cargo Link AG,976,1605,3,2026-07-01,2026-09-30
+FTL0612,Brescia,IT,Prague,CZ,Padana Autotrasporti S.r.l.,761,1400,2,2026-07-01,2026-09-30
+FTL0613,Brescia,IT,Prague,CZ,Westfalen Spedition GmbH,761,1465,3,2026-07-01,2026-09-30
+FTL0614,Florence,IT,Munich,DE,Westfalen Spedition GmbH,622,1200,1,2026-07-01,2026-09-30
+FTL0615,Florence,IT,Munich,DE,Alpine Cargo Link AG,622,1255,2,2026-07-01,2026-09-30
+FTL0616,Florence,IT,Augsburg,DE,Westfalen Spedition GmbH,656,1145,2,2026-07-01,2026-09-30
+FTL0617,Florence,IT,Augsburg,DE,Alpine Cargo Link AG,656,1195,3,2026-07-01,2026-09-30
+FTL0618,Florence,IT,Stuttgart,DE,Brennerline Trans GmbH,741,1370,2,2026-07-01,2026-09-30
+FTL0619,Florence,IT,Stuttgart,DE,Padana Autotrasporti S.r.l.,741,1430,3,2026-07-01,2026-09-30
+FTL0620,Florence,IT,Nuremberg,DE,Padana Autotrasporti S.r.l.,809,1520,2,2026-07-01,2026-09-30
+FTL0621,Florence,IT,Nuremberg,DE,Westfalen Spedition GmbH,809,1585,3,2026-07-01,2026-09-30
+FTL0622,Florence,IT,Regensburg,DE,Westfalen Spedition GmbH,751,1345,2,2026-07-01,2026-09-30
+FTL0623,Florence,IT,Regensburg,DE,Alpine Cargo Link AG,751,1410,3,2026-07-01,2026-09-30
+FTL0624,Florence,IT,Frankfurt,DE,Padana Autotrasporti S.r.l.,936,1560,2,2026-07-01,2026-09-30
+FTL0625,Florence,IT,Frankfurt,DE,Westfalen Spedition GmbH,936,1630,3,2026-07-01,2026-09-30
+FTL0626,Florence,IT,Cologne,DE,Padana Autotrasporti S.r.l.,1101,1695,2,2026-07-01,2026-09-30
+FTL0627,Florence,IT,Cologne,DE,Westfalen Spedition GmbH,1101,1775,3,2026-07-01,2026-09-30
+FTL0628,Florence,IT,Hamburg,DE,Brennerline Trans GmbH,1397,2595,3,2026-07-01,2026-09-30
+FTL0629,Florence,IT,Hamburg,DE,Padana Autotrasporti S.r.l.,1397,2710,4,2026-07-01,2026-09-30
+FTL0630,Florence,IT,Leipzig,DE,Westfalen Spedition GmbH,1083,1900,2,2026-07-01,2026-09-30
+FTL0631,Florence,IT,Leipzig,DE,Alpine Cargo Link AG,1083,1985,3,2026-07-01,2026-09-30
+FTL0632,Florence,IT,Milan,IT,Alpine Cargo Link AG,319,705,1,2026-07-01,2026-09-30
+FTL0633,Florence,IT,Verona,IT,Padana Autotrasporti S.r.l.,239,495,1,2026-07-01,2026-09-30
+FTL0634,Florence,IT,Bologna,IT,Brennerline Trans GmbH,103,575,1,2026-07-01,2026-09-30
+FTL0635,Florence,IT,Turin,IT,Brennerline Trans GmbH,407,750,1,2026-07-01,2026-09-30
+FTL0636,Florence,IT,Padua,IT,Padana Autotrasporti S.r.l.,241,550,1,2026-07-01,2026-09-30
+FTL0637,Florence,IT,Brescia,IT,Alpine Cargo Link AG,273,595,1,2026-07-01,2026-09-30
+FTL0638,Florence,IT,Bergamo,IT,Alpine Cargo Link AG,317,685,1,2026-07-01,2026-09-30
+FTL0639,Florence,IT,Vienna,AT,Alpine Cargo Link AG,809,1465,2,2026-07-01,2026-09-30
+FTL0640,Florence,IT,Vienna,AT,Brennerline Trans GmbH,809,1530,3,2026-07-01,2026-09-30
+FTL0641,Florence,IT,Linz,AT,Alpine Cargo Link AG,711,1165,2,2026-07-01,2026-09-30
+FTL0642,Florence,IT,Linz,AT,Brennerline Trans GmbH,711,1215,3,2026-07-01,2026-09-30
+FTL0643,Florence,IT,Innsbruck,AT,Padana Autotrasporti S.r.l.,498,875,1,2026-07-01,2026-09-30
+FTL0644,Florence,IT,Zurich,CH,Alpine Cargo Link AG,580,1070,1,2026-07-01,2026-09-30
+FTL0645,Florence,IT,Zurich,CH,Brennerline Trans GmbH,580,1120,2,2026-07-01,2026-09-30
+FTL0646,Florence,IT,Lyon,FR,Brennerline Trans GmbH,708,1220,2,2026-07-01,2026-09-30
+FTL0647,Florence,IT,Lyon,FR,Padana Autotrasporti S.r.l.,708,1275,3,2026-07-01,2026-09-30
+FTL0648,Florence,IT,Paris,FR,Padana Autotrasporti S.r.l.,1135,1870,2,2026-07-01,2026-09-30
+FTL0649,Florence,IT,Paris,FR,Westfalen Spedition GmbH,1135,1955,3,2026-07-01,2026-09-30
+FTL0650,Florence,IT,Rotterdam,NL,Brennerline Trans GmbH,1328,2120,3,2026-07-01,2026-09-30
+FTL0651,Florence,IT,Rotterdam,NL,Padana Autotrasporti S.r.l.,1328,2215,4,2026-07-01,2026-09-30
+FTL0652,Florence,IT,Venlo,NL,Westfalen Spedition GmbH,1186,2040,2,2026-07-01,2026-09-30
+FTL0653,Florence,IT,Venlo,NL,Alpine Cargo Link AG,1186,2135,3,2026-07-01,2026-09-30
+FTL0654,Florence,IT,Antwerp,BE,Alpine Cargo Link AG,1247,1960,2,2026-07-01,2026-09-30
+FTL0655,Florence,IT,Antwerp,BE,Brennerline Trans GmbH,1247,2045,3,2026-07-01,2026-09-30
+FTL0656,Florence,IT,Prague,CZ,Westfalen Spedition GmbH,949,1730,2,2026-07-01,2026-09-30
+FTL0657,Florence,IT,Prague,CZ,Alpine Cargo Link AG,949,1810,3,2026-07-01,2026-09-30
+FTL0658,Bergamo,IT,Munich,DE,Padana Autotrasporti S.r.l.,393,845,1,2026-07-01,2026-09-30
+FTL0659,Bergamo,IT,Augsburg,DE,Padana Autotrasporti S.r.l.,398,775,1,2026-07-01,2026-09-30
+FTL0660,Bergamo,IT,Stuttgart,DE,Alpine Cargo Link AG,441,905,1,2026-07-01,2026-09-30
+FTL0661,Bergamo,IT,Nuremberg,DE,Brennerline Trans GmbH,551,1115,1,2026-07-01,2026-09-30
+FTL0662,Bergamo,IT,Nuremberg,DE,Padana Autotrasporti S.r.l.,551,1165,2,2026-07-01,2026-09-30
+FTL0663,Bergamo,IT,Regensburg,DE,Padana Autotrasporti S.r.l.,526,1015,1,2026-07-01,2026-09-30
+FTL0664,Bergamo,IT,Regensburg,DE,Westfalen Spedition GmbH,526,1060,2,2026-07-01,2026-09-30
+FTL0665,Bergamo,IT,Frankfurt,DE,Brennerline Trans GmbH,635,1135,1,2026-07-01,2026-09-30
+FTL0666,Bergamo,IT,Frankfurt,DE,Padana Autotrasporti S.r.l.,635,1185,2,2026-07-01,2026-09-30
+FTL0667,Bergamo,IT,Cologne,DE,Brennerline Trans GmbH,789,1290,2,2026-07-01,2026-09-30
+FTL0668,Bergamo,IT,Cologne,DE,Padana Autotrasporti S.r.l.,789,1345,3,2026-07-01,2026-09-30
+FTL0669,Bergamo,IT,Hamburg,DE,Alpine Cargo Link AG,1118,1740,2,2026-07-01,2026-09-30
+FTL0670,Bergamo,IT,Hamburg,DE,Brennerline Trans GmbH,1118,1815,3,2026-07-01,2026-09-30
+FTL0671,Bergamo,IT,Leipzig,DE,Padana Autotrasporti S.r.l.,842,1545,2,2026-07-01,2026-09-30
+FTL0672,Bergamo,IT,Leipzig,DE,Westfalen Spedition GmbH,842,1615,3,2026-07-01,2026-09-30
+FTL0673,Bergamo,IT,Milan,IT,Westfalen Spedition GmbH,59,575,1,2026-07-01,2026-09-30
+FTL0674,Bergamo,IT,Verona,IT,Brennerline Trans GmbH,136,495,1,2026-07-01,2026-09-30
+FTL0675,Bergamo,IT,Bologna,IT,Alpine Cargo Link AG,240,600,1,2026-07-01,2026-09-30
+FTL0676,Bergamo,IT,Turin,IT,Alpine Cargo Link AG,218,510,1,2026-07-01,2026-09-30
+FTL0677,Bergamo,IT,Padua,IT,Brennerline Trans GmbH,223,545,1,2026-07-01,2026-09-30
+FTL0678,Bergamo,IT,Brescia,IT,Westfalen Spedition GmbH,58,540,1,2026-07-01,2026-09-30
+FTL0679,Bergamo,IT,Florence,IT,Alpine Cargo Link AG,317,685,1,2026-07-01,2026-09-30
+FTL0680,Bergamo,IT,Vienna,AT,Westfalen Spedition GmbH,742,1385,2,2026-07-01,2026-09-30
+FTL0681,Bergamo,IT,Vienna,AT,Alpine Cargo Link AG,742,1445,3,2026-07-01,2026-09-30
+FTL0682,Bergamo,IT,Linz,AT,Westfalen Spedition GmbH,581,1000,1,2026-07-01,2026-09-30
+FTL0683,Bergamo,IT,Linz,AT,Alpine Cargo Link AG,581,1045,2,2026-07-01,2026-09-30
+FTL0684,Bergamo,IT,Innsbruck,AT,Brennerline Trans GmbH,280,575,1,2026-07-01,2026-09-30
+FTL0685,Bergamo,IT,Zurich,CH,Westfalen Spedition GmbH,264,595,1,2026-07-01,2026-09-30
+FTL0686,Bergamo,IT,Lyon,FR,Alpine Cargo Link AG,481,900,1,2026-07-01,2026-09-30
+FTL0687,Bergamo,IT,Paris,FR,Brennerline Trans GmbH,838,1455,2,2026-07-01,2026-09-30
+FTL0688,Bergamo,IT,Paris,FR,Padana Autotrasporti S.r.l.,838,1520,3,2026-07-01,2026-09-30
+FTL0689,Bergamo,IT,Rotterdam,NL,Alpine Cargo Link AG,1011,1685,2,2026-07-01,2026-09-30
+FTL0690,Bergamo,IT,Rotterdam,NL,Brennerline Trans GmbH,1011,1760,3,2026-07-01,2026-09-30
+FTL0691,Bergamo,IT,Venlo,NL,Padana Autotrasporti S.r.l.,872,1580,2,2026-07-01,2026-09-30
+FTL0692,Bergamo,IT,Venlo,NL,Westfalen Spedition GmbH,872,1650,3,2026-07-01,2026-09-30
+FTL0693,Bergamo,IT,Antwerp,BE,Westfalen Spedition GmbH,930,1535,2,2026-07-01,2026-09-30
+FTL0694,Bergamo,IT,Antwerp,BE,Alpine Cargo Link AG,930,1605,3,2026-07-01,2026-09-30
+FTL0695,Bergamo,IT,Prague,CZ,Padana Autotrasporti S.r.l.,771,1470,2,2026-07-01,2026-09-30
+FTL0696,Bergamo,IT,Prague,CZ,Westfalen Spedition GmbH,771,1535,3,2026-07-01,2026-09-30
+FTL0697,Vienna,AT,Munich,DE,Padana Autotrasporti S.r.l.,455,945,1,2026-07-01,2026-09-30
+FTL0698,Vienna,AT,Augsburg,DE,Padana Autotrasporti S.r.l.,519,960,1,2026-07-01,2026-09-30
+FTL0699,Vienna,AT,Augsburg,DE,Westfalen Spedition GmbH,519,1000,2,2026-07-01,2026-09-30
+FTL0700,Vienna,AT,Stuttgart,DE,Alpine Cargo Link AG,683,1300,2,2026-07-01,2026-09-30
+FTL0701,Vienna,AT,Stuttgart,DE,Brennerline Trans GmbH,683,1360,3,2026-07-01,2026-09-30
+FTL0702,Vienna,AT,Nuremberg,DE,Brennerline Trans GmbH,527,1075,1,2026-07-01,2026-09-30
+FTL0703,Vienna,AT,Nuremberg,DE,Padana Autotrasporti S.r.l.,527,1120,2,2026-07-01,2026-09-30
+FTL0704,Vienna,AT,Regensburg,DE,Padana Autotrasporti S.r.l.,418,845,1,2026-07-01,2026-09-30
+FTL0705,Vienna,AT,Frankfurt,DE,Brennerline Trans GmbH,765,1330,2,2026-07-01,2026-09-30
+FTL0706,Vienna,AT,Frankfurt,DE,Padana Autotrasporti S.r.l.,765,1390,3,2026-07-01,2026-09-30
+FTL0707,Vienna,AT,Cologne,DE,Brennerline Trans GmbH,951,1520,2,2026-07-01,2026-09-30
+FTL0708,Vienna,AT,Cologne,DE,Padana Autotrasporti S.r.l.,951,1585,3,2026-07-01,2026-09-30
+FTL0709,Vienna,AT,Hamburg,DE,Alpine Cargo Link AG,951,1505,2,2026-07-01,2026-09-30
+FTL0710,Vienna,AT,Hamburg,DE,Brennerline Trans GmbH,951,1570,3,2026-07-01,2026-09-30
+FTL0711,Vienna,AT,Leipzig,DE,Padana Autotrasporti S.r.l.,578,1120,1,2026-07-01,2026-09-30
+FTL0712,Vienna,AT,Leipzig,DE,Westfalen Spedition GmbH,578,1170,2,2026-07-01,2026-09-30
+FTL0713,Vienna,AT,Milan,IT,Westfalen Spedition GmbH,801,1520,2,2026-07-01,2026-09-30
+FTL0714,Vienna,AT,Milan,IT,Alpine Cargo Link AG,801,1585,3,2026-07-01,2026-09-30
+FTL0715,Vienna,AT,Verona,IT,Brennerline Trans GmbH,656,1100,2,2026-07-01,2026-09-30
+FTL0716,Vienna,AT,Verona,IT,Padana Autotrasporti S.r.l.,656,1150,3,2026-07-01,2026-09-30
+FTL0717,Vienna,AT,Bologna,IT,Alpine Cargo Link AG,723,1415,2,2026-07-01,2026-09-30
+FTL0718,Vienna,AT,Bologna,IT,Brennerline Trans GmbH,723,1475,3,2026-07-01,2026-09-30
+FTL0719,Vienna,AT,Turin,IT,Alpine Cargo Link AG,958,1575,2,2026-07-01,2026-09-30
+FTL0720,Vienna,AT,Turin,IT,Brennerline Trans GmbH,958,1645,3,2026-07-01,2026-09-30
+FTL0721,Vienna,AT,Padua,IT,Brennerline Trans GmbH,592,1110,1,2026-07-01,2026-09-30
+FTL0722,Vienna,AT,Padua,IT,Padana Autotrasporti S.r.l.,592,1160,2,2026-07-01,2026-09-30
+FTL0723,Vienna,AT,Brescia,IT,Westfalen Spedition GmbH,709,1280,2,2026-07-01,2026-09-30
+FTL0724,Vienna,AT,Brescia,IT,Alpine Cargo Link AG,709,1340,3,2026-07-01,2026-09-30
+FTL0725,Vienna,AT,Florence,IT,Alpine Cargo Link AG,809,1465,2,2026-07-01,2026-09-30
+FTL0726,Vienna,AT,Florence,IT,Brennerline Trans GmbH,809,1530,3,2026-07-01,2026-09-30
+FTL0727,Vienna,AT,Bergamo,IT,Westfalen Spedition GmbH,742,1385,2,2026-07-01,2026-09-30
+FTL0728,Vienna,AT,Bergamo,IT,Alpine Cargo Link AG,742,1445,3,2026-07-01,2026-09-30
+FTL0729,Vienna,AT,Linz,AT,Westfalen Spedition GmbH,198,500,1,2026-07-01,2026-09-30
+FTL0730,Vienna,AT,Innsbruck,AT,Brennerline Trans GmbH,494,885,1,2026-07-01,2026-09-30
+FTL0731,Vienna,AT,Zurich,CH,Westfalen Spedition GmbH,758,1370,2,2026-07-01,2026-09-30
+FTL0732,Vienna,AT,Zurich,CH,Alpine Cargo Link AG,758,1430,3,2026-07-01,2026-09-30
+FTL0733,Vienna,AT,Lyon,FR,Alpine Cargo Link AG,1172,1945,2,2026-07-01,2026-09-30
+FTL0734,Vienna,AT,Lyon,FR,Brennerline Trans GmbH,1172,2035,3,2026-07-01,2026-09-30
+FTL0735,Vienna,AT,Paris,FR,Brennerline Trans GmbH,1323,2195,3,2026-07-01,2026-09-30
+FTL0736,Vienna,AT,Paris,FR,Padana Autotrasporti S.r.l.,1323,2295,4,2026-07-01,2026-09-30
+FTL0737,Vienna,AT,Rotterdam,NL,Alpine Cargo Link AG,1207,1980,2,2026-07-01,2026-09-30
+FTL0738,Vienna,AT,Rotterdam,NL,Brennerline Trans GmbH,1207,2070,3,2026-07-01,2026-09-30
+FTL0739,Vienna,AT,Venlo,NL,Padana Autotrasporti S.r.l.,1039,1845,2,2026-07-01,2026-09-30
+FTL0740,Vienna,AT,Venlo,NL,Westfalen Spedition GmbH,1039,1930,3,2026-07-01,2026-09-30
+FTL0741,Vienna,AT,Antwerp,BE,Westfalen Spedition GmbH,1180,1900,2,2026-07-01,2026-09-30
+FTL0742,Vienna,AT,Antwerp,BE,Alpine Cargo Link AG,1180,1985,3,2026-07-01,2026-09-30
+FTL0743,Vienna,AT,Prague,CZ,Padana Autotrasporti S.r.l.,321,725,1,2026-07-01,2026-09-30
+FTL0744,Linz,AT,Munich,DE,Padana Autotrasporti S.r.l.,258,555,1,2026-07-01,2026-09-30
+FTL0745,Linz,AT,Augsburg,DE,Padana Autotrasporti S.r.l.,321,730,1,2026-07-01,2026-09-30
+FTL0746,Linz,AT,Stuttgart,DE,Alpine Cargo Link AG,485,875,1,2026-07-01,2026-09-30
+FTL0747,Linz,AT,Nuremberg,DE,Brennerline Trans GmbH,342,685,1,2026-07-01,2026-09-30
+FTL0748,Linz,AT,Regensburg,DE,Padana Autotrasporti S.r.l.,229,490,1,2026-07-01,2026-09-30
+FTL0749,Linz,AT,Frankfurt,DE,Brennerline Trans GmbH,581,1165,1,2026-07-01,2026-09-30
+FTL0750,Linz,AT,Frankfurt,DE,Padana Autotrasporti S.r.l.,581,1215,2,2026-07-01,2026-09-30
+FTL0751,Linz,AT,Cologne,DE,Brennerline Trans GmbH,772,1405,2,2026-07-01,2026-09-30
+FTL0752,Linz,AT,Cologne,DE,Padana Autotrasporti S.r.l.,772,1470,3,2026-07-01,2026-09-30
+FTL0753,Linz,AT,Hamburg,DE,Alpine Cargo Link AG,840,1500,2,2026-07-01,2026-09-30
+FTL0754,Linz,AT,Hamburg,DE,Brennerline Trans GmbH,840,1565,3,2026-07-01,2026-09-30
+FTL0755,Linz,AT,Leipzig,DE,Padana Autotrasporti S.r.l.,466,835,1,2026-07-01,2026-09-30
+FTL0756,Linz,AT,Milan,IT,Westfalen Spedition GmbH,640,1120,1,2026-07-01,2026-09-30
+FTL0757,Linz,AT,Milan,IT,Alpine Cargo Link AG,640,1170,2,2026-07-01,2026-09-30
+FTL0758,Linz,AT,Verona,IT,Brennerline Trans GmbH,519,1005,1,2026-07-01,2026-09-30
+FTL0759,Linz,AT,Verona,IT,Padana Autotrasporti S.r.l.,519,1050,2,2026-07-01,2026-09-30
+FTL0760,Linz,AT,Bologna,IT,Alpine Cargo Link AG,615,1105,1,2026-07-01,2026-09-30
+FTL0761,Linz,AT,Bologna,IT,Brennerline Trans GmbH,615,1155,2,2026-07-01,2026-09-30
+FTL0762,Linz,AT,Turin,IT,Alpine Cargo Link AG,792,1475,2,2026-07-01,2026-09-30
+FTL0763,Linz,AT,Turin,IT,Brennerline Trans GmbH,792,1545,3,2026-07-01,2026-09-30
+FTL0764,Linz,AT,Padua,IT,Brennerline Trans GmbH,475,825,1,2026-07-01,2026-09-30
+FTL0765,Linz,AT,Brescia,IT,Westfalen Spedition GmbH,558,1155,1,2026-07-01,2026-09-30
+FTL0766,Linz,AT,Brescia,IT,Alpine Cargo Link AG,558,1205,2,2026-07-01,2026-09-30
+FTL0767,Linz,AT,Florence,IT,Alpine Cargo Link AG,711,1165,2,2026-07-01,2026-09-30
+FTL0768,Linz,AT,Florence,IT,Brennerline Trans GmbH,711,1215,3,2026-07-01,2026-09-30
+FTL0769,Linz,AT,Bergamo,IT,Westfalen Spedition GmbH,581,1000,1,2026-07-01,2026-09-30
+FTL0770,Linz,AT,Bergamo,IT,Alpine Cargo Link AG,581,1045,2,2026-07-01,2026-09-30
+FTL0771,Linz,AT,Vienna,AT,Westfalen Spedition GmbH,198,500,1,2026-07-01,2026-09-30
+FTL0772,Linz,AT,Innsbruck,AT,Brennerline Trans GmbH,313,690,1,2026-07-01,2026-09-30
+FTL0773,Linz,AT,Zurich,CH,Westfalen Spedition GmbH,564,950,1,2026-07-01,2026-09-30
+FTL0774,Linz,AT,Zurich,CH,Alpine Cargo Link AG,564,990,2,2026-07-01,2026-09-30
+FTL0775,Linz,AT,Lyon,FR,Alpine Cargo Link AG,985,1840,2,2026-07-01,2026-09-30
+FTL0776,Linz,AT,Lyon,FR,Brennerline Trans GmbH,985,1920,3,2026-07-01,2026-09-30
+FTL0777,Linz,AT,Paris,FR,Brennerline Trans GmbH,1125,2090,2,2026-07-01,2026-09-30
+FTL0778,Linz,AT,Paris,FR,Padana Autotrasporti S.r.l.,1125,2185,3,2026-07-01,2026-09-30
+FTL0779,Linz,AT,Rotterdam,NL,Alpine Cargo Link AG,1031,1900,2,2026-07-01,2026-09-30
+FTL0780,Linz,AT,Rotterdam,NL,Brennerline Trans GmbH,1031,1985,3,2026-07-01,2026-09-30
+FTL0781,Linz,AT,Venlo,NL,Padana Autotrasporti S.r.l.,862,1390,2,2026-07-01,2026-09-30
+FTL0782,Linz,AT,Venlo,NL,Westfalen Spedition GmbH,862,1455,3,2026-07-01,2026-09-30
+FTL0783,Linz,AT,Antwerp,BE,Westfalen Spedition GmbH,998,1810,2,2026-07-01,2026-09-30
+FTL0784,Linz,AT,Antwerp,BE,Alpine Cargo Link AG,998,1895,3,2026-07-01,2026-09-30
+FTL0785,Linz,AT,Prague,CZ,Padana Autotrasporti S.r.l.,252,545,1,2026-07-01,2026-09-30
+FTL0786,Innsbruck,AT,Munich,DE,Alpine Cargo Link AG,125,520,1,2026-07-01,2026-09-30
+FTL0787,Innsbruck,AT,Augsburg,DE,Alpine Cargo Link AG,164,585,1,2026-07-01,2026-09-30
+FTL0788,Innsbruck,AT,Stuttgart,DE,Padana Autotrasporti S.r.l.,301,610,1,2026-07-01,2026-09-30
+FTL0789,Innsbruck,AT,Nuremberg,DE,Westfalen Spedition GmbH,312,645,1,2026-07-01,2026-09-30
+FTL0790,Innsbruck,AT,Regensburg,DE,Alpine Cargo Link AG,257,530,1,2026-07-01,2026-09-30
+FTL0791,Innsbruck,AT,Frankfurt,DE,Westfalen Spedition GmbH,478,1000,1,2026-07-01,2026-09-30
+FTL0792,Innsbruck,AT,Cologne,DE,Westfalen Spedition GmbH,666,1250,2,2026-07-01,2026-09-30
+FTL0793,Innsbruck,AT,Cologne,DE,Alpine Cargo Link AG,666,1305,3,2026-07-01,2026-09-30
+FTL0794,Innsbruck,AT,Hamburg,DE,Padana Autotrasporti S.r.l.,903,1615,2,2026-07-01,2026-09-30
+FTL0795,Innsbruck,AT,Hamburg,DE,Westfalen Spedition GmbH,903,1685,3,2026-07-01,2026-09-30
+FTL0796,Innsbruck,AT,Leipzig,DE,Alpine Cargo Link AG,586,1020,1,2026-07-01,2026-09-30
+FTL0797,Innsbruck,AT,Leipzig,DE,Brennerline Trans GmbH,586,1065,2,2026-07-01,2026-09-30
+FTL0798,Innsbruck,AT,Milan,IT,Brennerline Trans GmbH,337,675,1,2026-07-01,2026-09-30
+FTL0799,Innsbruck,AT,Verona,IT,Westfalen Spedition GmbH,264,605,1,2026-07-01,2026-09-30
+FTL0800,Innsbruck,AT,Bologna,IT,Padana Autotrasporti S.r.l.,395,780,1,2026-07-01,2026-09-30
+FTL0801,Innsbruck,AT,Turin,IT,Padana Autotrasporti S.r.l.,482,980,1,2026-07-01,2026-09-30
+FTL0802,Innsbruck,AT,Padua,IT,Westfalen Spedition GmbH,269,540,1,2026-07-01,2026-09-30
+FTL0803,Innsbruck,AT,Brescia,IT,Brennerline Trans GmbH,272,540,1,2026-07-01,2026-09-30
+FTL0804,Innsbruck,AT,Florence,IT,Padana Autotrasporti S.r.l.,498,875,1,2026-07-01,2026-09-30
+FTL0805,Innsbruck,AT,Bergamo,IT,Brennerline Trans GmbH,280,575,1,2026-07-01,2026-09-30
+FTL0806,Innsbruck,AT,Vienna,AT,Brennerline Trans GmbH,494,885,1,2026-07-01,2026-09-30
+FTL0807,Innsbruck,AT,Linz,AT,Brennerline Trans GmbH,313,690,1,2026-07-01,2026-09-30
+FTL0808,Innsbruck,AT,Zurich,CH,Brennerline Trans GmbH,277,555,1,2026-07-01,2026-09-30
+FTL0809,Innsbruck,AT,Lyon,FR,Padana Autotrasporti S.r.l.,678,1340,2,2026-07-01,2026-09-30
+FTL0810,Innsbruck,AT,Lyon,FR,Westfalen Spedition GmbH,678,1400,3,2026-07-01,2026-09-30
+FTL0811,Innsbruck,AT,Paris,FR,Westfalen Spedition GmbH,890,1710,2,2026-07-01,2026-09-30
+FTL0812,Innsbruck,AT,Paris,FR,Alpine Cargo Link AG,890,1785,3,2026-07-01,2026-09-30
+FTL0813,Innsbruck,AT,Rotterdam,NL,Padana Autotrasporti S.r.l.,920,1730,2,2026-07-01,2026-09-30
+FTL0814,Innsbruck,AT,Rotterdam,NL,Westfalen Spedition GmbH,920,1810,3,2026-07-01,2026-09-30
+FTL0815,Innsbruck,AT,Venlo,NL,Alpine Cargo Link AG,759,1260,2,2026-07-01,2026-09-30
+FTL0816,Innsbruck,AT,Venlo,NL,Brennerline Trans GmbH,759,1315,3,2026-07-01,2026-09-30
+FTL0817,Innsbruck,AT,Antwerp,BE,Brennerline Trans GmbH,859,1600,2,2026-07-01,2026-09-30
+FTL0818,Innsbruck,AT,Antwerp,BE,Padana Autotrasporti S.r.l.,859,1670,3,2026-07-01,2026-09-30
+FTL0819,Innsbruck,AT,Prague,CZ,Alpine Cargo Link AG,491,910,1,2026-07-01,2026-09-30
+FTL0820,Zurich,CH,Munich,DE,Padana Autotrasporti S.r.l.,310,685,1,2026-07-01,2026-09-30
+FTL0821,Zurich,CH,Augsburg,DE,Padana Autotrasporti S.r.l.,266,560,1,2026-07-01,2026-09-30
+FTL0822,Zurich,CH,Stuttgart,DE,Alpine Cargo Link AG,208,550,1,2026-07-01,2026-09-30
+FTL0823,Zurich,CH,Nuremberg,DE,Brennerline Trans GmbH,380,805,1,2026-07-01,2026-09-30
+FTL0824,Zurich,CH,Regensburg,DE,Padana Autotrasporti S.r.l.,410,810,1,2026-07-01,2026-09-30
+FTL0825,Zurich,CH,Frankfurt,DE,Brennerline Trans GmbH,389,740,1,2026-07-01,2026-09-30
+FTL0826,Zurich,CH,Cologne,DE,Brennerline Trans GmbH,528,1105,1,2026-07-01,2026-09-30
+FTL0827,Zurich,CH,Cologne,DE,Padana Autotrasporti S.r.l.,528,1155,2,2026-07-01,2026-09-30
+FTL0828,Zurich,CH,Hamburg,DE,Alpine Cargo Link AG,888,1705,2,2026-07-01,2026-09-30
+FTL0829,Zurich,CH,Hamburg,DE,Brennerline Trans GmbH,888,1785,3,2026-07-01,2026-09-30
+FTL0830,Zurich,CH,Leipzig,DE,Padana Autotrasporti S.r.l.,666,1225,2,2026-07-01,2026-09-30
+FTL0831,Zurich,CH,Leipzig,DE,Westfalen Spedition GmbH,666,1280,3,2026-07-01,2026-09-30
+FTL0832,Zurich,CH,Milan,IT,Westfalen Spedition GmbH,280,640,1,2026-07-01,2026-09-30
+FTL0833,Zurich,CH,Verona,IT,Brennerline Trans GmbH,366,825,1,2026-07-01,2026-09-30
+FTL0834,Zurich,CH,Bologna,IT,Alpine Cargo Link AG,495,1005,1,2026-07-01,2026-09-30
+FTL0835,Zurich,CH,Turin,IT,Alpine Cargo Link AG,339,645,1,2026-07-01,2026-09-30
+FTL0836,Zurich,CH,Padua,IT,Brennerline Trans GmbH,431,835,1,2026-07-01,2026-09-30
+FTL0837,Zurich,CH,Brescia,IT,Westfalen Spedition GmbH,308,640,1,2026-07-01,2026-09-30
+FTL0838,Zurich,CH,Florence,IT,Alpine Cargo Link AG,580,1070,1,2026-07-01,2026-09-30
+FTL0839,Zurich,CH,Florence,IT,Brennerline Trans GmbH,580,1120,2,2026-07-01,2026-09-30
+FTL0840,Zurich,CH,Bergamo,IT,Westfalen Spedition GmbH,264,595,1,2026-07-01,2026-09-30
+FTL0841,Zurich,CH,Vienna,AT,Westfalen Spedition GmbH,758,1370,2,2026-07-01,2026-09-30
+FTL0842,Zurich,CH,Vienna,AT,Alpine Cargo Link AG,758,1430,3,2026-07-01,2026-09-30
+FTL0843,Zurich,CH,Linz,AT,Westfalen Spedition GmbH,564,950,1,2026-07-01,2026-09-30
+FTL0844,Zurich,CH,Linz,AT,Alpine Cargo Link AG,564,990,2,2026-07-01,2026-09-30
+FTL0845,Zurich,CH,Innsbruck,AT,Brennerline Trans GmbH,277,555,1,2026-07-01,2026-09-30
+FTL0846,Zurich,CH,Lyon,FR,Alpine Cargo Link AG,429,800,1,2026-07-01,2026-09-30
+FTL0847,Zurich,CH,Paris,FR,Brennerline Trans GmbH,624,1095,1,2026-07-01,2026-09-30
+FTL0848,Zurich,CH,Paris,FR,Padana Autotrasporti S.r.l.,624,1145,2,2026-07-01,2026-09-30
+FTL0849,Zurich,CH,Rotterdam,NL,Alpine Cargo Link AG,747,1255,2,2026-07-01,2026-09-30
+FTL0850,Zurich,CH,Rotterdam,NL,Brennerline Trans GmbH,747,1310,3,2026-07-01,2026-09-30
+FTL0851,Zurich,CH,Venlo,NL,Padana Autotrasporti S.r.l.,609,1125,1,2026-07-01,2026-09-30
+FTL0852,Zurich,CH,Venlo,NL,Westfalen Spedition GmbH,609,1175,2,2026-07-01,2026-09-30
+FTL0853,Zurich,CH,Antwerp,BE,Westfalen Spedition GmbH,668,1115,2,2026-07-01,2026-09-30
+FTL0854,Zurich,CH,Antwerp,BE,Alpine Cargo Link AG,668,1165,3,2026-07-01,2026-09-30
+FTL0855,Zurich,CH,Prague,CZ,Padana Autotrasporti S.r.l.,673,1270,2,2026-07-01,2026-09-30
+FTL0856,Zurich,CH,Prague,CZ,Westfalen Spedition GmbH,673,1330,3,2026-07-01,2026-09-30
+FTL0857,Lyon,FR,Munich,DE,Westfalen Spedition GmbH,736,1325,2,2026-07-01,2026-09-30
+FTL0858,Lyon,FR,Munich,DE,Alpine Cargo Link AG,736,1385,3,2026-07-01,2026-09-30
+FTL0859,Lyon,FR,Augsburg,DE,Westfalen Spedition GmbH,695,1140,2,2026-07-01,2026-09-30
+FTL0860,Lyon,FR,Augsburg,DE,Alpine Cargo Link AG,695,1195,3,2026-07-01,2026-09-30
+FTL0861,Lyon,FR,Stuttgart,DE,Brennerline Trans GmbH,600,1090,1,2026-07-01,2026-09-30
+FTL0862,Lyon,FR,Stuttgart,DE,Padana Autotrasporti S.r.l.,600,1140,2,2026-07-01,2026-09-30
+FTL0863,Lyon,FR,Nuremberg,DE,Padana Autotrasporti S.r.l.,796,1430,2,2026-07-01,2026-09-30
+FTL0864,Lyon,FR,Nuremberg,DE,Westfalen Spedition GmbH,796,1495,3,2026-07-01,2026-09-30
+FTL0865,Lyon,FR,Regensburg,DE,Westfalen Spedition GmbH,838,1415,2,2026-07-01,2026-09-30
+FTL0866,Lyon,FR,Regensburg,DE,Alpine Cargo Link AG,838,1475,3,2026-07-01,2026-09-30
+FTL0867,Lyon,FR,Frankfurt,DE,Padana Autotrasporti S.r.l.,719,1175,2,2026-07-01,2026-09-30
+FTL0868,Lyon,FR,Frankfurt,DE,Westfalen Spedition GmbH,719,1230,3,2026-07-01,2026-09-30
+FTL0869,Lyon,FR,Cologne,DE,Padana Autotrasporti S.r.l.,763,1455,2,2026-07-01,2026-09-30
+FTL0870,Lyon,FR,Cologne,DE,Westfalen Spedition GmbH,763,1520,3,2026-07-01,2026-09-30
+FTL0871,Lyon,FR,Hamburg,DE,Brennerline Trans GmbH,1205,2170,2,2026-07-01,2026-09-30
+FTL0872,Lyon,FR,Hamburg,DE,Padana Autotrasporti S.r.l.,1205,2265,3,2026-07-01,2026-09-30
+FTL0873,Lyon,FR,Leipzig,DE,Westfalen Spedition GmbH,1064,1780,2,2026-07-01,2026-09-30
+FTL0874,Lyon,FR,Leipzig,DE,Alpine Cargo Link AG,1064,1860,3,2026-07-01,2026-09-30
+FTL0875,Lyon,FR,Milan,IT,Alpine Cargo Link AG,436,860,1,2026-07-01,2026-09-30
+FTL0876,Lyon,FR,Verona,IT,Padana Autotrasporti S.r.l.,615,1210,1,2026-07-01,2026-09-30
+FTL0877,Lyon,FR,Verona,IT,Westfalen Spedition GmbH,615,1265,2,2026-07-01,2026-09-30
+FTL0878,Lyon,FR,Bologna,IT,Brennerline Trans GmbH,678,1255,2,2026-07-01,2026-09-30
+FTL0879,Lyon,FR,Bologna,IT,Padana Autotrasporti S.r.l.,678,1315,3,2026-07-01,2026-09-30
+FTL0880,Lyon,FR,Turin,IT,Brennerline Trans GmbH,301,710,1,2026-07-01,2026-09-30
+FTL0881,Lyon,FR,Padua,IT,Padana Autotrasporti S.r.l.,703,1200,2,2026-07-01,2026-09-30
+FTL0882,Lyon,FR,Padua,IT,Westfalen Spedition GmbH,703,1255,3,2026-07-01,2026-09-30
+FTL0883,Lyon,FR,Brescia,IT,Alpine Cargo Link AG,536,945,1,2026-07-01,2026-09-30
+FTL0884,Lyon,FR,Brescia,IT,Brennerline Trans GmbH,536,990,2,2026-07-01,2026-09-30
+FTL0885,Lyon,FR,Florence,IT,Brennerline Trans GmbH,708,1220,2,2026-07-01,2026-09-30
+FTL0886,Lyon,FR,Florence,IT,Padana Autotrasporti S.r.l.,708,1275,3,2026-07-01,2026-09-30
+FTL0887,Lyon,FR,Bergamo,IT,Alpine Cargo Link AG,481,900,1,2026-07-01,2026-09-30
+FTL0888,Lyon,FR,Vienna,AT,Alpine Cargo Link AG,1172,1945,2,2026-07-01,2026-09-30
+FTL0889,Lyon,FR,Vienna,AT,Brennerline Trans GmbH,1172,2035,3,2026-07-01,2026-09-30
+FTL0890,Lyon,FR,Linz,AT,Alpine Cargo Link AG,985,1840,2,2026-07-01,2026-09-30
+FTL0891,Lyon,FR,Linz,AT,Brennerline Trans GmbH,985,1920,3,2026-07-01,2026-09-30
+FTL0892,Lyon,FR,Innsbruck,AT,Padana Autotrasporti S.r.l.,678,1340,2,2026-07-01,2026-09-30
+FTL0893,Lyon,FR,Innsbruck,AT,Westfalen Spedition GmbH,678,1400,3,2026-07-01,2026-09-30
+FTL0894,Lyon,FR,Zurich,CH,Alpine Cargo Link AG,429,800,1,2026-07-01,2026-09-30
+FTL0895,Lyon,FR,Paris,FR,Padana Autotrasporti S.r.l.,501,880,1,2026-07-01,2026-09-30
+FTL0896,Lyon,FR,Paris,FR,Westfalen Spedition GmbH,501,915,2,2026-07-01,2026-09-30
+FTL0897,Lyon,FR,Rotterdam,NL,Brennerline Trans GmbH,877,1385,2,2026-07-01,2026-09-30
+FTL0898,Lyon,FR,Rotterdam,NL,Padana Autotrasporti S.r.l.,877,1445,3,2026-07-01,2026-09-30
+FTL0899,Lyon,FR,Venlo,NL,Westfalen Spedition GmbH,808,1380,2,2026-07-01,2026-09-30
+FTL0900,Lyon,FR,Venlo,NL,Alpine Cargo Link AG,808,1445,3,2026-07-01,2026-09-30
+FTL0901,Lyon,FR,Antwerp,BE,Alpine Cargo Link AG,777,1515,2,2026-07-01,2026-09-30
+FTL0902,Lyon,FR,Antwerp,BE,Brennerline Trans GmbH,777,1585,3,2026-07-01,2026-09-30
+FTL0903,Lyon,FR,Prague,CZ,Westfalen Spedition GmbH,1101,1890,2,2026-07-01,2026-09-30
+FTL0904,Lyon,FR,Prague,CZ,Alpine Cargo Link AG,1101,1975,3,2026-07-01,2026-09-30
+FTL0905,Paris,FR,Munich,DE,Alpine Cargo Link AG,875,1555,2,2026-07-01,2026-09-30
+FTL0906,Paris,FR,Munich,DE,Brennerline Trans GmbH,875,1625,3,2026-07-01,2026-09-30
+FTL0907,Paris,FR,Augsburg,DE,Alpine Cargo Link AG,807,1315,2,2026-07-01,2026-09-30
+FTL0908,Paris,FR,Augsburg,DE,Brennerline Trans GmbH,807,1370,3,2026-07-01,2026-09-30
+FTL0909,Paris,FR,Stuttgart,DE,Padana Autotrasporti S.r.l.,640,1165,1,2026-07-01,2026-09-30
+FTL0910,Paris,FR,Stuttgart,DE,Westfalen Spedition GmbH,640,1215,2,2026-07-01,2026-09-30
+FTL0911,Paris,FR,Nuremberg,DE,Westfalen Spedition GmbH,816,1475,2,2026-07-01,2026-09-30
+FTL0912,Paris,FR,Nuremberg,DE,Alpine Cargo Link AG,816,1540,3,2026-07-01,2026-09-30
+FTL0913,Paris,FR,Regensburg,DE,Alpine Cargo Link AG,911,1535,2,2026-07-01,2026-09-30
+FTL0914,Paris,FR,Regensburg,DE,Brennerline Trans GmbH,911,1605,3,2026-07-01,2026-09-30
+FTL0915,Paris,FR,Frankfurt,DE,Westfalen Spedition GmbH,612,1035,1,2026-07-01,2026-09-30
+FTL0916,Paris,FR,Frankfurt,DE,Alpine Cargo Link AG,612,1080,2,2026-07-01,2026-09-30
+FTL0917,Paris,FR,Cologne,DE,Westfalen Spedition GmbH,516,1055,1,2026-07-01,2026-09-30
+FTL0918,Paris,FR,Cologne,DE,Alpine Cargo Link AG,516,1105,2,2026-07-01,2026-09-30
+FTL0919,Paris,FR,Hamburg,DE,Padana Autotrasporti S.r.l.,953,1770,2,2026-07-01,2026-09-30
+FTL0920,Paris,FR,Hamburg,DE,Westfalen Spedition GmbH,953,1850,3,2026-07-01,2026-09-30
+FTL0921,Paris,FR,Leipzig,DE,Alpine Cargo Link AG,980,1670,2,2026-07-01,2026-09-30
+FTL0922,Paris,FR,Leipzig,DE,Brennerline Trans GmbH,980,1745,3,2026-07-01,2026-09-30
+FTL0923,Paris,FR,Milan,IT,Brennerline Trans GmbH,819,1465,2,2026-07-01,2026-09-30
+FTL0924,Paris,FR,Milan,IT,Padana Autotrasporti S.r.l.,819,1530,3,2026-07-01,2026-09-30
+FTL0925,Paris,FR,Verona,IT,Westfalen Spedition GmbH,967,1810,2,2026-07-01,2026-09-30
+FTL0926,Paris,FR,Verona,IT,Alpine Cargo Link AG,967,1890,3,2026-07-01,2026-09-30
+FTL0927,Paris,FR,Bologna,IT,Padana Autotrasporti S.r.l.,1074,1900,2,2026-07-01,2026-09-30
+FTL0928,Paris,FR,Bologna,IT,Westfalen Spedition GmbH,1074,1985,3,2026-07-01,2026-09-30
+FTL0929,Paris,FR,Turin,IT,Padana Autotrasporti S.r.l.,747,1480,2,2026-07-01,2026-09-30
+FTL0930,Paris,FR,Turin,IT,Westfalen Spedition GmbH,747,1545,3,2026-07-01,2026-09-30
+FTL0931,Paris,FR,Padua,IT,Westfalen Spedition GmbH,1044,1720,2,2026-07-01,2026-09-30
+FTL0932,Paris,FR,Padua,IT,Alpine Cargo Link AG,1044,1795,3,2026-07-01,2026-09-30
+FTL0933,Paris,FR,Brescia,IT,Brennerline Trans GmbH,894,1480,2,2026-07-01,2026-09-30
+FTL0934,Paris,FR,Brescia,IT,Padana Autotrasporti S.r.l.,894,1550,3,2026-07-01,2026-09-30
+FTL0935,Paris,FR,Florence,IT,Padana Autotrasporti S.r.l.,1135,1870,2,2026-07-01,2026-09-30
+FTL0936,Paris,FR,Florence,IT,Westfalen Spedition GmbH,1135,1955,3,2026-07-01,2026-09-30
+FTL0937,Paris,FR,Bergamo,IT,Brennerline Trans GmbH,838,1455,2,2026-07-01,2026-09-30
+FTL0938,Paris,FR,Bergamo,IT,Padana Autotrasporti S.r.l.,838,1520,3,2026-07-01,2026-09-30
+FTL0939,Paris,FR,Vienna,AT,Brennerline Trans GmbH,1323,2195,3,2026-07-01,2026-09-30
+FTL0940,Paris,FR,Vienna,AT,Padana Autotrasporti S.r.l.,1323,2295,4,2026-07-01,2026-09-30
+FTL0941,Paris,FR,Linz,AT,Brennerline Trans GmbH,1125,2090,2,2026-07-01,2026-09-30
+FTL0942,Paris,FR,Linz,AT,Padana Autotrasporti S.r.l.,1125,2185,3,2026-07-01,2026-09-30
+FTL0943,Paris,FR,Innsbruck,AT,Westfalen Spedition GmbH,890,1710,2,2026-07-01,2026-09-30
+FTL0944,Paris,FR,Innsbruck,AT,Alpine Cargo Link AG,890,1785,3,2026-07-01,2026-09-30
+FTL0945,Paris,FR,Zurich,CH,Brennerline Trans GmbH,624,1095,1,2026-07-01,2026-09-30
+FTL0946,Paris,FR,Zurich,CH,Padana Autotrasporti S.r.l.,624,1145,2,2026-07-01,2026-09-30
+FTL0947,Paris,FR,Lyon,FR,Padana Autotrasporti S.r.l.,501,880,1,2026-07-01,2026-09-30
+FTL0948,Paris,FR,Lyon,FR,Westfalen Spedition GmbH,501,915,2,2026-07-01,2026-09-30
+FTL0949,Paris,FR,Rotterdam,NL,Padana Autotrasporti S.r.l.,477,835,1,2026-07-01,2026-09-30
+FTL0950,Paris,FR,Venlo,NL,Alpine Cargo Link AG,499,930,1,2026-07-01,2026-09-30
+FTL0951,Paris,FR,Antwerp,BE,Brennerline Trans GmbH,385,860,1,2026-07-01,2026-09-30
+FTL0952,Paris,FR,Prague,CZ,Alpine Cargo Link AG,1130,1955,2,2026-07-01,2026-09-30
+FTL0953,Paris,FR,Prague,CZ,Brennerline Trans GmbH,1130,2040,3,2026-07-01,2026-09-30
+FTL0954,Rotterdam,NL,Munich,DE,Westfalen Spedition GmbH,843,1475,2,2026-07-01,2026-09-30
+FTL0955,Rotterdam,NL,Munich,DE,Alpine Cargo Link AG,843,1545,3,2026-07-01,2026-09-30
+FTL0956,Rotterdam,NL,Augsburg,DE,Westfalen Spedition GmbH,773,1240,2,2026-07-01,2026-09-30
+FTL0957,Rotterdam,NL,Augsburg,DE,Alpine Cargo Link AG,773,1295,3,2026-07-01,2026-09-30
+FTL0958,Rotterdam,NL,Stuttgart,DE,Brennerline Trans GmbH,619,1110,1,2026-07-01,2026-09-30
+FTL0959,Rotterdam,NL,Stuttgart,DE,Padana Autotrasporti S.r.l.,619,1160,2,2026-07-01,2026-09-30
+FTL0960,Rotterdam,NL,Nuremberg,DE,Padana Autotrasporti S.r.l.,691,1255,2,2026-07-01,2026-09-30
+FTL0961,Rotterdam,NL,Nuremberg,DE,Westfalen Spedition GmbH,691,1310,3,2026-07-01,2026-09-30
+FTL0962,Rotterdam,NL,Regensburg,DE,Westfalen Spedition GmbH,805,1350,2,2026-07-01,2026-09-30
+FTL0963,Rotterdam,NL,Regensburg,DE,Alpine Cargo Link AG,805,1410,3,2026-07-01,2026-09-30
+FTL0964,Rotterdam,NL,Frankfurt,DE,Padana Autotrasporti S.r.l.,456,795,1,2026-07-01,2026-09-30
+FTL0965,Rotterdam,NL,Cologne,DE,Padana Autotrasporti S.r.l.,261,620,1,2026-07-01,2026-09-30
+FTL0966,Rotterdam,NL,Hamburg,DE,Brennerline Trans GmbH,529,1050,1,2026-07-01,2026-09-30
+FTL0967,Rotterdam,NL,Hamburg,DE,Padana Autotrasporti S.r.l.,529,1095,2,2026-07-01,2026-09-30
+FTL0968,Rotterdam,NL,Leipzig,DE,Westfalen Spedition GmbH,702,1225,2,2026-07-01,2026-09-30
+FTL0969,Rotterdam,NL,Leipzig,DE,Alpine Cargo Link AG,702,1280,3,2026-07-01,2026-09-30
+FTL0970,Rotterdam,NL,Milan,IT,Alpine Cargo Link AG,1020,1750,2,2026-07-01,2026-09-30
+FTL0971,Rotterdam,NL,Milan,IT,Brennerline Trans GmbH,1020,1825,3,2026-07-01,2026-09-30
+FTL0972,Rotterdam,NL,Verona,IT,Padana Autotrasporti S.r.l.,1107,2005,2,2026-07-01,2026-09-30
+FTL0973,Rotterdam,NL,Verona,IT,Westfalen Spedition GmbH,1107,2095,3,2026-07-01,2026-09-30
+FTL0974,Rotterdam,NL,Bologna,IT,Brennerline Trans GmbH,1241,2130,2,2026-07-01,2026-09-30
+FTL0975,Rotterdam,NL,Bologna,IT,Padana Autotrasporti S.r.l.,1241,2225,3,2026-07-01,2026-09-30
+FTL0976,Rotterdam,NL,Turin,IT,Brennerline Trans GmbH,1021,1915,2,2026-07-01,2026-09-30
+FTL0977,Rotterdam,NL,Turin,IT,Padana Autotrasporti S.r.l.,1021,2000,3,2026-07-01,2026-09-30
+FTL0978,Rotterdam,NL,Padua,IT,Padana Autotrasporti S.r.l.,1158,1850,2,2026-07-01,2026-09-30
+FTL0979,Rotterdam,NL,Padua,IT,Westfalen Spedition GmbH,1158,1935,3,2026-07-01,2026-09-30
+FTL0980,Rotterdam,NL,Brescia,IT,Alpine Cargo Link AG,1055,1685,2,2026-07-01,2026-09-30
+FTL0981,Rotterdam,NL,Brescia,IT,Brennerline Trans GmbH,1055,1760,3,2026-07-01,2026-09-30
+FTL0982,Rotterdam,NL,Florence,IT,Brennerline Trans GmbH,1328,2120,3,2026-07-01,2026-09-30
+FTL0983,Rotterdam,NL,Florence,IT,Padana Autotrasporti S.r.l.,1328,2215,4,2026-07-01,2026-09-30
+FTL0984,Rotterdam,NL,Bergamo,IT,Alpine Cargo Link AG,1011,1685,2,2026-07-01,2026-09-30
+FTL0985,Rotterdam,NL,Bergamo,IT,Brennerline Trans GmbH,1011,1760,3,2026-07-01,2026-09-30
+FTL0986,Rotterdam,NL,Vienna,AT,Alpine Cargo Link AG,1207,1980,2,2026-07-01,2026-09-30
+FTL0987,Rotterdam,NL,Vienna,AT,Brennerline Trans GmbH,1207,2070,3,2026-07-01,2026-09-30
+FTL0988,Rotterdam,NL,Linz,AT,Alpine Cargo Link AG,1031,1900,2,2026-07-01,2026-09-30
+FTL0989,Rotterdam,NL,Linz,AT,Brennerline Trans GmbH,1031,1985,3,2026-07-01,2026-09-30
+FTL0990,Rotterdam,NL,Innsbruck,AT,Padana Autotrasporti S.r.l.,920,1730,2,2026-07-01,2026-09-30
+FTL0991,Rotterdam,NL,Innsbruck,AT,Westfalen Spedition GmbH,920,1810,3,2026-07-01,2026-09-30
+FTL0992,Rotterdam,NL,Zurich,CH,Alpine Cargo Link AG,747,1255,2,2026-07-01,2026-09-30
+FTL0993,Rotterdam,NL,Zurich,CH,Brennerline Trans GmbH,747,1310,3,2026-07-01,2026-09-30
+FTL0994,Rotterdam,NL,Lyon,FR,Brennerline Trans GmbH,877,1385,2,2026-07-01,2026-09-30
+FTL0995,Rotterdam,NL,Lyon,FR,Padana Autotrasporti S.r.l.,877,1445,3,2026-07-01,2026-09-30
+FTL0996,Rotterdam,NL,Paris,FR,Padana Autotrasporti S.r.l.,477,835,1,2026-07-01,2026-09-30
+FTL0997,Rotterdam,NL,Venlo,NL,Westfalen Spedition GmbH,169,515,1,2026-07-01,2026-09-30
+FTL0998,Rotterdam,NL,Antwerp,BE,Alpine Cargo Link AG,101,585,1,2026-07-01,2026-09-30
+FTL0999,Rotterdam,NL,Prague,CZ,Westfalen Spedition GmbH,929,1610,2,2026-07-01,2026-09-30
+FTL1000,Rotterdam,NL,Prague,CZ,Alpine Cargo Link AG,929,1680,3,2026-07-01,2026-09-30
+FTL1001,Venlo,NL,Munich,DE,Brennerline Trans GmbH,677,1300,2,2026-07-01,2026-09-30
+FTL1002,Venlo,NL,Munich,DE,Padana Autotrasporti S.r.l.,677,1360,3,2026-07-01,2026-09-30
+FTL1003,Venlo,NL,Augsburg,DE,Brennerline Trans GmbH,608,1085,1,2026-07-01,2026-09-30
+FTL1004,Venlo,NL,Augsburg,DE,Padana Autotrasporti S.r.l.,608,1130,2,2026-07-01,2026-09-30
+FTL1005,Venlo,NL,Stuttgart,DE,Westfalen Spedition GmbH,460,930,1,2026-07-01,2026-09-30
+FTL1006,Venlo,NL,Nuremberg,DE,Alpine Cargo Link AG,522,1055,1,2026-07-01,2026-09-30
+FTL1007,Venlo,NL,Nuremberg,DE,Brennerline Trans GmbH,522,1105,2,2026-07-01,2026-09-30
+FTL1008,Venlo,NL,Regensburg,DE,Brennerline Trans GmbH,636,1180,1,2026-07-01,2026-09-30
+FTL1009,Venlo,NL,Regensburg,DE,Padana Autotrasporti S.r.l.,636,1230,2,2026-07-01,2026-09-30
+FTL1010,Venlo,NL,Frankfurt,DE,Alpine Cargo Link AG,289,605,1,2026-07-01,2026-09-30
+FTL1011,Venlo,NL,Cologne,DE,Alpine Cargo Link AG,93,490,1,2026-07-01,2026-09-30
+FTL1012,Venlo,NL,Hamburg,DE,Westfalen Spedition GmbH,454,795,1,2026-07-01,2026-09-30
+FTL1013,Venlo,NL,Leipzig,DE,Brennerline Trans GmbH,551,1065,1,2026-07-01,2026-09-30
+FTL1014,Venlo,NL,Leipzig,DE,Padana Autotrasporti S.r.l.,551,1115,2,2026-07-01,2026-09-30
+FTL1015,Venlo,NL,Milan,IT,Padana Autotrasporti S.r.l.,887,1645,2,2026-07-01,2026-09-30
+FTL1016,Venlo,NL,Milan,IT,Westfalen Spedition GmbH,887,1720,3,2026-07-01,2026-09-30
+FTL1017,Venlo,NL,Verona,IT,Alpine Cargo Link AG,959,1515,2,2026-07-01,2026-09-30
+FTL1018,Venlo,NL,Verona,IT,Brennerline Trans GmbH,959,1580,3,2026-07-01,2026-09-30
+FTL1019,Venlo,NL,Bologna,IT,Westfalen Spedition GmbH,1095,2025,2,2026-07-01,2026-09-30
+FTL1020,Venlo,NL,Bologna,IT,Alpine Cargo Link AG,1095,2115,3,2026-07-01,2026-09-30
+FTL1021,Venlo,NL,Turin,IT,Westfalen Spedition GmbH,908,1485,2,2026-07-01,2026-09-30
+FTL1022,Venlo,NL,Turin,IT,Alpine Cargo Link AG,908,1555,3,2026-07-01,2026-09-30
+FTL1023,Venlo,NL,Padua,IT,Alpine Cargo Link AG,1005,1740,2,2026-07-01,2026-09-30
+FTL1024,Venlo,NL,Padua,IT,Brennerline Trans GmbH,1005,1820,3,2026-07-01,2026-09-30
+FTL1025,Venlo,NL,Brescia,IT,Padana Autotrasporti S.r.l.,913,1585,2,2026-07-01,2026-09-30
+FTL1026,Venlo,NL,Brescia,IT,Westfalen Spedition GmbH,913,1655,3,2026-07-01,2026-09-30
+FTL1027,Venlo,NL,Florence,IT,Westfalen Spedition GmbH,1186,2040,2,2026-07-01,2026-09-30
+FTL1028,Venlo,NL,Florence,IT,Alpine Cargo Link AG,1186,2135,3,2026-07-01,2026-09-30
+FTL1029,Venlo,NL,Bergamo,IT,Padana Autotrasporti S.r.l.,872,1580,2,2026-07-01,2026-09-30
+FTL1030,Venlo,NL,Bergamo,IT,Westfalen Spedition GmbH,872,1650,3,2026-07-01,2026-09-30
+FTL1031,Venlo,NL,Vienna,AT,Padana Autotrasporti S.r.l.,1039,1845,2,2026-07-01,2026-09-30
+FTL1032,Venlo,NL,Vienna,AT,Westfalen Spedition GmbH,1039,1930,3,2026-07-01,2026-09-30
+FTL1033,Venlo,NL,Linz,AT,Padana Autotrasporti S.r.l.,862,1390,2,2026-07-01,2026-09-30
+FTL1034,Venlo,NL,Linz,AT,Westfalen Spedition GmbH,862,1455,3,2026-07-01,2026-09-30
+FTL1035,Venlo,NL,Innsbruck,AT,Alpine Cargo Link AG,759,1260,2,2026-07-01,2026-09-30
+FTL1036,Venlo,NL,Innsbruck,AT,Brennerline Trans GmbH,759,1315,3,2026-07-01,2026-09-30
+FTL1037,Venlo,NL,Zurich,CH,Padana Autotrasporti S.r.l.,609,1125,1,2026-07-01,2026-09-30
+FTL1038,Venlo,NL,Zurich,CH,Westfalen Spedition GmbH,609,1175,2,2026-07-01,2026-09-30
+FTL1039,Venlo,NL,Lyon,FR,Westfalen Spedition GmbH,808,1380,2,2026-07-01,2026-09-30
+FTL1040,Venlo,NL,Lyon,FR,Alpine Cargo Link AG,808,1445,3,2026-07-01,2026-09-30
+FTL1041,Venlo,NL,Paris,FR,Alpine Cargo Link AG,499,930,1,2026-07-01,2026-09-30
+FTL1042,Venlo,NL,Rotterdam,NL,Westfalen Spedition GmbH,169,515,1,2026-07-01,2026-09-30
+FTL1043,Venlo,NL,Antwerp,BE,Padana Autotrasporti S.r.l.,159,505,1,2026-07-01,2026-09-30
+FTL1044,Venlo,NL,Prague,CZ,Brennerline Trans GmbH,767,1450,2,2026-07-01,2026-09-30
+FTL1045,Venlo,NL,Prague,CZ,Padana Autotrasporti S.r.l.,767,1515,3,2026-07-01,2026-09-30
+FTL1046,Antwerp,BE,Munich,DE,Padana Autotrasporti S.r.l.,792,1370,2,2026-07-01,2026-09-30
+FTL1047,Antwerp,BE,Munich,DE,Westfalen Spedition GmbH,792,1435,3,2026-07-01,2026-09-30
+FTL1048,Antwerp,BE,Augsburg,DE,Padana Autotrasporti S.r.l.,721,1420,2,2026-07-01,2026-09-30
+FTL1049,Antwerp,BE,Augsburg,DE,Westfalen Spedition GmbH,721,1485,3,2026-07-01,2026-09-30
+FTL1050,Antwerp,BE,Stuttgart,DE,Alpine Cargo Link AG,559,1000,1,2026-07-01,2026-09-30
+FTL1051,Antwerp,BE,Stuttgart,DE,Brennerline Trans GmbH,559,1045,2,2026-07-01,2026-09-30
+FTL1052,Antwerp,BE,Nuremberg,DE,Brennerline Trans GmbH,656,1175,2,2026-07-01,2026-09-30
+FTL1053,Antwerp,BE,Nuremberg,DE,Padana Autotrasporti S.r.l.,656,1230,3,2026-07-01,2026-09-30
+FTL1054,Antwerp,BE,Regensburg,DE,Padana Autotrasporti S.r.l.,769,1270,2,2026-07-01,2026-09-30
+FTL1055,Antwerp,BE,Regensburg,DE,Westfalen Spedition GmbH,769,1330,3,2026-07-01,2026-09-30
+FTL1056,Antwerp,BE,Frankfurt,DE,Brennerline Trans GmbH,417,905,1,2026-07-01,2026-09-30
+FTL1057,Antwerp,BE,Cologne,DE,Brennerline Trans GmbH,232,560,1,2026-07-01,2026-09-30
+FTL1058,Antwerp,BE,Hamburg,DE,Alpine Cargo Link AG,588,1125,1,2026-07-01,2026-09-30
+FTL1059,Antwerp,BE,Hamburg,DE,Brennerline Trans GmbH,588,1175,2,2026-07-01,2026-09-30
+FTL1060,Antwerp,BE,Leipzig,DE,Padana Autotrasporti S.r.l.,710,1210,2,2026-07-01,2026-09-30
+FTL1061,Antwerp,BE,Leipzig,DE,Westfalen Spedition GmbH,710,1265,3,2026-07-01,2026-09-30
+FTL1062,Antwerp,BE,Milan,IT,Westfalen Spedition GmbH,936,1590,2,2026-07-01,2026-09-30
+FTL1063,Antwerp,BE,Milan,IT,Alpine Cargo Link AG,936,1660,3,2026-07-01,2026-09-30
+FTL1064,Antwerp,BE,Verona,IT,Brennerline Trans GmbH,1032,1850,2,2026-07-01,2026-09-30
+FTL1065,Antwerp,BE,Verona,IT,Padana Autotrasporti S.r.l.,1032,1935,3,2026-07-01,2026-09-30
+FTL1066,Antwerp,BE,Bologna,IT,Alpine Cargo Link AG,1163,1970,2,2026-07-01,2026-09-30
+FTL1067,Antwerp,BE,Bologna,IT,Brennerline Trans GmbH,1163,2055,3,2026-07-01,2026-09-30
+FTL1068,Antwerp,BE,Turin,IT,Alpine Cargo Link AG,929,1730,2,2026-07-01,2026-09-30
+FTL1069,Antwerp,BE,Turin,IT,Brennerline Trans GmbH,929,1810,3,2026-07-01,2026-09-30
+FTL1070,Antwerp,BE,Padua,IT,Brennerline Trans GmbH,1088,1715,2,2026-07-01,2026-09-30
+FTL1071,Antwerp,BE,Padua,IT,Padana Autotrasporti S.r.l.,1088,1790,3,2026-07-01,2026-09-30
+FTL1072,Antwerp,BE,Brescia,IT,Westfalen Spedition GmbH,976,1540,2,2026-07-01,2026-09-30
+FTL1073,Antwerp,BE,Brescia,IT,Alpine Cargo Link AG,976,1605,3,2026-07-01,2026-09-30
+FTL1074,Antwerp,BE,Florence,IT,Alpine Cargo Link AG,1247,1960,2,2026-07-01,2026-09-30
+FTL1075,Antwerp,BE,Florence,IT,Brennerline Trans GmbH,1247,2045,3,2026-07-01,2026-09-30
+FTL1076,Antwerp,BE,Bergamo,IT,Westfalen Spedition GmbH,930,1535,2,2026-07-01,2026-09-30
+FTL1077,Antwerp,BE,Bergamo,IT,Alpine Cargo Link AG,930,1605,3,2026-07-01,2026-09-30
+FTL1078,Antwerp,BE,Vienna,AT,Westfalen Spedition GmbH,1180,1900,2,2026-07-01,2026-09-30
+FTL1079,Antwerp,BE,Vienna,AT,Alpine Cargo Link AG,1180,1985,3,2026-07-01,2026-09-30
+FTL1080,Antwerp,BE,Linz,AT,Westfalen Spedition GmbH,998,1810,2,2026-07-01,2026-09-30
+FTL1081,Antwerp,BE,Linz,AT,Alpine Cargo Link AG,998,1895,3,2026-07-01,2026-09-30
+FTL1082,Antwerp,BE,Innsbruck,AT,Brennerline Trans GmbH,859,1600,2,2026-07-01,2026-09-30
+FTL1083,Antwerp,BE,Innsbruck,AT,Padana Autotrasporti S.r.l.,859,1670,3,2026-07-01,2026-09-30
+FTL1084,Antwerp,BE,Zurich,CH,Westfalen Spedition GmbH,668,1115,2,2026-07-01,2026-09-30
+FTL1085,Antwerp,BE,Zurich,CH,Alpine Cargo Link AG,668,1165,3,2026-07-01,2026-09-30
+FTL1086,Antwerp,BE,Lyon,FR,Alpine Cargo Link AG,777,1515,2,2026-07-01,2026-09-30
+FTL1087,Antwerp,BE,Lyon,FR,Brennerline Trans GmbH,777,1585,3,2026-07-01,2026-09-30
+FTL1088,Antwerp,BE,Paris,FR,Brennerline Trans GmbH,385,860,1,2026-07-01,2026-09-30
+FTL1089,Antwerp,BE,Rotterdam,NL,Alpine Cargo Link AG,101,585,1,2026-07-01,2026-09-30
+FTL1090,Antwerp,BE,Venlo,NL,Padana Autotrasporti S.r.l.,159,505,1,2026-07-01,2026-09-30
+FTL1091,Antwerp,BE,Prague,CZ,Padana Autotrasporti S.r.l.,920,1565,2,2026-07-01,2026-09-30
+FTL1092,Antwerp,BE,Prague,CZ,Westfalen Spedition GmbH,920,1635,3,2026-07-01,2026-09-30
+FTL1093,Prague,CZ,Munich,DE,Brennerline Trans GmbH,384,850,1,2026-07-01,2026-09-30
+FTL1094,Prague,CZ,Augsburg,DE,Brennerline Trans GmbH,409,815,1,2026-07-01,2026-09-30
+FTL1095,Prague,CZ,Stuttgart,DE,Westfalen Spedition GmbH,520,1060,1,2026-07-01,2026-09-30
+FTL1096,Prague,CZ,Stuttgart,DE,Alpine Cargo Link AG,520,1110,2,2026-07-01,2026-09-30
+FTL1097,Prague,CZ,Nuremberg,DE,Alpine Cargo Link AG,321,750,1,2026-07-01,2026-09-30
+FTL1098,Prague,CZ,Regensburg,DE,Brennerline Trans GmbH,263,615,1,2026-07-01,2026-09-30
+FTL1099,Prague,CZ,Frankfurt,DE,Alpine Cargo Link AG,525,995,1,2026-07-01,2026-09-30
+FTL1100,Prague,CZ,Frankfurt,DE,Brennerline Trans GmbH,525,1040,2,2026-07-01,2026-09-30
+FTL1101,Prague,CZ,Cologne,DE,Alpine Cargo Link AG,688,1180,2,2026-07-01,2026-09-30
+FTL1102,Prague,CZ,Cologne,DE,Brennerline Trans GmbH,688,1230,3,2026-07-01,2026-09-30
+FTL1103,Prague,CZ,Hamburg,DE,Westfalen Spedition GmbH,630,1085,1,2026-07-01,2026-09-30
+FTL1104,Prague,CZ,Hamburg,DE,Alpine Cargo Link AG,630,1130,2,2026-07-01,2026-09-30
+FTL1105,Prague,CZ,Leipzig,DE,Brennerline Trans GmbH,259,620,1,2026-07-01,2026-09-30
+FTL1106,Prague,CZ,Milan,IT,Padana Autotrasporti S.r.l.,826,1600,2,2026-07-01,2026-09-30
+FTL1107,Prague,CZ,Milan,IT,Westfalen Spedition GmbH,826,1675,3,2026-07-01,2026-09-30
+FTL1108,Prague,CZ,Verona,IT,Alpine Cargo Link AG,738,1250,2,2026-07-01,2026-09-30
+FTL1109,Prague,CZ,Verona,IT,Brennerline Trans GmbH,738,1310,3,2026-07-01,2026-09-30
+FTL1110,Prague,CZ,Bologna,IT,Westfalen Spedition GmbH,848,1345,2,2026-07-01,2026-09-30
+FTL1111,Prague,CZ,Bologna,IT,Alpine Cargo Link AG,848,1405,3,2026-07-01,2026-09-30
+FTL1112,Prague,CZ,Turin,IT,Westfalen Spedition GmbH,962,1630,2,2026-07-01,2026-09-30
+FTL1113,Prague,CZ,Turin,IT,Alpine Cargo Link AG,962,1700,3,2026-07-01,2026-09-30
+FTL1114,Prague,CZ,Padua,IT,Alpine Cargo Link AG,708,1330,2,2026-07-01,2026-09-30
+FTL1115,Prague,CZ,Padua,IT,Brennerline Trans GmbH,708,1390,3,2026-07-01,2026-09-30
+FTL1116,Prague,CZ,Brescia,IT,Padana Autotrasporti S.r.l.,761,1400,2,2026-07-01,2026-09-30
+FTL1117,Prague,CZ,Brescia,IT,Westfalen Spedition GmbH,761,1465,3,2026-07-01,2026-09-30
+FTL1118,Prague,CZ,Florence,IT,Westfalen Spedition GmbH,949,1730,2,2026-07-01,2026-09-30
+FTL1119,Prague,CZ,Florence,IT,Alpine Cargo Link AG,949,1810,3,2026-07-01,2026-09-30
+FTL1120,Prague,CZ,Bergamo,IT,Padana Autotrasporti S.r.l.,771,1470,2,2026-07-01,2026-09-30
+FTL1121,Prague,CZ,Bergamo,IT,Westfalen Spedition GmbH,771,1535,3,2026-07-01,2026-09-30
+FTL1122,Prague,CZ,Vienna,AT,Padana Autotrasporti S.r.l.,321,725,1,2026-07-01,2026-09-30
+FTL1123,Prague,CZ,Linz,AT,Padana Autotrasporti S.r.l.,252,545,1,2026-07-01,2026-09-30
+FTL1124,Prague,CZ,Innsbruck,AT,Alpine Cargo Link AG,491,910,1,2026-07-01,2026-09-30
+FTL1125,Prague,CZ,Zurich,CH,Padana Autotrasporti S.r.l.,673,1270,2,2026-07-01,2026-09-30
+FTL1126,Prague,CZ,Zurich,CH,Westfalen Spedition GmbH,673,1330,3,2026-07-01,2026-09-30
+FTL1127,Prague,CZ,Lyon,FR,Westfalen Spedition GmbH,1101,1890,2,2026-07-01,2026-09-30
+FTL1128,Prague,CZ,Lyon,FR,Alpine Cargo Link AG,1101,1975,3,2026-07-01,2026-09-30
+FTL1129,Prague,CZ,Paris,FR,Alpine Cargo Link AG,1130,1955,2,2026-07-01,2026-09-30
+FTL1130,Prague,CZ,Paris,FR,Brennerline Trans GmbH,1130,2040,3,2026-07-01,2026-09-30
+FTL1131,Prague,CZ,Rotterdam,NL,Westfalen Spedition GmbH,929,1610,2,2026-07-01,2026-09-30
+FTL1132,Prague,CZ,Rotterdam,NL,Alpine Cargo Link AG,929,1680,3,2026-07-01,2026-09-30
+FTL1133,Prague,CZ,Venlo,NL,Brennerline Trans GmbH,767,1450,2,2026-07-01,2026-09-30
+FTL1134,Prague,CZ,Venlo,NL,Padana Autotrasporti S.r.l.,767,1515,3,2026-07-01,2026-09-30
+FTL1135,Prague,CZ,Antwerp,BE,Padana Autotrasporti S.r.l.,920,1565,2,2026-07-01,2026-09-30
+FTL1136,Prague,CZ,Antwerp,BE,Westfalen Spedition GmbH,920,1635,3,2026-07-01,2026-09-30

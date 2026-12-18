@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__BRAND_TITLE__</title>
+<style>
+__BRAND_CSS__
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+a { color: var(--accent); }
+header.top { display: flex; align-items: center; gap: 18px; padding: 10px 20px; background: var(--panel); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 5; flex-wrap: wrap; }
+header.top .brand { font-weight: 700; letter-spacing: .2px; }
+header.top .brand span { color: var(--muted); font-weight: 500; }
+header.top nav a { text-decoration: none; color: var(--muted); padding: 6px 10px; border-radius: 6px; }
+header.top nav a.on { color: var(--ink); background: var(--soft); }
+header.top .spacer { flex: 1; }
+.pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.b-ready { color: var(--ready); background: var(--ready-bg); } .b-missing_info { color: var(--missing); background: var(--missing-bg); }
+.b-senior_review { color: var(--senior); background: var(--senior-bg); } .b-unreadable { color: var(--unread); background: var(--unread-bg); }
+.b-not_request { color: var(--notreq); background: var(--notreq-bg); }
+.st-accepted { color: var(--ready-bg); background: var(--ready); } .st-pending { color: var(--accent); background: var(--soft); outline: 1px solid var(--accent); }
+.st-info, .st-resend { color: var(--missing); background: var(--missing-bg); } .st-rejected { color: var(--unread); background: var(--unread-bg); }
+.st-not_request { color: var(--notreq); background: var(--notreq-bg); } .st-taken_over { color: var(--senior); background: var(--senior-bg); }
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 12px; flex-wrap: wrap; }
+.tabs button { border: 0; background: none; padding: 9px 14px; font-weight: 600; color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.tabs button.on { color: var(--ink); border-bottom-color: var(--accent); }
+.tabs .count { font-weight: 500; color: var(--muted); margin-left: 4px; }
+.statusbar { border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; }
+header.top nav button.navlink { border: 0; background: none; font: inherit; color: var(--muted); padding: 6px 10px; border-radius: 6px; cursor: pointer; }
+header.top nav button.navlink:hover { color: var(--ink); background: var(--soft); }
+header.top nav button.navlink.pulse { animation: pulse 1.2s ease-out 2; }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 var(--accent); color: var(--ink); } 100% { box-shadow: 0 0 0 10px transparent; } }
+dialog.about { border: 1px solid var(--line); border-radius: 14px; padding: 0; max-width: 640px; width: calc(100% - 32px);
+  background: var(--panel); color: var(--ink); box-shadow: 0 20px 60px rgba(0,0,0,.35); }
+dialog.about::backdrop { background: rgba(10, 14, 20, .55); }
+dialog.about .inner { padding: 22px 24px 18px; max-height: 80vh; overflow-y: auto; }
+dialog.about h2 { margin: 0 0 4px; font-size: 20px; }
+dialog.about h4 { margin: 16px 0 6px; font-size: 13px; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); }
+dialog.about p, dialog.about li { margin: 4px 0; }
+dialog.about ul, dialog.about ol { padding-left: 20px; margin: 4px 0; }
+dialog.about .foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 24px; border-top: 1px solid var(--line); background: var(--soft); flex-wrap: wrap; }
+.s-confirmed { color: var(--ready); background: var(--ready-bg); } .s-unconfirmed { color: var(--unread); background: var(--unread-bg); }
+.tag { font-size: 12px; color: var(--muted); border: 1px solid var(--line); padding: 1px 6px; border-radius: 4px; }
+main { padding: 18px 20px 60px; max-width: 1500px; margin: 0 auto; }
+.banner { background: var(--warn-bg); color: var(--warn-ink); border-radius: 8px; padding: 8px 12px; margin-bottom: 14px; font-size: 13px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 14px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; cursor: pointer; text-align: left; font: inherit; color: inherit; }
+.card.on { outline: 2px solid var(--accent); }
+.card .n { font-size: 26px; font-weight: 700; }
+.card .l { color: var(--muted); font-size: 13px; }
+.filters { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; flex-wrap: wrap; color: var(--muted); }
+select, input, textarea, button { font: inherit; color: var(--ink); }
+select, input[type=number], input[type=text], textarea { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; }
+table { width: 100%; border-collapse: collapse; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.panel > h3 { margin: 0; padding: 10px 14px; font-size: 13px; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); border-bottom: 1px solid var(--line); background: var(--soft); }
+.panel .body { padding: 12px 14px; }
+.queue th, .queue td { padding: 9px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.queue th { font-size: 12px; color: var(--muted); font-weight: 600; background: var(--soft); }
+.queue tbody tr { cursor: pointer; } .queue tbody tr:hover { background: var(--soft); }
+.num { text-align: right !important; font-variant-numeric: tabular-nums; }
+.muted { color: var(--muted); } .small { font-size: 12px; }
+.btn { border: 1px solid var(--line); background: var(--panel); border-radius: 7px; padding: 7px 12px; cursor: pointer; }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+.btn.danger { color: var(--unread); }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.grid2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 16px; align-items: start; }
+@media (max-width: 1000px) { .grid2 { grid-template-columns: minmax(0, 1fr); } }
+.stack, .panel { min-width: 0; }
+.scroll { overflow-x: auto; }
+.fields .q, .cost .cite, .fields td + td { overflow-wrap: anywhere; }
+.fields td:first-child { min-width: 96px; }
+@media (max-width: 640px) { main { padding: 12px 16px 60px; } header.top { padding: 8px 16px; } .kv { grid-template-columns: 1fr; } .kv div:nth-child(odd) { margin-top: 6px; } }
+.stack > * + * { margin-top: 14px; }
+.head h2 { margin: 4px 0 6px; font-size: 20px; }
+.head .meta { color: var(--muted); display: flex; gap: 14px; flex-wrap: wrap; }
+.rule { margin: 10px 0 14px; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+pre.src { white-space: pre-wrap; word-wrap: break-word; font: 13px/1.5 var(--mono); margin: 0; }
+mark { background: var(--mark); color: inherit; border-radius: 3px; padding: 0 1px; }
+mark.active, td.cell.hl.active { background: var(--mark-active); }
+.xl { overflow-x: auto; }
+.xl table { font: 12px var(--mono); }
+.xl td, .xl th { border: 1px solid var(--line); padding: 3px 6px; white-space: nowrap; }
+.xl th { background: var(--soft); color: var(--muted); font-weight: 500; }
+td.cell.hl { background: var(--mark); }
+.pageimg { max-width: 100%; border: 1px solid var(--line); border-radius: 6px; margin-top: 8px; background: #fff; }
+.flag { border-radius: 8px; padding: 8px 12px; margin: 6px 0; }
+.flag.senior { background: var(--senior-bg); color: var(--senior); }
+.flag.warn { background: var(--warn-bg); color: var(--warn-ink); }
+.flag.bad { background: var(--unread-bg); color: var(--unread); }
+.fields td, .fields th { padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; text-align: left; }
+.fields th { font-size: 12px; color: var(--muted); font-weight: 600; }
+.fields tr.f { cursor: pointer; } .fields tr.f:hover, .fields tr.f.active { background: var(--soft); }
+.fields .q { font: 12px var(--mono); color: var(--muted); }
+.cost td, .cost th { padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; text-align: left; }
+.cost th { font-size: 12px; color: var(--muted); font-weight: 600; }
+.cost .cite { font: 11px var(--mono); color: var(--muted); }
+.total { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0 4px; flex-wrap: wrap; }
+.price { font-size: 28px; font-weight: 700; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.log li { margin: 3px 0; }
+.mail { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; max-width: 760px; }
+.mail .hdr { padding: 10px 16px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+.mail .hdr b { color: var(--ink); font-weight: 600; }
+.mail .content { padding: 16px; }
+.mail textarea { width: 100%; min-height: 280px; font: 13px/1.5 var(--mono); }
+.quotepage { max-width: 640px; margin: 0 auto; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 26px; }
+.quotepage .big { font-size: 34px; font-weight: 700; margin: 6px 0; }
+.kv { display: grid; grid-template-columns: 170px 1fr; gap: 4px 12px; margin: 12px 0; }
+.kv div:nth-child(odd) { color: var(--muted); }
+.metrics td, .metrics th { padding: 7px 10px; border-bottom: 1px solid var(--line); text-align: left; }
+.hidden { display: none; }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">__BRAND_LOGO__ __BRAND_COMPANY__ <span>· __BRAND_PRODUCT__</span></div>
+  <nav><a href="#/" data-nav="queue">Queue</a><a href="#/accuracy" data-nav="accuracy" id="accuracyNav">Accuracy</a><button class="navlink" id="aboutBtn" title="What this app does">ⓘ About</button></nav>
+  <div class="spacer"></div>
+  <span class="tag" id="modeTag"></span>
+  <button class="btn" id="exportBtn" title="Save every rep decision recorded in this browser as a JSON file">Export decisions</button>
+  <span id="serverTools" class="hidden"><a class="btn" href="/admin/branding">Branding</a> <a class="btn" href="/admin/rate-sheets">Rate sheets</a> <span class="tag" id="userTag"></span> <button class="btn" id="logoutBtn">Sign out</button></span>
+</header>
+<main id="app"></main>
+<dialog class="about" id="about" aria-labelledby="aboutTitle">
+  <div class="inner">
+    <h2 id="aboutTitle">__BRAND_TITLE__ · demo</h2>
+    <div class="muted small">__BRAND_ABOUT_NOTE__</div>
+    <h4>What it does</h4>
+    <p>Customers email quote requests in English, German or Italian, often with an Excel packing list or a PDF.
+      The desk turns that inbox into one queue a sales rep can work through:</p>
+    <ul>
+      <li><b>AI reads</b> each email and its attachments and quotes the exact words behind every value it extracts. Values it cannot back up word for word are not used.</li>
+      <li><b>Fixed rules price</b> the quote from the current rate sheets, with every cost line traced to its sheet and row. The AI never sets a price.</li>
+      <li><b>Each email lands in a queue:</b> ready to approve, missing information (a clarification email is drafted in the customer's language), senior review, unreadable, or not a request.</li>
+      <li><b>A rep approves every quote.</b> Nothing is sent without that approval. The customer gets a quote email and a page with an accept button.</li>
+    </ul>
+    <h4>How to try it</h4>
+    <ol>
+      <li>Open any email in the <b>Waiting</b> tab.</li>
+      <li>Click a field to see where it came from.</li>
+      <li>Check the priced draft, change the margin if you like, approve, then send.</li>
+      <li>Follow the email under <b>Processed</b>.<span id="aboutAccuracy"> <b>Accuracy</b> shows how the AI scored on the bundled synthetic emails.</span></li>
+    </ol>
+    <h4>Good to know</h4>
+    <p class="small" id="aboutGood">The AI ran once, when this page was built. Sending and customer acceptance are simulated. Your decisions are saved only in this browser; use "Export decisions" to keep them.</p>
+  </div>
+  <div class="foot">
+    <span class="small muted">Open this again any time from <b>ⓘ About</b> in the menu.</span>
+    <button class="btn primary" id="aboutOk" autofocus>OK</button>
+  </div>
+</dialog>
+<script id="desk-data" type="application/json">__DESK_DATA__</script>
+<script>
+"use strict";
+const DATA = JSON.parse(document.getElementById("desk-data").textContent);
+const META = DATA.meta;
+const BY_ID = Object.fromEntries(DATA.records.map(r => [r.email.email_id, r]));
+const FIELD_LABEL = Object.fromEntries(META.fields);
+// Persistence layer. Offline build (META.server absent): decisions live in this browser's localStorage and
+// sending is simulated. Served by the app (META.server set): every decision goes to the server's API, which
+// enforces the approval rules, computes the price, sends the emails and records the quote; the page only
+// shows what the server stored.
+const SERVER = META.server || null;
+const SERVER_LOG = SERVER ? (DATA.decisions || {}) : null;
+const SIM = !SERVER || SERVER.simulated.email ? " (simulated)" : "";
+// One decision log per build source, so a new extraction run never inherits decisions made on another.
+const STORE_KEY = `quote-desk:decisions:v1:${SERVER ? "server:" + META.mode : (META.run || META.mode)}`;
+const $app = document.getElementById("app");
+
+// ---------- helpers ----------
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const eur = n => n == null ? "–" : new Intl.NumberFormat("en-GB", {style: "currency", currency: "EUR", minimumFractionDigits: 2}).format(Number(n));
+const eur0 = n => n == null ? "–" : new Intl.NumberFormat("en-GB", {style: "currency", currency: "EUR", maximumFractionDigits: 0}).format(Number(n));
+const pct = m => (Number(m) * 100).toFixed(1).replace(/\.0$/, "") + "%";
+const bucketPill = b => `<span class="pill b-${b}">${esc(META.buckets[b])}</span>`;
+function waiting(h) {
+  if (h <= 0) return "0";
+  if (h < 1) return `${Math.max(1, Math.round(h * 60))} min`;
+  return h < 24 ? `${h.toFixed(1)} h` : `${Math.floor(h / 24)} d ${Math.round(h % 24)} h`;
+}
+function fmtDate(iso) { if (!iso) return "–"; const d = new Date(iso + "T00:00:00"); return d.toLocaleDateString("en-GB", {day: "numeric", month: "short", year: "numeric"}); }
+function round5(x) { return Math.round(x / 5 + 1e-9) * 5; }
+
+function loadDecisions() {
+  if (SERVER) return SERVER_LOG;
+  try { return JSON.parse(localStorage.getItem(STORE_KEY) || "{}"); } catch (e) { return {}; }
+}
+// Returns a promise of true when the decision was stored (and, on the server, sent), false when refused.
+function saveDecision(id, entry) {
+  if (FINAL_ACTIONS.has(entry.action)) { entry = {...entry, review_seconds: Math.round(timerMs(id) / 1000)}; }
+  if (SERVER) return serverAction(id, entry);
+  const all = loadDecisions();
+  (all[id] = all[id] || []).push({...entry, at: new Date().toISOString(), by: "demo reviewer"});
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(all)); } catch (e) { /* storage blocked: decision kept for this view only */ }
+  MEMORY[id] = all[id];
+  return Promise.resolve(true);
+}
+async function api(path, body) {
+  const res = await fetch(path, {method: "POST", credentials: "same-origin",
+    headers: {"Content-Type": "application/json", "X-CSRF-Token": SERVER.csrf}, body: JSON.stringify(body || {})});
+  if (res.status === 401) { location.href = "/login"; return null; }
+  const out = await res.json().catch(() => ({}));
+  if (!res.ok) { alert(out.detail || `The server refused this (${res.status}).`); return null; }
+  return out;
+}
+async function serverAction(id, entry) {
+  // The server recomputes the price from the margin as typed (margin_pct); the price shown here is a preview.
+  const out = await api(`/api/requests/${encodeURIComponent(id)}/actions`, entry).catch(e => { alert(`Could not reach the server: ${e.message}`); return null; });
+  if (!out) { router(); return false; }
+  SERVER_LOG[id] = out.decisions;
+  if (out.quote) BY_ID[id].quote = out.quote;
+  if (out.outbound) BY_ID[id].outbound = [...(BY_ID[id].outbound || []), out.outbound];
+  if (out.tms) BY_ID[id].tms = [...(BY_ID[id].tms || []), {...out.tms, at: new Date().toISOString()}];
+  if (out.tms && !out.tms.ok) alert(`The quote was sent, but recording it in the TMS failed: ${out.tms.detail}. You can retry from the request's Delivery panel.`);
+  return true;
+}
+const MEMORY = {};
+function decisionsFor(id) { return loadDecisions()[id] || MEMORY[id] || []; }
+function lastDecision(id) { const d = decisionsFor(id); return d.length ? d[d.length - 1] : null; }
+// ---------- review timer (offline page only) ----------
+// Counts active review time per email: the tab is visible and there was input in the last
+// META.review_idle_seconds. Runs on the request, clarification and quote screens; stops at a final decision.
+// Not shown when the page is served by the app.
+const TIMER_KEY = STORE_KEY.replace(":decisions:", ":timers:");
+const FINAL_ACTIONS = new Set(["quote_sent", "clarification_sent", "rejected", "confirmed_not_request", "taken_over", "escalated"]);
+const TIMERS_MEM = {};
+let timerId = null, tickHandle = null, lastActivity = Date.now();
+["mousemove", "keydown", "scroll", "click", "touchstart"].forEach(ev => addEventListener(ev, () => { lastActivity = Date.now(); }, {passive: true}));
+function loadTimers() { try { return JSON.parse(localStorage.getItem(TIMER_KEY) || "{}"); } catch (e) { return {}; } }
+function timerMs(id) { const t = loadTimers(); return t[id] != null ? t[id] : (TIMERS_MEM[id] || 0); }
+function setTimerMs(id, ms) { TIMERS_MEM[id] = ms; const t = loadTimers(); t[id] = ms; try { localStorage.setItem(TIMER_KEY, JSON.stringify(t)); } catch (e) { /* kept in memory */ } }
+function isClosed(id) { return decisionsFor(id).some(d => FINAL_ACTIONS.has(d.action)); }
+function clock(ms) { const s = Math.round(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; }
+function stopTimer() { if (tickHandle) clearInterval(tickHandle); tickHandle = null; timerId = null; }
+function startTimer(id) {
+  if (timerId === id) return;
+  stopTimer();
+  if (!BY_ID[id] || isClosed(id)) return;
+  timerId = id; lastActivity = Date.now();
+  tickHandle = setInterval(() => {
+    if (document.hidden || Date.now() - lastActivity > META.review_idle_seconds * 1000) return;
+    setTimerMs(id, timerMs(id) + 1000);
+    document.querySelectorAll(".reviewClock").forEach(el => el.textContent = clock(timerMs(id)));
+  }, 1000);
+}
+const clockTag = id => SERVER ? "" : `<span title="Active review time on this page (pauses when idle or hidden)">review time <b class="reviewClock">${clock(timerMs(id))}</b>${isClosed(id) ? " (done)" : ""}</span>`;
+
+const ACTION_TEXT = {approved: "Approved", senior_approved: "Approved by senior", rejected: "Rejected", escalated: "Sent for senior approval",
+  clarification_sent: "Clarification sent" + SIM, quote_sent: "Quote sent" + SIM, accepted: "Accepted by customer" + (SERVER ? "" : " (simulated)"),
+  confirmed_not_request: "Confirmed: not a request", taken_over: "Taken over by senior rep", repriced: "Re-priced from the current rates"};
+
+function fieldText(name, v) {
+  if (v == null) return "";
+  if (name === "dimensions") return v.map(d => `${d.count} × ${d.length_cm}×${d.width_cm}×${d.height_cm} cm`).join("; ");
+  if (name === "containers") return v.map(c => `${c.count} × ${c.type}`).join(", ");
+  if (typeof v === "boolean") return v ? "yes" : "no";
+  if (name === "pickup_date") return fmtDate(v);
+  if (typeof v === "number") return v.toLocaleString("en-GB");
+  return String(v);
+}
+function route(r) {
+  const x = r.extraction, o = x.origin_city.value || x.port_of_loading.value, d = x.destination_city.value;
+  return (o || d) ? `${o || "?"} → ${d || "?"}` : "–";
+}
+function svcOf(r) { return r.assessment.service || r.extraction.service; }
+function serviceLabel(s) { return ({groupage: "Road groupage", ftl: "Road FTL", fcl: "Sea FCL", lcl: "Sea LCL"})[s] || "–"; }
+
+// ---------- highlighting ----------
+function snippets(q) { return (q || "").split(/\s*…\s*|\s*\.\.\.\s*/).map(s => s.trim()).filter(Boolean); }
+function reFor(snippet) { return new RegExp(snippet.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+"), "i"); }
+function markText(text, marks) {
+  // marks: [{field, snippet}] → HTML with <mark data-field> around the first match of each snippet
+  const ranges = [];
+  for (const m of marks) {
+    const hit = reFor(m.snippet).exec(text);
+    if (hit) ranges.push({start: hit.index, end: hit.index + hit[0].length, field: m.field});
+  }
+  ranges.sort((a, b) => a.start - b.start);
+  let out = "", pos = 0;
+  for (const r of ranges) {
+    if (r.start < pos) continue;
+    out += esc(text.slice(pos, r.start)) + `<mark data-field="${r.field}">${esc(text.slice(r.start, r.end))}</mark>`;
+    pos = r.end;
+  }
+  return out + esc(text.slice(pos));
+}
+function marksFor(r, sourceName) {
+  const out = [];
+  for (const [name] of META.fields) {
+    const c = r.checks[name];
+    if (c && c.status === "confirmed" && c.matched_source === sourceName)
+      for (const s of snippets(r.extraction[name].quote)) out.push({field: name, snippet: s});
+  }
+  return out;
+}
+function colLetters(n) { let s = ""; n++; while (n > 0) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; }
+function colIndex(letters) { let n = 0; for (const ch of letters) n = n * 26 + (ch.charCodeAt(0) - 64); return n - 1; }
+function cellsFor(r, attName) {
+  // cell ref → [fields], from quotes like "H12=2112" and sources like "file.xlsx!E5:G10"
+  const map = {};
+  const add = (ref, f) => (map[ref] = map[ref] || []).includes(f) || map[ref].push(f);
+  for (const [name] of META.fields) {
+    const c = r.checks[name], f = r.extraction[name];
+    if (!c || c.status !== "confirmed" || c.matched_source !== attName) continue;
+    for (const m of (f.quote || "").matchAll(/\b([A-Z]{1,3}\d+)=/g)) add(m[1], name);
+    const src = (f.source || "").split("!")[1];
+    const rng = src && src.match(/^([A-Z]{1,3})(\d+)(?::([A-Z]{1,3})(\d+))?$/);
+    if (rng && !rng[3]) add(rng[1] + rng[2], name);
+  }
+  return map;
+}
+
+// ---------- views ----------
+// ---------- email status, derived from the decision log ----------
+// Processed: the rep's work on the email is done (or handed to the customer). Waiting: still in a queue.
+const PROCESSED = [
+  ["accepted", "Approved: Accepted"], ["pending", "Approved: Pending"], ["info", "Info requested"],
+  ["resend", "Resend requested"], ["not_request", "Confirmed: Not a request"], ["rejected", "Rejected"],
+  ["taken_over", "Taken over (quoted by hand)"]];
+const PROCESSED_LABEL = Object.fromEntries(PROCESSED);
+const TERMINAL = {accepted: "accepted", quote_sent: "pending", rejected: "rejected", confirmed_not_request: "not_request",
+  taken_over: "taken_over"};
+const AWAITING_CUSTOMER = new Set(["pending", "info", "resend"]);
+function statusOf(id) {
+  const r = BY_ID[id], log = decisionsFor(id);
+  const done = [...log].reverse().find(d => TERMINAL[d.action] || d.action === "clarification_sent");
+  if (done) {
+    const key = done.action === "clarification_sent" ? (r.assessment.bucket === "unreadable" ? "resend" : "info") : TERMINAL[done.action];
+    return {processed: true, key, label: PROCESSED_LABEL[key], at: done.at, entry: done};
+  }
+  let bucket = r.assessment.bucket, flag = null;
+  const lastEsc = [...sinceReprice(log)].reverse().find(d => d.action === "escalated"), appr = approvedPrice(id);
+  if (lastEsc && !(appr && appr.at > lastEsc.at && appr.action === "senior_approved")) { bucket = "senior_review"; flag = "senior approval requested"; }
+  if (appr && (!lastEsc || appr.at > lastEsc.at)) flag = "approved, quote email not sent yet";
+  return {processed: false, key: bucket, label: META.buckets[bucket], flag};
+}
+// Waiting hours shown in the queue: the simulated clock while waiting; after processing the clock restarts,
+// counting the customer's turn for pending quotes and requests for information, and 0 when nothing is open.
+function waitingNow(r) {
+  const st = statusOf(r.email.email_id);
+  if (!st.processed) return r.waiting_hours;
+  return AWAITING_CUSTOMER.has(st.key) ? Math.max(0, (Date.now() - new Date(st.at)) / 3600000) : 0;
+}
+function statusPill(id) {
+  const st = statusOf(id);
+  if (st.processed) return `<span class="pill st-${st.key}">${esc(st.label)}</span>`;
+  return `${bucketPill(st.key)}${st.flag ? `<div class="small muted">${esc(st.flag)}</div>` : ""}`;
+}
+
+let state = {tab: "waiting", sub: "all", lang: "all", service: "all"};
+
+function viewQueue() {
+  const recs = DATA.records.filter(r => state.lang === "all" || r.extraction.language === state.lang)
+    .filter(r => state.service === "all" || (svcOf(r) || "none") === state.service);
+  const withStatus = recs.map(r => ({r, st: statusOf(r.email.email_id)}));
+  const waitingRecs = withStatus.filter(x => !x.st.processed), doneRecs = withStatus.filter(x => x.st.processed);
+  const count = (list, key) => list.filter(x => key === "all" || x.st.key === key).length;
+  let rows, cards = "";
+  const card = (key, label, n) => `<button class="card ${state.sub === key ? "on" : ""}" data-sub="${key}"><div class="n">${n}</div><div class="l">${esc(label)}</div></button>`;
+  if (state.tab === "waiting") {
+    cards = card("all", "All waiting", waitingRecs.length) + Object.entries(META.buckets).map(([b, l]) => card(b, l, count(waitingRecs, b))).join("");
+    rows = waitingRecs.filter(x => state.sub === "all" || x.st.key === state.sub).sort((a, b) => waitingNow(b.r) - waitingNow(a.r));
+  } else if (state.tab === "processed") {
+    cards = card("all", "All processed", doneRecs.length) + PROCESSED.map(([k, l]) => card(k, l, count(doneRecs, k))).join("");
+    rows = doneRecs.filter(x => state.sub === "all" || x.st.key === state.sub).sort((a, b) => (b.st.at > a.st.at ? 1 : -1));
+  } else {
+    rows = [...waitingRecs.sort((a, b) => waitingNow(b.r) - waitingNow(a.r)), ...doneRecs.sort((a, b) => (b.st.at > a.st.at ? 1 : -1))];
+  }
+  const tab = (key, label, n) => `<button class="${state.tab === key ? "on" : ""}" data-tab="${key}">${label}<span class="count">${n}</span></button>`;
+  const opt = (v, cur, label) => `<option value="${v}" ${v === cur ? "selected" : ""}>${label}</option>`;
+  const note = state.tab === "waiting" ? `Waiting time as of ${esc(META.as_of)} (simulated clock: the last email in the sample). Oldest first.`
+    : state.tab === "processed" ? "Most recently processed first. Waiting restarts at processing: it counts the customer's turn for pending quotes and requests, and is 0 when nothing is open."
+    : "Waiting emails first, then processed ones.";
+  $app.innerHTML = `
+    ${modeBanner()}
+    <div class="tabs">${tab("waiting", "Waiting", waitingRecs.length)}${tab("processed", "Processed", doneRecs.length)}${tab("all", "All emails", recs.length)}</div>
+    ${cards ? `<div class="cards">${cards}</div>` : ""}
+    <div class="filters">
+      <label>Language <select id="fLang">${opt("all", state.lang, "All")}${["en", "de", "it"].map(l => opt(l, state.lang, l.toUpperCase())).join("")}</select></label>
+      <label>Service <select id="fSvc">${opt("all", state.service, "All")}${["groupage", "ftl", "fcl", "lcl", "none"].map(s => opt(s, state.service, s === "none" ? "Not stated" : serviceLabel(s))).join("")}</select></label>
+      <span class="spacer"></span><span class="small">${note}</span>
+    </div>
+    <div class="panel scroll"><table class="queue">
+      <thead><tr><th>Waiting</th><th>From</th><th>Subject</th><th>Service</th><th>Route</th><th class="num">Price</th><th>Status</th></tr></thead>
+      <tbody>${rows.map(({r, st}) => {
+        const a = r.assessment, id = r.email.email_id, appr = approvedPrice(id);
+        return `<tr data-id="${esc(id)}">
+          <td>${waiting(waitingNow(r))}${st.processed && AWAITING_CUSTOMER.has(st.key) ? '<div class="small muted">customer\'s turn</div>' : ""}</td>
+          <td>${esc(r.email.from_name)}<div class="small muted">${esc(id)} · ${esc(String(r.extraction.language).toUpperCase())}</div></td>
+          <td>${esc(r.email.subject)}${r.email.attachments.length ? ` <span class="tag">${r.email.attachments.length} att.</span>` : ""}</td>
+          <td>${serviceLabel(svcOf(r))}</td><td>${a.link ? (a.link.parent ? `→ <a href="#/r/${esc(encodeURIComponent(a.link.parent))}">${esc(a.link.parent)}</a>` : '<span class="muted">not linked</span>') : esc(route(r))}${r.followups.length ? ` <span class="pill b-missing_info" title="chasers or duplicates received">${r.followups.length} follow-up${r.followups.length > 1 ? "s" : ""}</span>` : ""}</td>
+          <td class="num">${appr ? `${eur0(appr.price)} <div class="small muted">approved</div>` : (a.draft && a.draft.price_eur ? `${eur0(a.draft.price_eur)} <div class="small muted">draft</div>` : "–")}</td>
+          <td>${statusPill(id)}${st.processed ? `<div class="small muted">from ${esc(META.buckets[a.bucket])}</div>` : ""}</td></tr>`;
+      }).join("") || `<tr><td colspan="7" class="muted">No emails here.</td></tr>`}</tbody>
+    </table></div>`;
+  $app.querySelectorAll(".tabs button").forEach(b => b.onclick = () => { state.tab = b.dataset.tab; state.sub = "all"; viewQueue(); });
+  $app.querySelectorAll(".card").forEach(c => c.onclick = () => { state.sub = c.dataset.sub; viewQueue(); });
+  $app.querySelector("#fLang").onchange = e => { state.lang = e.target.value; viewQueue(); };
+  $app.querySelector("#fSvc").onchange = e => { state.service = e.target.value; viewQueue(); };
+  $app.querySelectorAll("tbody tr[data-id]").forEach(tr => tr.onclick = ev => { if (ev.target.closest("a")) return; location.hash = `#/r/${tr.dataset.id}`; });
+}
+
+function modeBanner() {
+  if (SERVER) return rateSheetBanner() + (SERVER.demo
+    ? `<div class="banner"><b>Demo mode.</b> All companies and data are synthetic. AI results come from a recorded run; outgoing email and the transport management system are simulated. Prices come from fixed rules, never from the model.</div>`
+    : (SERVER.simulated.email || SERVER.simulated.tms || SERVER.simulated.extraction)
+      ? `<div class="banner">${[SERVER.simulated.extraction && "No model provider is configured: new requests are stored but not read by the AI.", SERVER.simulated.email && "Outgoing email is simulated: nothing leaves this server.", SERVER.simulated.tms && "The transport management system is simulated."].filter(Boolean).join(" ")}</div>` : "");
+  return META.mode === "fixtures"
+    ? `<div class="banner"><b>Demo build on ${DATA.records.length} hand-written fixtures.</b> ${esc(META.note)} All companies and data are synthetic.</div>`
+    : `<div class="banner">All companies and data are synthetic. AI extraction ran once at build time; prices come from fixed rules, never from the model.</div>`;
+}
+
+function rateSheetBanner() {
+  const rs = SERVER.rate_sheets;
+  if (!rs || rs.ok) return "";
+  return `<div class="banner"><b>Rate sheets need attention.</b> ${rs.problems.map(esc).join(" ")} New requests cannot be priced until this is fixed. <a href="/admin/rate-sheets">Rate sheets</a></div>`;
+}
+
+// Emails and TMS records for a request, with failures and a retry for a failed TMS record.
+function deliveryPanel(id, r, st) {
+  const when = x => esc(new Date(x).toLocaleString("en-GB"));
+  const mails = (r.outbound || []).map(o => `<div class="${o.state === "failed" ? "flag warn" : ""}">${o.kind === "quote" ? "Quote email" : "Clarification email"} to ${esc(o.to)}: ${o.state === "failed" ? "<b>not sent</b>" : "sent"} via ${esc(o.sender)}, ${when(o.at)}${o.state === "failed" && o.detail ? ` (${esc(o.detail)})` : ""}</div>`).join("");
+  const tms = (r.tms || []).map(t => `<div class="${t.ok && !t.skipped ? "" : "flag warn"}">${t.skipped ? `TMS (${esc(t.recorder)}): <b>Not recorded in the TMS</b>: ${esc(t.detail || "not supported by this TMS connector")}, ${when(t.at)}` : `TMS (${esc(t.recorder)}): ${t.ok ? "recorded" : "<b>failed</b>"}, ${when(t.at)}${t.detail ? ` (${esc(t.detail)})` : ""}`}</div>`).join("");
+  const lastMail = (r.outbound || []).slice(-1)[0], lastTms = (r.tms || []).slice(-1)[0];
+  const hint = lastMail && lastMail.state === "failed" && !st.processed
+    ? `<div class="small muted" style="margin-top:6px">Nothing was marked as sent. The approval stands: open the email again and send it when the connection works.</div>` : "";
+  const retry = lastTms && (!lastTms.ok || lastTms.skipped) ? `<div class="actions"><button class="btn" id="tmsRetry">${lastTms.skipped ? "Try recording in the TMS again" : "Record in the TMS again"}</button></div>` : "";
+  return `<div class="panel"><h3>Delivery</h3><div class="body small">${mails}${tms}${hint}${retry}</div></div>`;
+}
+
+function sourcePanel(r) {
+  const e = r.email;
+  const bodyMarks = marksFor(r, "body");
+  let html = `<div class="panel"><h3>Original email</h3><div class="body">
+    <div class="small muted" style="margin-bottom:8px">From <b>${esc(e.from_name)}</b> &lt;${esc(e.from_email)}&gt; · ${esc(e.received_at)}</div>
+    <div style="font-weight:600;margin-bottom:8px">${markText(e.subject, bodyMarks)}</div>
+    <pre class="src">${markText(e.body, bodyMarks)}</pre></div></div>`;
+  for (const a of r.attachments) {
+    html += `<div class="panel"><h3>Attachment · ${esc(a.name)} <span class="pill ${a.status === "ok" ? "s-confirmed" : "s-unconfirmed"}">${esc(a.status)}</span></h3><div class="body">`;
+    if (a.status !== "ok") html += `<div class="flag bad">${esc(a.detail)}</div>`;
+    if (a.kind === "xlsx") {
+      const cells = cellsFor(r, a.name);
+      for (const [sheet, rows] of Object.entries(a.sheets)) {
+        let maxCol = 0; const grid = {};
+        rows.forEach(row => row.forEach(c => { const m = c.ref.match(/^([A-Z]+)(\d+)$/); const ci = colIndex(m[1]); maxCol = Math.max(maxCol, ci); (grid[m[2]] = grid[m[2]] || {})[ci] = c; }));
+        const rowNums = Object.keys(grid).map(Number); const last = Math.max(...rowNums);
+        let t = `<div class="small muted">Sheet “${esc(sheet)}”</div><div class="xl"><table><tr><th></th>${Array.from({length: maxCol + 1}, (_, i) => `<th>${colLetters(i)}</th>`).join("")}</tr>`;
+        for (let rn = 1; rn <= last; rn++) {
+          t += `<tr><th>${rn}</th>`;
+          for (let ci = 0; ci <= maxCol; ci++) {
+            const c = (grid[rn] || {})[ci], fs = c ? cells[c.ref] : null;
+            t += `<td class="cell ${fs ? "hl" : ""}" ${fs ? `data-field="${esc(fs.join(" "))}"` : ""} title="${c ? esc(c.ref) : ""}">${c ? esc(c.value) : ""}</td>`;
+          }
+          t += "</tr>";
+        }
+        html += t + "</table></div>";
+      }
+    }
+    for (const p of a.pages || []) {
+      if (p.text) html += `<div class="small muted">Page ${esc(p.number)} · text layer</div><pre class="src">${markText(p.text, marksFor(r, a.name))}</pre>`;
+      if (p.image) html += p.scanned
+        ? `<div class="small muted">Page ${esc(p.number)} · scanned image, no text layer</div><img class="pageimg" alt="Scanned page ${esc(p.number)}" src="${esc(p.image)}">`
+        : `<details><summary class="small muted">Show page ${esc(p.number)} as rendered</summary><img class="pageimg" alt="Page ${esc(p.number)}" src="${esc(p.image)}"></details>`;
+    }
+    html += `</div></div>`;
+  }
+  return html;
+}
+
+function fieldsPanel(r) {
+  const x = r.extraction;
+  const present = META.fields.filter(([n]) => r.checks[n].status !== "absent");
+  const absent = META.fields.filter(([n]) => r.checks[n].status === "absent");
+  const rows = present.map(([n, label]) => {
+    const f = x[n], c = r.checks[n];
+    return `<tr class="f" data-field="${n}"><td>${esc(label)}</td><td><b>${esc(fieldText(n, f.value))}</b></td>
+      <td><div class="q">“${esc(f.quote)}”</div><div class="small muted">${esc(f.source || "")}</div></td>
+      <td><span class="pill s-${esc(c.status)}"${c.reason ? ` title="${esc(c.reason)}"` : ""}>${esc(c.status)}</span>${c.reason ? `<div class="small muted">${esc(c.reason)}</div>` : ""}</td></tr>`;
+  }).join("");
+  const ai = r.ai ? `<div class="small muted" style="margin-bottom:8px">Read by ${esc(r.ai.final_model || "no model")}${r.ai.escalated ? ` after ${esc(r.ai.attempts[0].model)} failed (${esc(r.ai.attempts[0].error || "unconfirmed: " + r.ai.attempts[0].unconfirmed.join(", "))})` : ""}. The AI reads; it does not price.</div>` : "";
+  return `<div class="panel"><h3>Extracted fields · ${esc(serviceLabel(svcOf(r)))}${x.service ? "" : svcOf(r) ? " (inferred)" : ""} · ${esc(String(x.language).toUpperCase())}</h3><div class="body">${ai}
+    ${present.length ? `<table class="fields"><thead><tr><th>Field</th><th>Value</th><th>Evidence (verbatim)</th><th>Check</th></tr></thead><tbody>${rows}</tbody></table>
+      <div class="small muted" style="margin-top:6px">Click a field to find it in the source. “Confirmed” means the quote was found word for word in the email or attachment.</div>`
+      : `<div class="muted">No shipment fields could be read.</div>`}
+    ${x.unreadable_reason ? `<div class="flag bad">${esc(x.unreadable_reason)}</div>` : ""}
+    ${absent.length && present.length ? `<div class="small muted" style="margin-top:8px">Not stated in the email: ${absent.map(([, l]) => esc(l)).join(", ")}.</div>` : ""}
+    ${r.assessment.derived.map(d => `<div class="small" style="margin-top:6px">Calculated by the rules: ${esc(d)}</div>`).join("")}
+  </div></div>`;
+}
+
+function draftPanel(r) {
+  const a = r.assessment, d = a.draft;
+  if (!d) return "";
+  if (d.status !== "priced") return `<div class="panel"><h3>Priced draft</h3><div class="body">
+    <div class="flag senior"><b>No price.</b> ${esc(d.flags.map(f => f.detail).join("; "))}</div>
+    <div class="small muted">The rules refuse to price this request from the rate sheets. A senior rep quotes it by hand.</div></div></div>`;
+  const svc = d.service, target = Number(META.target_margin[svc]), floor = Number(META.margin_floor[svc]);
+  const prev = [...decisionsFor(r.email.email_id)].reverse().find(x => x.margin != null);
+  const m0 = prev ? prev.margin : Number(d.margin);
+  return `<div class="panel"><h3>Priced draft · rules, not AI</h3><div class="body">
+    <table class="cost"><thead><tr><th>Cost line</th><th>Source</th><th class="num">EUR</th></tr></thead><tbody>
+    ${d.cost_lines.map(l => `<tr><td>${esc(l.label)}<div class="cite">${esc(l.basis)}</div></td>
+      <td class="cite">${esc(l.sheet)} · row ${esc(l.row)}<br>valid ${esc(l.valid_from)} to ${esc(l.valid_to)}</td><td class="num">${eur(l.amount_eur)}</td></tr>`).join("")}
+    <tr><td colspan="2"><b>Cost</b></td><td class="num"><b>${eur(d.cost_eur)}</b></td></tr></tbody></table>
+    <div class="small muted" style="margin-top:8px">${esc(d.chargeable)}</div>
+    ${d.notes.map(n => `<div class="small muted">${esc(n)}</div>`).join("")}
+    <div class="total">
+      <label>Margin on price <input type="number" id="margin" min="0" max="60" step="0.5" value="${(m0 * 100).toFixed(1)}" style="width:80px"> %
+        <span class="small muted">target ${pct(target)}, floor ${pct(floor)}</span></label>
+      <div style="text-align:right"><div class="small muted">Price, rounded to EUR ${esc(META.round_to_eur)}</div><div class="price" id="price"></div></div>
+    </div>
+    <div id="marginMsg"></div>
+    <div class="small muted">Valid until ${fmtDate(d.valid_until)} · rates valid on ${fmtDate(d.pricing_date)} · price = cost ÷ (1 − margin)</div>
+  </div></div>`;
+}
+
+function currentPrice(r) {
+  const d = r.assessment.draft, el = document.getElementById("margin");
+  const m = el ? Number(el.value) / 100 : Number(d.margin);
+  const p = Math.abs(m - Number(d.margin)) < 1e-9 ? Number(d.price_eur) : round5(Number(d.cost_eur) / (1 - m));
+  return {margin: m, price: p, margin_pct: el ? el.value : null};
+}
+
+function statusBar(id, st) {
+  const when = x => esc(new Date(x).toLocaleString("en-GB"));
+  if (!st.processed) return st.flag ? `<div class="statusbar flag ${st.flag.startsWith("senior") ? "senior" : "warn"}">${esc(st.flag[0].toUpperCase() + st.flag.slice(1))}.</div>` : "";
+  const e = st.entry, sent = decisionsFor(id).filter(d => d.action === "quote_sent").pop();
+  const text = {
+    accepted: `<b>Approved: Accepted.</b> The customer accepted on ${when(st.at)}${sent ? ` (quote sent ${when(sent.at)} at ${eur0(sent.price)})` : ""}. Nothing left to do on this request.`,
+    pending: `<b>Approved: Pending.</b> Quote sent ${when(st.at)} at ${eur0(e.price)}; waiting for the customer to accept (${waiting(waitingNow(BY_ID[id]))}).`,
+    info: `<b>Info requested.</b> Clarification email sent ${when(st.at)}; waiting for the customer's reply.`,
+    resend: `<b>Resend requested.</b> Asked the customer for a readable copy ${when(st.at)}; waiting for the reply.`,
+    not_request: `<b>Confirmed: Not a request</b> on ${when(st.at)}.`,
+    rejected: `<b>Rejected</b> on ${when(st.at)}${e.note ? `: ${esc(e.note)}` : ""}.`,
+    taken_over: `<b>Taken over</b> by a senior rep on ${when(st.at)}${e.note ? `: ${esc(e.note)}` : ""}.`,
+  }[st.key];
+  return `<div class="statusbar pill st-${st.key}" style="display:block;white-space:normal;font-weight:500;font-size:14px">${text}</div>`;
+}
+
+function viewRequest(id) {
+  const r = BY_ID[id]; if (!r) return notFound();
+  const a = r.assessment, e = r.email, d = a.draft;
+  const priced = d && d.status === "priced";
+  const log = decisionsFor(id), st = statusOf(id);
+  $app.innerHTML = `
+    <div class="small"><a href="#/">← Queue</a></div>
+    <div class="head"><h2>${esc(e.subject)}</h2>
+      <div class="meta"><span>${esc(e.email_id)}</span><span>${esc(e.from_name)}</span><span>received ${esc(e.received_at)}</span>${st.processed
+        ? `<span>processed ${esc(new Date(st.at).toLocaleString("en-GB"))}, after ${waiting(r.waiting_hours)} in the queue</span><span>waiting now ${waiting(waitingNow(r))}${AWAITING_CUSTOMER.has(st.key) ? " (customer's turn)" : ""}</span>`
+        : `<span>waiting ${waiting(r.waiting_hours)}</span>`}${clockTag(id)}</div></div>
+    <div class="rule">${statusPill(id)} ${st.processed
+        ? `<span class="muted">came from the ${esc(META.buckets[a.bucket])} queue</span>`
+        : st.key !== a.bucket ? `<span class="muted">first queued as ${esc(META.buckets[a.bucket])}: ${esc(a.rule)}</span>` : `<span>${esc(a.rule)}</span>`}</div>
+    ${a.warnings.map(w => `<div class="flag warn">${esc(w)}</div>`).join("")}
+    ${SERVER && !st.processed && (r.stale || []).length ? `<div class="flag bad"><b>This quote can no longer be approved or sent:</b> ${r.stale.map(esc).join("; ")}. Re-price it from the current rates, then review the new price.</div>` : ""}
+    <div class="grid2">
+      <div class="stack">${sourcePanel(r)}</div>
+      <div class="stack">
+        ${a.link ? `<div class="panel"><h3>${esc(a.link.type)}</h3><div class="body">${a.link.parent
+            ? `Belongs to <a href="#/r/${esc(encodeURIComponent(a.link.parent))}">${esc(a.link.parent)} · ${esc((BY_ID[a.link.parent] || {email: {}}).email.subject)}</a> (${esc(a.link.reason)}). Handle it there.`
+            : `Not linked: ${esc(a.link.reason)}.`}</div></div>` : ""}
+        ${r.followups.length ? `<div class="panel"><h3>Follow-ups from the customer</h3><div class="body">${r.followups.map(f =>
+            `<div><a href="#/r/${esc(encodeURIComponent(f.email_id))}">${esc(f.email_id)}</a> · ${esc(f.type)} · ${esc(f.received_at)}</div>`).join("")}
+            <div class="small muted" style="margin-top:6px">The customer is waiting: answer this request first.</div></div></div>` : ""}
+        ${a.bucket !== "not_request" ? fieldsPanel(r) : ""}
+        ${a.senior_reasons.length ? `<div class="panel"><h3>Senior review</h3><div class="body">${a.senior_reasons.map(s => `<div class="flag senior">${esc(s)}</div>`).join("")}</div></div>` : ""}
+        ${draftPanel(r)}
+        <div class="panel"><h3>Decision</h3><div class="body">
+          ${statusBar(id, st)}
+          <div class="actions" id="actions"></div>
+          ${log.length ? `<ul class="log small">${log.map(x => `<li>${esc(new Date(x.at).toLocaleString("en-GB"))}: ${esc(ACTION_TEXT[x.action] || x.action)}${x.price != null ? ` at ${eur0(x.price)} (margin ${pct(x.margin)})` : ""}${x.note ? ` · ${esc(x.note)}` : ""}${SERVER && x.by ? ` · ${esc(x.by)}` : ""}</li>`).join("")}</ul>` : `<div class="small muted" style="margin-top:8px">No decision yet. Nothing is sent without a rep's approval.</div>`}
+        </div></div>
+        ${SERVER && ((r.outbound || []).length || (r.tms || []).length) ? deliveryPanel(id, r, st) : ""}
+      </div>
+    </div>`;
+
+  // actions
+  const act = document.getElementById("actions");
+  const btn = (label, cls, fn, disabled) => { const b = document.createElement("button"); b.className = "btn " + (cls || ""); b.textContent = label; b.disabled = !!disabled; b.onclick = fn; act.appendChild(b); return b; };
+  let approveBtn;
+  if (st.processed) {
+    if (["pending", "accepted"].includes(st.key)) {
+      btn("View quote email", "", () => location.hash = `#/r/${id}/quote`);
+      btn("View customer quote page", "", () => location.hash = `#/q/${id}`);
+    }
+    if (["info", "resend"].includes(st.key)) btn("View email sent", "", () => location.hash = `#/r/${id}/clarify`);
+  } else if (priced) {
+    const senior = st.key === "senior_review";
+    approveBtn = btn(senior ? "Approve as senior rep" : "Approve and prepare quote email", "primary", () => {
+      const {margin, price, margin_pct} = currentPrice(r);
+      saveDecision(id, {action: senior ? "senior_approved" : "approved", margin, price, margin_pct}).then(ok => { if (ok) location.hash = `#/r/${id}/quote`; });
+    });
+  }
+  if (!st.processed && approvedPrice(id) && st.flag && st.flag.startsWith("approved")) btn("Open quote email to send", "primary", () => location.hash = `#/r/${id}/quote`);
+  if (st.processed) { /* nothing more to decide */ }
+  else if (a.clarification) btn(a.bucket === "unreadable" ? "Ask customer to resend" : "Review clarification email", priced ? "" : "primary", () => location.hash = `#/r/${id}/clarify`);
+  if (!st.processed && a.bucket === "senior_review" && !priced) btn("Take over: quote by hand", "primary", () => {
+    const note = prompt("Note for the log (the price is set outside the desk for this request):", "");
+    if (note === null) return;
+    saveDecision(id, {action: "taken_over", note}).then(ok => { if (ok) { stopTimer(); viewRequest(id); } });
+  });
+  if (!st.processed && a.bucket === "not_request") btn("Confirm: not a quote request", "primary", () => { saveDecision(id, {action: "confirmed_not_request"}).then(ok => { if (ok) { stopTimer(); viewRequest(id); } }); });
+  if (!st.processed && a.bucket !== "not_request") btn("Reject", "danger", () => {
+    const note = prompt("Reason for rejecting (kept in the decision log):", "");
+    if (note === null) return;
+    saveDecision(id, {action: "rejected", note}).then(ok => { if (ok) { stopTimer(); viewRequest(id); } });
+  });
+  if (SERVER && !st.processed && (r.stale || []).length) btn("Re-price from current rates", "primary", () => {
+    api(`/api/requests/${encodeURIComponent(id)}/reprice`).then(out => { if (out) location.reload(); });
+  });
+  if (SERVER && !st.processed && r.pipeline && r.pipeline.status !== "ok" && !log.length) btn("Run the extraction again", "", () => {
+    api(`/api/requests/${encodeURIComponent(id)}/reprocess`).then(out => { if (out) location.reload(); });
+  });
+
+  const tmsRetry = document.getElementById("tmsRetry");
+  if (tmsRetry) tmsRetry.onclick = () => api(`/api/requests/${encodeURIComponent(id)}/tms-retry`).then(out => {
+    if (!out) return;
+    r.tms = [...(r.tms || []), {...out.tms, at: new Date().toISOString()}];
+    if (!out.tms.ok) alert(`Recording in the TMS failed again: ${out.tms.detail}`);
+    viewRequest(id);
+  });
+
+  // field ↔ source highlighting
+  document.querySelectorAll(".fields tr.f").forEach(tr => tr.onclick = () => {
+    const f = tr.dataset.field;
+    document.querySelectorAll(".active").forEach(x => x.classList.remove("active"));
+    tr.classList.add("active");
+    const hits = [...document.querySelectorAll(`mark[data-field="${f}"], td.cell[data-field~="${f}"]`)];
+    hits.forEach(h => h.classList.add("active"));
+    if (hits[0]) hits[0].scrollIntoView({behavior: "smooth", block: "center"});
+  });
+
+  // live margin
+  if (priced && !st.processed) {
+    const input = document.getElementById("margin"), out = document.getElementById("price"), msg = document.getElementById("marginMsg");
+    const floor = Number(META.margin_floor[d.service]);
+    const update = () => {
+      const {margin, price} = currentPrice(r);
+      const bad = !(margin >= 0 && margin < 0.6);
+      out.textContent = bad ? "–" : eur0(price);
+      const notes = [];
+      if (margin < floor - 1e-9) notes.push(`<div class="flag senior">Margin below the ${pct(floor)} floor: needs senior approval before it can be sent.</div>`);
+      if (!bad && price > Number(META.senior_above_eur)) notes.push(`<div class="flag senior">Quote above EUR ${Number(META.senior_above_eur).toLocaleString("en-GB")}: senior review.</div>`);
+      msg.innerHTML = notes.join("");
+      const seniorDesk = st.key === "senior_review";
+      // The server also sends a quote above the EUR threshold to senior approval, so the page offers that.
+      const needsSenior = (margin < floor - 1e-9 || (SERVER && !bad && price > Number(META.senior_above_eur))) && !seniorDesk;
+      approveBtn.disabled = bad;
+      approveBtn.textContent = needsSenior ? "Request senior approval" : (seniorDesk ? "Approve as senior rep" : "Approve and prepare quote email");
+      approveBtn.onclick = needsSenior
+        ? () => { const p = currentPrice(r); saveDecision(id, {action: "escalated", margin: p.margin, price: p.price, margin_pct: p.margin_pct, note: p.margin < floor - 1e-9 ? "margin below floor" : "quote above the senior-review threshold"}).then(ok => { if (ok) { stopTimer(); viewRequest(id); } }); }
+        : () => { const p = currentPrice(r); saveDecision(id, {action: seniorDesk ? "senior_approved" : "approved", margin: p.margin, price: p.price, margin_pct: p.margin_pct}).then(ok => { if (ok) location.hash = `#/r/${id}/quote`; }); };
+    };
+    input.oninput = update; update();
+  }
+}
+
+function viewClarify(id) {
+  const r = BY_ID[id]; if (!r || !r.assessment.clarification) return notFound();
+  const c = r.assessment.clarification, a = r.assessment;
+  const sent = decisionsFor(id).find(x => x.action === "clarification_sent");
+  $app.innerHTML = `
+    <div class="small"><a href="#/r/${esc(encodeURIComponent(id))}">← Back to request</a></div>
+    <div class="head"><h2>Clarification email</h2><div class="meta"><span>${bucketPill(a.bucket)}</span><span>Language: ${esc(String(c.language).toUpperCase())}</span><span>Drafted by the rules from the missing items. Edit before sending.</span>${clockTag(id)}</div></div>
+    ${a.warnings.map(w => `<div class="flag warn">${esc(w)}</div>`).join("")}
+    <div class="panel" style="max-width:760px;margin:12px 0"><h3>Missing items</h3><div class="body">${
+      a.missing.length ? `<ul>${a.missing_labels.map(m => `<li>${esc(m)}</li>`).join("")}</ul>` : `<div>${esc(a.rule)}</div>`}</div></div>
+    <div class="mail">
+      <div class="hdr">To <b>${esc(c.to)}</b><br>Subject <b>${esc(c.subject)}</b></div>
+      <div class="content"><textarea id="clBody">${esc(sent ? sent.note : c.body)}</textarea>
+        <div class="actions"><button class="btn primary" id="send" ${sent ? "disabled" : ""}>${sent ? "Sent" + SIM : "Send" + SIM}</button>
+        <span class="small muted" style="align-self:center">${SIM ? "Simulated: the demo sends nothing." : "Sent from this desk when you click Send."}</span></div></div>
+    </div>`;
+  document.getElementById("send").onclick = () => {
+    saveDecision(id, {action: "clarification_sent", note: document.getElementById("clBody").value}).then(ok => { if (ok) { stopTimer(); viewClarify(id); } });
+  };
+}
+
+const QUOTE_TEXT = {
+  en: {subj: "Your quote {ref}: {route}", hi: "Dear {name},", intro: "Thank you for your request. Our all-in price for the shipment below is:",
+       valid: "Valid until {date}.", link: "View and accept your quote", bye: "Kind regards,\n" + META.brand.signoff.en,
+       svc: "Service", rt: "Route", date: "Pick-up / cargo ready", cargo: "Cargo", incl: "Included"},
+  de: {subj: "Ihr Angebot {ref}: {route}", hi: "Guten Tag {name},", intro: "vielen Dank für Ihre Anfrage. Unser Gesamtpreis für die folgende Sendung:",
+       valid: "Gültig bis {date}.", link: "Angebot ansehen und annehmen", bye: "Mit freundlichen Grüßen\n" + META.brand.signoff.de,
+       svc: "Leistung", rt: "Strecke", date: "Ladedatum / Ware bereit", cargo: "Ware", incl: "Enthalten"},
+  it: {subj: "La vostra offerta {ref}: {route}", hi: "Gentile {name},", intro: "grazie per la vostra richiesta. Il nostro prezzo complessivo per la spedizione seguente è:",
+       valid: "Valida fino al {date}.", link: "Vedi e accetta l'offerta", bye: "Cordiali saluti\n" + META.brand.signoff.it,
+       svc: "Servizio", rt: "Tratta", date: "Data di ritiro / merce pronta", cargo: "Merce", incl: "Incluso"},
+};
+// Approvals and escalations before a re-pricing were given on the old price: they no longer count.
+function sinceReprice(log) { const i = log.map(d => d.action).lastIndexOf("repriced"); return i < 0 ? log : log.slice(i + 1); }
+function approvedPrice(id) { const x = [...sinceReprice(decisionsFor(id))].reverse().find(d => ["approved", "senior_approved"].includes(d.action)); return x || null; }
+function quoteFacts(r, T) {
+  const x = r.extraction, d = r.assessment.draft;
+  const cargo = [x.pieces.value && `${x.pieces.value} pcs`, x.gross_weight_kg.value && `${Number(x.gross_weight_kg.value).toLocaleString("en-GB")} kg`,
+    x.containers.value && fieldText("containers", x.containers.value), x.commodity.value].filter(Boolean).join(" · ");
+  return [[T.svc, serviceLabel(svcOf(r))], [T.rt, route(r)], [T.date, fmtDate(x.pickup_date.value)], [T.cargo, cargo],
+          [T.incl, d.cost_lines.map(l => l.label.replace(/ \(.*\)$/, "")).join("; ")]];
+}
+
+function viewQuote(id) {
+  const r = BY_ID[id]; if (!r || !r.assessment.draft || r.assessment.draft.status !== "priced") return notFound();
+  const ok = approvedPrice(id), d = r.assessment.draft;
+  const T = QUOTE_TEXT[r.extraction.language] || QUOTE_TEXT.en, ref = `Q-${id}`;
+  const sent = decisionsFor(id).some(x => x.action === "quote_sent");
+  const price = ok ? ok.price : Number(d.price_eur);
+  const acceptHref = SERVER && r.quote ? esc(r.quote.accept_url) : `#/q/${esc(encodeURIComponent(id))}`;
+  $app.innerHTML = `
+    <div class="small"><a href="#/r/${esc(encodeURIComponent(id))}">← Back to request</a></div>
+    <div class="head"><h2>Customer quote email</h2><div class="meta"><span>${ok ? `Approved at ${eur0(ok.price)} (margin ${pct(ok.margin)})` : "Preview only: not approved yet"}</span><span>Language: ${esc(String(r.extraction.language).toUpperCase())}</span>${clockTag(id)}</div></div>
+    ${r.assessment.warnings.map(w => `<div class="flag warn">${esc(w)}</div>`).join("")}
+    <div class="mail" style="margin-top:12px">
+      <div class="hdr">To <b>${esc(r.email.from_email)}</b><br>Subject <b>${esc(T.subj.replace("{ref}", ref).replace("{route}", route(r)))}</b></div>
+      <div class="content">
+        <p>${esc(T.hi.replace("{name}", r.email.from_name))}</p><p>${esc(T.intro)}</p>
+        <p class="price">${eur0(price)}</p>
+        <div class="kv">${quoteFacts(r, T).map(([k, v]) => `<div>${esc(k)}</div><div>${esc(v)}</div>`).join("")}</div>
+        <p>${esc(T.valid.replace("{date}", fmtDate(d.valid_until)))}</p>
+        <p><a href="${acceptHref}"${SERVER && r.quote ? ' target="_blank" rel="noopener noreferrer"' : ""}>${esc(T.link)} →</a></p>
+        <p style="white-space:pre-line">${esc(T.bye)}</p>
+        <div class="actions"><button class="btn primary" id="send" ${!ok || sent ? "disabled" : ""}>${sent ? "Sent" + SIM : "Send quote" + SIM}</button>
+          <span class="small muted" style="align-self:center">${!ok ? "Approve the draft first: nothing is sent without a rep's approval." : SIM ? "Simulated: the demo sends nothing." : "Sends the email with the accept link and records the quote in the TMS."}</span></div>
+      </div></div>`;
+  document.getElementById("send").onclick = () => { saveDecision(id, {action: "quote_sent", price, margin: ok.margin}).then(done => { if (done) { stopTimer(); viewQuote(id); } }); };
+}
+
+function viewCustomerPage(id) {
+  const r = BY_ID[id]; if (!r || !r.assessment.draft || r.assessment.draft.status !== "priced") return notFound();
+  const ok = approvedPrice(id), d = r.assessment.draft, T = QUOTE_TEXT[r.extraction.language] || QUOTE_TEXT.en;
+  const accepted = decisionsFor(id).some(x => x.action === "accepted");
+  if (SERVER) {  // the real customer page is public at the accept link; this is the rep's preview
+    $app.innerHTML = `
+    <div class="small"><a href="#/r/${esc(encodeURIComponent(id))}/quote">← Back to quote email</a> · <span class="muted">preview of the customer's quote page</span></div>
+    <div class="quotepage" style="margin-top:14px">
+      <div class="muted">${esc(META.brand.company_name)} · Quote Q-${esc(id)}</div>
+      <div class="big">${eur0(ok ? ok.price : d.price_eur)}</div>
+      <div class="muted">${esc(T.valid.replace("{date}", fmtDate(d.valid_until)))}</div>
+      <div class="kv">${quoteFacts(r, T).map(([k, v]) => `<div>${esc(k)}</div><div>${esc(v)}</div>`).join("")}</div>
+      ${accepted ? `<div class="flag warn">Accepted by the customer.</div>` : ""}
+      ${r.quote ? `<a class="btn primary" href="${esc(r.quote.accept_url)}" target="_blank" rel="noopener noreferrer">Open the customer's page</a>
+        <div class="small muted" style="margin-top:8px">The customer accepts on that page, from the link in the quote email. It works once.</div>`
+        : `<div class="small muted" style="margin-top:8px">The customer's page exists once the approved quote is sent.</div>`}
+    </div>`;
+    return;
+  }
+  $app.innerHTML = `
+    <div class="small"><a href="#/r/${esc(encodeURIComponent(id))}/quote">← Back to quote email</a> · <span class="muted">what the customer sees (simulated web quote page)</span></div>
+    <div class="quotepage" style="margin-top:14px">
+      <div class="muted">${esc(META.brand.company_name)} · Quote Q-${esc(id)}</div>
+      <div class="big">${eur0(ok ? ok.price : d.price_eur)}</div>
+      <div class="muted">${esc(T.valid.replace("{date}", fmtDate(d.valid_until)))}</div>
+      <div class="kv">${quoteFacts(r, T).map(([k, v]) => `<div>${esc(k)}</div><div>${esc(v)}</div>`).join("")}</div>
+      <button class="btn primary" id="accept" ${accepted || !ok ? "disabled" : ""}>${accepted ? "Accepted: thank you" : "Accept quote"}</button>
+      ${ok ? "" : `<div class="small muted" style="margin-top:8px">Not approved by a rep yet, so it cannot be accepted.</div>`}
+    </div>`;
+  document.getElementById("accept").onclick = () => { saveDecision(id, {action: "accepted"}); viewCustomerPage(id); };
+}
+
+const ITEM_LABEL = {kind: "Is a quote request", service: "Service", origin: "Origin / port of loading", destination: "Destination",
+  pickup_date: "Pick-up / cargo-ready date", pieces: "Pieces", dims_or_volume: "Dimensions or volume", volume: "Volume",
+  gross_weight: "Gross weight", containers: "Containers", incoterm: "Incoterm", dg_details: "Dangerous goods (UN, class)"};
+const pctR = r => r.n ? `${(r.rate * 100).toFixed(1).replace(/\.0$/, "")}%` : "–";
+const rng = r => r.n ? `${Math.round(r.lo * 100)}–${Math.round(r.hi * 100)}%` : "–";
+const cell = r => `<td class="num">${r.k}/${r.n}</td><td class="num">${pctR(r)}</td><td class="num muted">${rng(r)}</td>`;
+const rateTable = (title, obj, labels) => `<div class="panel"><h3>${title}</h3><div class="scroll"><table class="metrics"><thead><tr><th></th><th class="num">Correct</th><th class="num">Rate</th><th class="num">95% range</th></tr></thead><tbody>
+  ${Object.entries(obj).map(([k, r]) => `<tr><td>${esc((labels && labels[k]) || k)}</td>${cell(r)}</tr>`).join("")}</tbody></table></div></div>`;
+
+function median(xs) { const s = [...xs].sort((a, b) => a - b), n = s.length; return n ? (n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2) : null; }
+function reviewPanel() {
+  const all = loadDecisions(), rows = [];
+  for (const [id, list] of Object.entries(all)) {
+    const fin = list.find(d => FINAL_ACTIONS.has(d.action) && d.review_seconds != null);
+    if (!fin || !BY_ID[id]) continue;
+    const svc = svcOf(BY_ID[id]), clarified = list.some(d => d.action === "clarification_sent");
+    rows.push({id, action: fin.action, min: fin.review_seconds / 60, comparable: fin.action === "quote_sent" && !clarified && ["groupage", "ftl"].includes(svc)});
+  }
+  const comp = rows.filter(r => r.comparable).map(r => r.min);
+  const fmt = x => x == null ? "–" : x.toFixed(1);
+  const byAction = {};
+  rows.forEach(r => (byAction[r.action] = byAction[r.action] || []).push(r.min));
+  return `<div class="panel" style="margin-top:14px"><h3>Review minutes per quote (this browser)</h3><div class="body">
+    <div class="banner"><b>Review time on this page.</b> It times whoever uses this page, in this browser. It is not a measured result and does not include entering the quote into another system.</div>
+    <div class="kv">
+      <div>Road quotes</div><div>${comp.length ? `<b>${fmt(median(comp))} min</b> median, ${fmt(comp.reduce((a, b) => a + b, 0) / comp.length)} min mean, n = ${comp.length} road quotes approved and sent without clarification` : "No comparable reviews yet: approve and send a road quote (groupage or full truck) to record one."}</div>
+    </div>
+    ${rows.length ? `<table class="metrics"><thead><tr><th>Final decision</th><th class="num">Reviews</th><th class="num">Median min</th></tr></thead><tbody>
+      ${Object.entries(byAction).map(([a, xs]) => `<tr><td>${esc(ACTION_TEXT[a] || a)}</td><td class="num">${xs.length}</td><td class="num">${fmt(median(xs))}</td></tr>`).join("")}</tbody></table>` : ""}
+    <div class="small muted" style="margin-top:6px">Timer counts only while the page is visible and there was input in the last ${META.review_idle_seconds} s. "Export decisions" saves the timings with each decision.</div>
+  </div></div>`;
+}
+
+function viewAccuracy() {
+  const m = DATA.metrics, recs = DATA.records;
+  if (!m) {
+    let checked = 0, confirmed = 0;
+    recs.forEach(r => Object.values(r.checks).forEach(c => { if (c.status !== "absent") { checked++; if (c.status === "confirmed") confirmed++; } }));
+    $app.innerHTML = `${modeBanner()}<div class="head"><h2>Accuracy on the bundled synthetic set</h2></div>
+      <div class="panel" style="margin:12px 0"><div class="body"><b>No accuracy figures in this build.</b> ${SERVER ? "Accuracy is scored offline against labelled emails (<code>python -m quote_desk.evaluate</code>)." : "Run <code>python -m quote_desk.evaluate metrics &lt;run&gt;</code> and rebuild."}
+      Citation check on these ${recs.length} emails: ${confirmed} of ${checked} stated values confirmed word for word.</div></div>${reviewPanel()}`;
+    return;
+  }
+  const h = m.sets.held_out, t = m.sets.tuning, q = h.queue;
+  const tile = (label, r, note) => `<div class="card" style="cursor:default"><div class="n">${r.k}/${r.n}</div><div class="l">${label}</div><div class="small muted">${note || `95% range ${rng(r)}`}</div></div>`;
+  const queues = ["ready_to_approve", "missing_information", "senior_review", "unreadable", "not_a_quote_request", "duplicate"];
+  const qLabel = {ready_to_approve: "Ready", missing_information: "Missing info", senior_review: "Senior", unreadable: "Unreadable", not_a_quote_request: "Not a request", duplicate: "Duplicate"};
+  const cost = Object.entries(m.cost_full_run).map(([mod, c]) => `${esc(mod)}: ${c.calls} calls, ${c.input_tokens.toLocaleString("en-GB")} in / ${c.output_tokens.toLocaleString("en-GB")} out tokens, ${c.cost_usd == null ? "cost unknown" : "USD " + c.cost_usd.toFixed(2)}`).join("<br>");
+  $app.innerHTML = `${modeBanner()}
+    <div class="head"><h2>Accuracy on the bundled synthetic set</h2>
+      <div class="meta"><span>Test emails E0151–E0300 (${h.emails}), not used to adjust the instructions or rules</span><span>${esc(m.model)}, prompt ${esc(m.prompt_version)}, reasoning ${esc(m.reasoning_effort)}</span></div></div>
+    <div class="banner" style="margin-top:10px">What this measures: the fields each service requires (a field the email does not state must be left empty), the service, whether it is a request, and the queue. It does not score optional fields. The inbox is synthetic and templated, so a real inbox is likely to score lower. Ranges are 95% Wilson intervals.</div>
+    <div class="cards">
+      ${tile("Requests with every required field right", h.requests_all_correct)}
+      ${tile("Emails in the right queue", q.agree, q.near_threshold_excluded.length ? `${q.near_threshold_excluded.length} near EUR 10,000 reported apart · 95% range ${rng(q.agree)}` : undefined)}
+      ${tile("Stated values failing the quote check", h.citation_unconfirmed, "lower is better")}
+      ${tile("Unreadable emails detected", h.unreadable_detected)}
+      ${tile("Duplicates linked", h.linking.duplicates)}
+      ${tile("Chasers linked correctly", h.linking.chasers)}
+    </div>
+    <div class="grid2">
+      <div class="stack">
+        ${rateTable("Required fields, per item (test requests)", h.items, ITEM_LABEL)}
+        ${rateTable("Abstention", {"Left empty when the email does not state it (should be high)": h.abstention.left_empty_when_missing,
+                                   "Left empty when the email states it (should be low)": h.abstention.left_empty_when_stated})}
+      </div>
+      <div class="stack">
+        ${rateTable("All required fields right, by language", h.by_language, {en: "English", de: "German", it: "Italian"})}
+        ${rateTable("By where the details were", h.by_attachment, {body: "Email body", xlsx: "Excel attachment", pdf: "PDF attachment"})}
+        ${rateTable("By dangerous goods", h.by_dangerous_goods)}
+      </div>
+    </div>
+    <div class="panel" style="margin-top:14px"><h3>Queue: label (rows) against the desk (columns), test emails</h3><div class="scroll"><table class="metrics">
+      <thead><tr><th></th>${queues.map(x => `<th class="num">${qLabel[x]}</th>`).join("")}</tr></thead><tbody>
+      ${queues.filter(x => q.confusion[x]).map(x => `<tr><td>${qLabel[x]}</td>${queues.map(y => { const n = (q.confusion[x] || {})[y] || 0; return `<td class="num" style="${n && x === y ? "font-weight:700" : n ? "color:var(--unread);font-weight:700" : "color:var(--muted)"}">${n || "·"}</td>`; }).join("")}</tr>`).join("")}
+      </tbody></table></div>
+      <div class="body small">${q.disagreements.length ? q.disagreements.map(d => `<div>✗ <a href="#/r/${d.email_id}">${d.email_id}</a>: desk ${esc(qLabel[d.ours])}, label ${esc(qLabel[d.expected])} · ${esc(d.rule)}</div>`).join("") : "No queue disagreements."}
+      ${q.near_threshold_excluded.map(d => `<div>≈ <a href="#/r/${d.email_id}">${d.email_id}</a>: EUR ${Math.round(d.price_eur).toLocaleString("en-GB")}, near the EUR 10,000 senior-review threshold; the label was priced with a different cost estimate, so not counted as an error.</div>`).join("")}</div></div>
+    <div class="panel" style="margin-top:14px"><h3>Context</h3><div class="body small">
+      <div><b>Adjustment set</b> (E0001–E0150, the instructions and house rules were adjusted on it, so optimistic): requests ${t.requests_all_correct.k}/${t.requests_all_correct.n}, queue ${t.queue.agree.k}/${t.queue.agree.n}.</div>
+      <div style="margin-top:6px"><b>Chaser misses</b> are chasers with a generic subject whose labelled request came from another sender; the desk leaves them to the rep or links the same sender's request.</div>
+      <div style="margin-top:6px"><b>Escalations to the fallback model:</b> ${h.escalated} test, ${t.escalated} adjustment.</div>
+      <div style="margin-top:6px"><b>Full run cost</b> (token counts from the run, prices from the configured price table):<br>${cost}</div>
+      <div class="muted" style="margin-top:6px">Run ${esc(m.run)} · built ${esc(META.generated_at)}.</div>
+    </div></div>${reviewPanel()}`;
+}
+
+function notFound() { $app.innerHTML = `<p>Not found. <a href="#/">Back to the queue</a></p>`; }
+
+function router() {
+  const h = location.hash.replace(/^#\/?/, "").split("/");
+  document.querySelectorAll("header nav a").forEach(a => a.classList.toggle("on",
+    (a.dataset.nav === "accuracy") === (h[0] === "accuracy")));
+  window.scrollTo(0, 0);
+  if (h[0] === "r") startTimer(h[1]); else stopTimer();
+  if (h[0] === "r" && h[2] === "clarify") return viewClarify(h[1]);
+  if (h[0] === "r" && h[2] === "quote") return viewQuote(h[1]);
+  if (h[0] === "r") return viewRequest(h[1]);
+  if (h[0] === "q") return viewCustomerPage(h[1]);
+  if (h[0] === "accuracy" && !SERVER) return viewAccuracy();  // offline build only
+  return viewQueue();
+}
+
+document.getElementById("modeTag").textContent = SERVER ? (SERVER.demo ? "Demo · synthetic data" : "Live") : META.mode === "fixtures" ? "Fixtures · synthetic data" : "Synthetic data";
+if (SERVER) {
+  // The accuracy view and the review timer belong to the offline build; the server does not show them.
+  document.getElementById("accuracyNav").remove();
+  document.getElementById("aboutAccuracy").remove();
+  document.getElementById("serverTools").classList.remove("hidden");
+  document.getElementById("userTag").textContent = SERVER.user;
+  document.getElementById("exportBtn").title = "Save every rep decision stored on the server as a JSON file";
+  document.getElementById("logoutBtn").onclick = () => api("/logout").then(() => { location.href = "/login"; });
+  document.getElementById("aboutGood").textContent = SERVER.demo
+    ? "Demo mode: the AI results come from a recorded run, and outgoing email and the transport management system are simulated. Decisions are stored on the server, with who made them and when."
+    : "Decisions are stored on the server, with who made them and when. Prices are recomputed on the server; nothing is sent without a recorded approval.";
+}
+document.getElementById("exportBtn").onclick = () => {
+  const blob = new Blob([JSON.stringify({exported_at: new Date().toISOString(), decisions: loadDecisions()}, null, 2)], {type: "application/json"});
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "quote-desk-decisions.json"; a.click();
+};
+// ---------- About dialog: shown on the first visit, then lives in the menu ----------
+const INTRO_KEY = "quote-desk:intro-seen:v1";
+const aboutDlg = document.getElementById("about"), aboutBtn = document.getElementById("aboutBtn");
+function openAbout() { if (!aboutDlg.open) aboutDlg.showModal(); }
+function closeAbout() {
+  try { localStorage.setItem(INTRO_KEY, "1"); } catch (e) { /* shown again next time */ }
+  const from = aboutDlg.getBoundingClientRect(), to = aboutBtn.getBoundingClientRect();
+  const dx = (to.left + to.width / 2) - (from.left + from.width / 2), dy = (to.top + to.height / 2) - (from.top + from.height / 2);
+  const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const done = () => { aboutDlg.close(); aboutBtn.classList.remove("pulse"); void aboutBtn.offsetWidth; aboutBtn.classList.add("pulse"); };
+  if (reduce || !aboutDlg.animate) return done();
+  aboutDlg.animate([{transform: "none", opacity: 1}, {transform: `translate(${dx}px, ${dy}px) scale(.05)`, opacity: 0.2}],
+                   {duration: 380, easing: "cubic-bezier(.4,0,.2,1)"}).onfinish = done;
+}
+document.getElementById("aboutOk").onclick = closeAbout;
+aboutDlg.addEventListener("cancel", ev => { ev.preventDefault(); closeAbout(); });  // Esc minimises too
+aboutBtn.onclick = openAbout;
+let introSeen = false;
+try { introSeen = localStorage.getItem(INTRO_KEY) === "1"; } catch (e) { /* storage blocked: show it */ }
+if (!introSeen) openAbout();
+
+window.addEventListener("hashchange", router);
+router();
+</script>
+</body>
+</html>

@@ -1,0 +1,496 @@
+{
+ "run": "20260928-175421_all-v3.json",
+ "prompt_version": "v3",
+ "model": "gpt-6-luna",
+ "reasoning_effort": "low",
+ "sets": {
+  "held_out": {
+   "emails": 150,
+   "requests": 123,
+   "requests_all_correct": {
+    "k": 123,
+    "n": 123,
+    "rate": 1.0,
+    "lo": 0.9697,
+    "hi": 1.0
+   },
+   "items": {
+    "containers": {
+     "k": 17,
+     "n": 17,
+     "rate": 1.0,
+     "lo": 0.8157,
+     "hi": 1.0
+    },
+    "destination": {
+     "k": 123,
+     "n": 123,
+     "rate": 1.0,
+     "lo": 0.9697,
+     "hi": 1.0
+    },
+    "dg_details": {
+     "k": 123,
+     "n": 123,
+     "rate": 1.0,
+     "lo": 0.9697,
+     "hi": 1.0
+    },
+    "dims_or_volume": {
+     "k": 54,
+     "n": 54,
+     "rate": 1.0,
+     "lo": 0.9336,
+     "hi": 1.0
+    },
+    "gross_weight": {
+     "k": 94,
+     "n": 94,
+     "rate": 1.0,
+     "lo": 0.9607,
+     "hi": 1.0
+    },
+    "incoterm": {
+     "k": 40,
+     "n": 40,
+     "rate": 1.0,
+     "lo": 0.9124,
+     "hi": 1.0
+    },
+    "kind": {
+     "k": 123,
+     "n": 123,
+     "rate": 1.0,
+     "lo": 0.9697,
+     "hi": 1.0
+    },
+    "origin": {
+     "k": 123,
+     "n": 123,
+     "rate": 1.0,
+     "lo": 0.9697,
+     "hi": 1.0
+    },
+    "pickup_date": {
+     "k": 123,
+     "n": 123,
+     "rate": 1.0,
+     "lo": 0.9697,
+     "hi": 1.0
+    },
+    "pieces": {
+     "k": 54,
+     "n": 54,
+     "rate": 1.0,
+     "lo": 0.9336,
+     "hi": 1.0
+    },
+    "service": {
+     "k": 123,
+     "n": 123,
+     "rate": 1.0,
+     "lo": 0.9697,
+     "hi": 1.0
+    },
+    "volume": {
+     "k": 23,
+     "n": 23,
+     "rate": 1.0,
+     "lo": 0.8569,
+     "hi": 1.0
+    }
+   },
+   "by_language": {
+    "de": {
+     "k": 18,
+     "n": 18,
+     "rate": 1.0,
+     "lo": 0.8241,
+     "hi": 1.0
+    },
+    "en": {
+     "k": 97,
+     "n": 97,
+     "rate": 1.0,
+     "lo": 0.9619,
+     "hi": 1.0
+    },
+    "it": {
+     "k": 8,
+     "n": 8,
+     "rate": 1.0,
+     "lo": 0.6756,
+     "hi": 1.0
+    }
+   },
+   "by_attachment": {
+    "body": {
+     "k": 88,
+     "n": 88,
+     "rate": 1.0,
+     "lo": 0.9582,
+     "hi": 1.0
+    },
+    "pdf": {
+     "k": 19,
+     "n": 19,
+     "rate": 1.0,
+     "lo": 0.8318,
+     "hi": 1.0
+    },
+    "xlsx": {
+     "k": 16,
+     "n": 16,
+     "rate": 1.0,
+     "lo": 0.8064,
+     "hi": 1.0
+    }
+   },
+   "by_dangerous_goods": {
+    "DG": {
+     "k": 10,
+     "n": 10,
+     "rate": 1.0,
+     "lo": 0.7225,
+     "hi": 1.0
+    },
+    "not DG": {
+     "k": 113,
+     "n": 113,
+     "rate": 1.0,
+     "lo": 0.9671,
+     "hi": 1.0
+    }
+   },
+   "abstention": {
+    "left_empty_when_missing": {
+     "k": 37,
+     "n": 37,
+     "rate": 1.0,
+     "lo": 0.9059,
+     "hi": 1.0
+    },
+    "left_empty_when_stated": {
+     "k": 0,
+     "n": 624,
+     "rate": 0.0,
+     "lo": 0.0,
+     "hi": 0.0061
+    }
+   },
+   "citation_unconfirmed": {
+    "k": 0,
+    "n": 1050,
+    "rate": 0.0,
+    "lo": 0.0,
+    "hi": 0.0036
+   },
+   "unreadable_detected": {
+    "k": 5,
+    "n": 5,
+    "rate": 1.0,
+    "lo": 0.5655,
+    "hi": 1.0
+   },
+   "queue": {
+    "agree": {
+     "k": 150,
+     "n": 150,
+     "rate": 1.0,
+     "lo": 0.975,
+     "hi": 1.0
+    },
+    "near_threshold_excluded": [],
+    "disagreements": [],
+    "confusion": {
+     "ready_to_approve": {
+      "ready_to_approve": 75
+     },
+     "unreadable": {
+      "unreadable": 5
+     },
+     "duplicate": {
+      "duplicate": 3
+     },
+     "not_a_quote_request": {
+      "not_a_quote_request": 19
+     },
+     "missing_information": {
+      "missing_information": 31
+     },
+     "senior_review": {
+      "senior_review": 17
+     }
+    }
+   },
+   "linking": {
+    "duplicates": {
+     "k": 3,
+     "n": 3,
+     "rate": 1.0,
+     "lo": 0.4385,
+     "hi": 1.0
+    },
+    "chasers": {
+     "k": 5,
+     "n": 8,
+     "rate": 0.625,
+     "lo": 0.3057,
+     "hi": 0.8632
+    }
+   },
+   "escalated": 0
+  },
+  "tuning": {
+   "emails": 150,
+   "requests": 132,
+   "requests_all_correct": {
+    "k": 132,
+    "n": 132,
+    "rate": 1.0,
+    "lo": 0.9717,
+    "hi": 1.0
+   },
+   "items": {
+    "containers": {
+     "k": 23,
+     "n": 23,
+     "rate": 1.0,
+     "lo": 0.8569,
+     "hi": 1.0
+    },
+    "destination": {
+     "k": 132,
+     "n": 132,
+     "rate": 1.0,
+     "lo": 0.9717,
+     "hi": 1.0
+    },
+    "dg_details": {
+     "k": 132,
+     "n": 132,
+     "rate": 1.0,
+     "lo": 0.9717,
+     "hi": 1.0
+    },
+    "dims_or_volume": {
+     "k": 63,
+     "n": 63,
+     "rate": 1.0,
+     "lo": 0.9425,
+     "hi": 1.0
+    },
+    "gross_weight": {
+     "k": 100,
+     "n": 100,
+     "rate": 1.0,
+     "lo": 0.963,
+     "hi": 1.0
+    },
+    "incoterm": {
+     "k": 37,
+     "n": 37,
+     "rate": 1.0,
+     "lo": 0.9059,
+     "hi": 1.0
+    },
+    "kind": {
+     "k": 132,
+     "n": 132,
+     "rate": 1.0,
+     "lo": 0.9717,
+     "hi": 1.0
+    },
+    "origin": {
+     "k": 132,
+     "n": 132,
+     "rate": 1.0,
+     "lo": 0.9717,
+     "hi": 1.0
+    },
+    "pickup_date": {
+     "k": 132,
+     "n": 132,
+     "rate": 1.0,
+     "lo": 0.9717,
+     "hi": 1.0
+    },
+    "pieces": {
+     "k": 63,
+     "n": 63,
+     "rate": 1.0,
+     "lo": 0.9425,
+     "hi": 1.0
+    },
+    "service": {
+     "k": 132,
+     "n": 132,
+     "rate": 1.0,
+     "lo": 0.9717,
+     "hi": 1.0
+    },
+    "volume": {
+     "k": 14,
+     "n": 14,
+     "rate": 1.0,
+     "lo": 0.7847,
+     "hi": 1.0
+    }
+   },
+   "by_language": {
+    "de": {
+     "k": 14,
+     "n": 14,
+     "rate": 1.0,
+     "lo": 0.7847,
+     "hi": 1.0
+    },
+    "en": {
+     "k": 107,
+     "n": 107,
+     "rate": 1.0,
+     "lo": 0.9653,
+     "hi": 1.0
+    },
+    "it": {
+     "k": 11,
+     "n": 11,
+     "rate": 1.0,
+     "lo": 0.7412,
+     "hi": 1.0
+    }
+   },
+   "by_attachment": {
+    "body": {
+     "k": 102,
+     "n": 102,
+     "rate": 1.0,
+     "lo": 0.9637,
+     "hi": 1.0
+    },
+    "pdf": {
+     "k": 12,
+     "n": 12,
+     "rate": 1.0,
+     "lo": 0.7575,
+     "hi": 1.0
+    },
+    "xlsx": {
+     "k": 18,
+     "n": 18,
+     "rate": 1.0,
+     "lo": 0.8241,
+     "hi": 1.0
+    }
+   },
+   "by_dangerous_goods": {
+    "DG": {
+     "k": 8,
+     "n": 8,
+     "rate": 1.0,
+     "lo": 0.6756,
+     "hi": 1.0
+    },
+    "not DG": {
+     "k": 124,
+     "n": 124,
+     "rate": 1.0,
+     "lo": 0.97,
+     "hi": 1.0
+    }
+   },
+   "abstention": {
+    "left_empty_when_missing": {
+     "k": 42,
+     "n": 42,
+     "rate": 1.0,
+     "lo": 0.9162,
+     "hi": 1.0
+    },
+    "left_empty_when_stated": {
+     "k": 0,
+     "n": 662,
+     "rate": 0.0,
+     "lo": 0.0,
+     "hi": 0.0058
+    }
+   },
+   "citation_unconfirmed": {
+    "k": 0,
+    "n": 1108,
+    "rate": 0.0,
+    "lo": 0.0,
+    "hi": 0.0035
+   },
+   "unreadable_detected": {
+    "k": 3,
+    "n": 3,
+    "rate": 1.0,
+    "lo": 0.4385,
+    "hi": 1.0
+   },
+   "queue": {
+    "agree": {
+     "k": 149,
+     "n": 150,
+     "rate": 0.9933,
+     "lo": 0.9632,
+     "hi": 0.9988
+    },
+    "near_threshold_excluded": [],
+    "disagreements": [
+     {
+      "email_id": "E0040",
+      "ours": "missing_information",
+      "expected": "ready_to_approve",
+      "rule": "missing information: the volume in cbm (or the dimensions of each piece)"
+     }
+    ],
+    "confusion": {
+     "ready_to_approve": {
+      "ready_to_approve": 82,
+      "missing_information": 1
+     },
+     "not_a_quote_request": {
+      "not_a_quote_request": 15
+     },
+     "missing_information": {
+      "missing_information": 33
+     },
+     "senior_review": {
+      "senior_review": 16
+     },
+     "unreadable": {
+      "unreadable": 3
+     }
+    }
+   },
+   "linking": {
+    "duplicates": {
+     "k": 0,
+     "n": 0,
+     "rate": null,
+     "lo": 0.0,
+     "hi": 1.0
+    },
+    "chasers": {
+     "k": 3,
+     "n": 3,
+     "rate": 1.0,
+     "lo": 0.4385,
+     "hi": 1.0
+    }
+   },
+   "escalated": 0
+  }
+ },
+ "cost_full_run": {
+  "gpt-6-luna": {
+   "calls": 300,
+   "input_tokens": 1461461,
+   "cached_tokens": 0,
+   "output_tokens": 221840,
+   "cost_usd": 0.2568
+  }
+ }
+}

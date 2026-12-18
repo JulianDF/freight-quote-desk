@@ -1,0 +1,1373 @@
+# Excerpt of the GoFreight API OpenAPI document, trimmed to the operations this project uses.
+# Source: https://api.gofreight.com/bundle-prod.yaml (info.version v261218-0500), retrieved 2026-12-18.
+# The source document states its licence as Apache 2.0 (info.license below,
+# https://www.apache.org/licenses/LICENSE-2.0.html). Changes: only the paths POST /api/v1/quotations,
+# GET /api/v1/users/username/{username}, GET /api/v1/currency-codes and GET /api/v1/trade-partners,
+# the servers, the security scheme and the shared responses are kept; everything else is removed.
+# Content of the kept parts is unchanged. Used by tests/test_connectors_gofreight.py to validate
+# request bodies sent by quote_desk/connectors/gofreight.py.
+openapi: 3.0.2
+info:
+  title: GoFreight API Documentation
+  version: v261218-0500
+  description: 'The GoFreight API enables you to programmatically interact with data inside your GoFreight system.
+
+    You can use the APIs to create new applications or integrate with existing applications.
+
+    '
+  contact:
+    name: GoFreight Customer Support
+    url: https://gofreight.com/
+    email: support@gofreight.com
+  license:
+    name: Apache 2.0
+    url: https://www.apache.org/licenses/LICENSE-2.0.html
+  x-logo:
+    url: /logo.png
+    altText: GoFreight
+servers:
+- url: https://api.core.gofreight.co
+  description: Production Server
+- url: https://api-stage.core.gofreight.co
+  description: Staging Server
+paths:
+  /api/v1/quotations:
+    post:
+      operationId: CreateAQuotation
+      summary: Create a Quotation
+      security:
+      - apiKeyAuth: []
+      tags:
+      - Quotations
+      parameters: []
+      responses:
+        '201':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - ref
+                properties:
+                  ref:
+                    type: string
+                    nullable: false
+                    description: Quotation ref
+                    example: '123456'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+      requestBody:
+        description: Create a Quotation
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - office_ref
+              - transportation_mode
+              - quotation_date
+              - ship_mode
+              - description
+              - is_valid
+              - remark
+              - quoted_by_ref
+              properties:
+                office_ref:
+                  type: string
+                  nullable: false
+                  format: digits
+                  description: Ref to office
+                  example: '1'
+                transportation_mode:
+                  type: string
+                  nullable: false
+                  description: 'Shipping Type<details><summary>Click to check the enum definitions</summary>
+
+
+
+                    |Value|Description|
+
+                    |:-:|:-:|
+
+                    |`OI`|Ocean Import|
+
+                    |`OE`|Ocean Export|
+
+
+                    </details>'
+                  enum:
+                  - OI
+                  - OE
+                quotation_no:
+                  type: string
+                  nullable: false
+                  description: Quotation number, would be auto-generated if not given
+                  example: QT-000001
+                  minLength: 1
+                  maxLength: 32
+                quotation_date:
+                  type: string
+                  nullable: true
+                  format: date
+                  pattern: YYYY-MM-DD
+                  description: Quotation date
+                  example: '2024-05-27'
+                incoterms:
+                  type: string
+                  nullable: true
+                  description: 'Incoterms<details><summary>Click to check the enum definitions</summary>
+
+
+
+                    |Value|Description|
+
+                    |:-:|:-:|
+
+                    |`CFR`|CFR|
+
+                    |`CIF`|CIF|
+
+                    |`CIP`|CIP|
+
+                    |`CPT`|CPT|
+
+                    |`DAP`|DAP|
+
+                    |`DAT`|DAT|
+
+                    |`DDP`|DDP|
+
+                    |`DDU`|DDU|
+
+                    |`DPU`|DPU|
+
+                    |`EXW`|EXW|
+
+                    |`FAS`|FAS|
+
+                    |`FCA`|FCA|
+
+                    |`FOB`|FOB|
+
+                    |`LDP`|LDP|
+
+
+                    </details>'
+                  enum:
+                  - CFR
+                  - CIF
+                  - CIP
+                  - CPT
+                  - DAP
+                  - DAT
+                  - DDP
+                  - DDU
+                  - DPU
+                  - EXW
+                  - FAS
+                  - FCA
+                  - FOB
+                  - LDP
+                service_term_from:
+                  type: string
+                  nullable: true
+                  description: 'Service term from<details><summary>Click to check the enum definitions</summary>
+
+
+
+                    |Value|Description|
+
+                    |:-:|:-:|
+
+                    |`CY`|CY|
+
+                    |`CF`|CFS|
+
+                    |`DR`|DOOR|
+
+                    |`FT`|FOT|
+
+                    |`FI`|FI|
+
+                    |`FO`|FO|
+
+                    |`TK`|TACKLE|
+
+                    |`BT`|BT|
+
+                    |`RM`|RAMP|
+
+
+                    </details>'
+                  enum:
+                  - CY
+                  - CF
+                  - DR
+                  - FT
+                  - FI
+                  - FO
+                  - TK
+                  - BT
+                  - RM
+                service_term_to:
+                  type: string
+                  nullable: true
+                  description: 'Service term to<details><summary>Click to check the enum definitions</summary>
+
+
+
+                    |Value|Description|
+
+                    |:-:|:-:|
+
+                    |`CY`|CY|
+
+                    |`CF`|CFS|
+
+                    |`DR`|DOOR|
+
+                    |`FT`|FOT|
+
+                    |`FI`|FI|
+
+                    |`FO`|FO|
+
+                    |`TK`|TACKLE|
+
+                    |`BT`|BT|
+
+                    |`RM`|RAMP|
+
+
+                    </details>'
+                  enum:
+                  - CY
+                  - CF
+                  - DR
+                  - FT
+                  - FI
+                  - FO
+                  - TK
+                  - BT
+                  - RM
+                ship_mode:
+                  type: string
+                  nullable: true
+                  description: Ship mode
+                  example: BLK
+                  enum:
+                  - FCL
+                  - LCL
+                  - FAK
+                  - BLK
+                  - AIR
+                  - TK
+                description:
+                  type: string
+                  nullable: true
+                  description: Description of the quotation
+                  example: Ocean freight
+                is_valid:
+                  type: boolean
+                  nullable: false
+                  description: Is the quotation valid
+                  example: false
+                validity_date_from:
+                  type: string
+                  nullable: true
+                  format: date
+                  pattern: YYYY-MM-DD
+                  description: Validity Date From
+                  example: '2024-06-01'
+                validity_date_to:
+                  type: string
+                  nullable: true
+                  format: date
+                  pattern: YYYY-MM-DD
+                  description: Validity Date To
+                  example: '2024-12-31'
+                package_unit_ref:
+                  type: string
+                  nullable: false
+                  description: Package Unit Reference, the `ref` value from the *Get Package Units* API.
+                  example: PC
+                package:
+                  type: integer
+                  nullable: true
+                  description: Package amount
+                  example: 2
+                weight_kg:
+                  type: number
+                  nullable: true
+                  description: Weight in KG
+                  example: 1000
+                weight_lb:
+                  type: number
+                  nullable: true
+                  description: Weight in LB
+                  example: 2204.62
+                measurement_cbm:
+                  type: number
+                  nullable: true
+                  description: Measurement in CBM
+                  example: 1
+                measurement_cft:
+                  type: number
+                  nullable: true
+                  description: Measurement in CFT
+                  example: 35.31
+                customer_ref:
+                  type: string
+                  nullable: true
+                  description: Trade partner reference for customer. When given, the quotation's Sales Person is the trade
+                    partner's Sales Person, or stays as set by `quoted_by_ref` if the trade partner has none. The Operator
+                    is the trade partner's Operator, or empty if the trade partner has none.
+                  example: TP-00001
+                remark:
+                  type: string
+                  nullable: true
+                  description: Additional remarks
+                  example: Special rates for bulk cargo
+                quoted_by_ref:
+                  type: string
+                  nullable: true
+                  format: digits
+                  description: The reference of the user who quotes. If this user is in a Sales group (Sales, Sales Manager,
+                    Sales Assistant), the quotation's Sales Person is this user; if in an Operation group (Operation, Operation
+                    Manager, Operation Assistant), the Operator is this user.
+                  example: '1'
+                ocean_freight_rate_unit_list:
+                  type: array
+                  nullable: true
+                  items:
+                    type: object
+                    required:
+                    - container_size_ref
+                    properties:
+                      container_size_ref:
+                        type: string
+                        nullable: true
+                        description: Reference to container size
+                  example:
+                    container_size_ref: 20GP
+                items:
+                  type: array
+                  nullable: false
+                  items:
+                    type: object
+                    required:
+                    - port_of_loading_ref
+                    - port_of_discharge_ref
+                    - carrier_ref
+                    - currency_ref
+                    - price_data
+                    - validity_date_from
+                    - validity_date_to
+                    - transit_time
+                    - estimated_arrival_date
+                    - estimated_departure_date
+                    - estimated_completion_date
+                    - via_ref
+                    properties:
+                      port_of_loading_ref:
+                        type: string
+                        nullable: true
+                        description: UN/LOCODE for the port of loading
+                        minLength: 5
+                        maxLength: 5
+                      port_of_discharge_ref:
+                        type: string
+                        nullable: true
+                        description: UN/LOCODE for the port of discharge
+                        minLength: 5
+                        maxLength: 5
+                      place_of_receipt_ref:
+                        type: string
+                        nullable: true
+                        description: UN/LOCODE for the place of receipt
+                        minLength: 5
+                        maxLength: 5
+                      place_of_delivery_ref:
+                        type: string
+                        nullable: true
+                        description: UN/LOCODE for the place of delivery
+                        minLength: 5
+                        maxLength: 5
+                      carrier_ref:
+                        type: string
+                        nullable: true
+                        description: The trade partner ref of the carrier
+                        minLength: 1
+                        maxLength: 10
+                      currency_ref:
+                        type: string
+                        nullable: true
+                        format: digits
+                        description: The ref to the currency
+                      price_data:
+                        type: array
+                        nullable: false
+                        items:
+                          type: object
+                          required:
+                          - quantity
+                          - rate
+                          - cost
+                          properties:
+                            quantity:
+                              type: string
+                              nullable: true
+                              format: number
+                            rate:
+                              type: string
+                              nullable: true
+                              format: number
+                            cost:
+                              type: string
+                              nullable: true
+                              format: number
+                      validity_date_from:
+                        type: string
+                        nullable: true
+                        format: date
+                        pattern: YYYY-MM-DD
+                        description: The begin date of the validity period
+                      validity_date_to:
+                        type: string
+                        nullable: true
+                        format: date
+                        pattern: YYYY-MM-DD
+                        description: The end date of the validity period
+                      transit_time:
+                        type: string
+                        nullable: true
+                        description: The *string content* describes the transit time
+                        minLength: 1
+                        maxLength: 32
+                      estimated_arrival_date:
+                        type: string
+                        nullable: true
+                        format: date-time
+                        pattern: YYYY-MM-DDTHH:MM:SS
+                        description: The estimated arrival time (ETA)
+                      estimated_departure_date:
+                        type: string
+                        nullable: true
+                        format: date-time
+                        pattern: YYYY-MM-DDTHH:MM:SS
+                        description: The estimated departure time (ETD)
+                      estimated_completion_date:
+                        type: string
+                        nullable: true
+                        format: date-time
+                        pattern: YYYY-MM-DDTHH:MM:SS
+                        description: The estimated completion time (ETC)
+                      via_ref:
+                        type: string
+                        nullable: true
+                        description: UN/LOCODE for the transit port
+                        minLength: 5
+                        maxLength: 5
+                  description: The list of line items in the quotation
+                  example:
+                    port_of_loading_ref: VNHPH
+                    port_of_discharge_ref: USLAX
+                    place_of_receipt_ref: VNHAN
+                    place_of_delivery_ref: USCHI
+                    carrier_ref: TP0001
+                    currency_ref: '1'
+                    price_data:
+                      quantity: '1'
+                      rate: '3.0'
+                      cost: '3000.0'
+                    validity_date_from: '2024-06-01'
+                    validity_date_to: '2024-12-31'
+                    transit_time: '25'
+                    estimated_arrival_date: '2024-06-01T00:00:00'
+                    estimated_departure_date: '2024-06-01T00:00:00'
+                    estimated_completion_date: '2024-06-01T00:00:00'
+                    via_ref: CNHKG
+                charge_groups:
+                  type: array
+                  nullable: false
+                  items:
+                    type: object
+                    required:
+                    - description
+                    properties:
+                      description:
+                        type: string
+                        nullable: false
+                        description: Description of other charges group
+                        minLength: 1
+                        maxLength: 128
+                      location_ref:
+                        type: string
+                        nullable: true
+                        description: UN/LOCODE for the location
+                        minLength: 5
+                        maxLength: 5
+                      charge_items:
+                        type: array
+                        nullable: false
+                        items:
+                          type: object
+                          required:
+                          - currency_ref
+                          - use_separate_rate
+                          properties:
+                            billing_code_ref:
+                              type: string
+                              nullable: true
+                              format: digits
+                              description: The ref of the billing code for the charge item
+                            description:
+                              type: string
+                              nullable: true
+                              description: Description of the charge item
+                              minLength: 1
+                              maxLength: 128
+                            carrier_ref:
+                              type: string
+                              nullable: true
+                              description: The trade partner ref of the carrier
+                              minLength: 1
+                              maxLength: 10
+                            unit:
+                              type: string
+                              nullable: true
+                              description: 'Unit of charge<details><summary>Click to check the enum definitions</summary>
+
+
+
+                                |Value|Description|
+
+                                |:-:|:-:|
+
+                                |`BOX`|BOX|
+
+                                |`CNT`|CNTR|
+
+                                |`UNT`|UNIT|
+
+                                |`CBM`|CBM|
+
+                                |`CFT`|CFT|
+
+                                |`DAY`|DAYS|
+
+                                |`TRC`|TRUCK|
+
+                                |`HRS`|HRS|
+
+                                |`HBL`|B/L|
+
+                                |`KGS`|K/G|
+
+                                |`MET`|M/T|
+
+                                |`RET`|R/T|
+
+                                |`WAG`|WAGON|
+
+                                |`LBS`|L/B|
+
+                                |`MIN`|MIN|
+
+                                |`MOS`|MONTH|
+
+                                |`PKG`|PACKAGE|
+
+                                |`PLT`|PALLET|
+
+                                |`PCS`|PIECES|
+
+                                |`SET`|SET|
+
+                                |`TON`|TON|
+
+                                |`LPS`|LUMP SUM|
+
+                                |`WEK`|WEEK|
+
+                                |`FIL`|FILING|
+
+                                |`SPL`|SPLIT|
+
+
+                                </details>'
+                              enum:
+                              - BOX
+                              - CNT
+                              - UNT
+                              - CBM
+                              - CFT
+                              - DAY
+                              - TRC
+                              - HRS
+                              - HBL
+                              - KGS
+                              - MET
+                              - RET
+                              - WAG
+                              - LBS
+                              - MIN
+                              - MOS
+                              - PKG
+                              - PLT
+                              - PCS
+                              - SET
+                              - TON
+                              - LPS
+                              - WEK
+                              - FIL
+                              - SPL
+                            currency_ref:
+                              type: string
+                              nullable: true
+                              format: digits
+                              description: Currency for the charge item
+                            use_separate_rate:
+                              type: boolean
+                              nullable: false
+                              description: Whether to separate rate for different container-sizes (ocean) or air-weight (air)
+                            all_price_data:
+                              nullable: true
+                              type: object
+                              properties:
+                                quantity:
+                                  type: string
+                                  nullable: true
+                                  format: number
+                                  description: Quantity
+                                rate:
+                                  type: string
+                                  nullable: true
+                                  format: number
+                                  description: Rate
+                                cost:
+                                  type: string
+                                  nullable: true
+                                  format: number
+                                  description: Cost
+                            separate_price_data:
+                              type: array
+                              nullable: true
+                              items:
+                                type: object
+                                properties:
+                                  quantity:
+                                    type: string
+                                    nullable: true
+                                    format: number
+                                    description: Quantity
+                                  rate:
+                                    type: string
+                                    nullable: true
+                                    format: number
+                                    description: Rate
+                                  cost:
+                                    type: string
+                                    nullable: true
+                                    format: number
+                                    description: Cost
+                            remark:
+                              type: string
+                              nullable: true
+                              description: Additional remarks
+                  example:
+                    description: Destination charges
+                    location_ref: USLAX
+                    charge_items:
+                      billing_code_ref: '23'
+                      description: Fee for doc
+                      carrier_ref: TP0001
+                      unit: BOX
+                      currency_ref: '1'
+                      use_separate_rate: false
+                      all_price_data:
+                        quantity: '4'
+                        rate: '5.3'
+                        cost: '50'
+                      separate_price_data:
+                        quantity: '1.0'
+                        rate: '3.5'
+                        cost: '3000.0'
+                      remark: Special rate for bulk cargo
+                source_info:
+                  nullable: false
+                  type: object
+                  properties:
+                    rate_refs:
+                      type: array
+                      nullable: false
+                      items:
+                        type: string
+                      description: The list of rate references that the quotation is converted from
+                  example:
+                    rate_refs:
+                    - '123'
+                    - '456'
+                    - '789'
+  /api/v1/users/username/{username}:
+    get:
+      operationId: GetUserByUsername
+      summary: Get User by Username
+      security:
+      - apiKeyAuth: []
+      tags:
+      - Users
+      parameters:
+      - name: username
+        in: path
+        required: true
+        schema:
+          type: string
+        description: the username of the user
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    nullable: false
+                    type: object
+                    required:
+                    - ref
+                    - username
+                    - first_name
+                    - last_name
+                    - nick_name
+                    - phone
+                    - phone_ext
+                    - fax
+                    - email
+                    - is_active
+                    - offices
+                    - default_office
+                    - office_departments
+                    - default_office_department
+                    properties:
+                      ref:
+                        type: string
+                        nullable: false
+                        description: The ref. of the user
+                      username:
+                        type: string
+                        nullable: false
+                        description: The username of the user
+                      first_name:
+                        type: string
+                        nullable: true
+                        description: The first name of the user
+                      last_name:
+                        type: string
+                        nullable: true
+                        description: The last name of the user
+                      nick_name:
+                        type: string
+                        nullable: true
+                        description: The nick name of the user
+                      phone:
+                        type: string
+                        nullable: true
+                        description: The phone of the user
+                      phone_ext:
+                        type: string
+                        nullable: true
+                        description: The phone ext. of the user
+                      fax:
+                        type: string
+                        nullable: true
+                        description: The fax of the user
+                      email:
+                        type: string
+                        nullable: false
+                        description: The email of the user
+                      is_active:
+                        type: boolean
+                        nullable: false
+                        description: The status of the user
+                      offices:
+                        type: array
+                        nullable: false
+                        items:
+                          type: object
+                          required:
+                          - ref
+                          - uri
+                          properties:
+                            ref:
+                              type: string
+                              nullable: false
+                              description: The ref of the office that the user belongs to
+                            uri:
+                              type: string
+                              nullable: false
+                              description: The uri of the user's office
+                      default_office:
+                        nullable: true
+                        type: object
+                        required:
+                        - ref
+                        - uri
+                        properties:
+                          ref:
+                            type: string
+                            nullable: false
+                            description: The ref of the default office that the user belongs to
+                          uri:
+                            type: string
+                            nullable: false
+                            description: The uri of the user's default office
+                      office_departments:
+                        type: array
+                        nullable: false
+                        items:
+                          type: object
+                          required:
+                          - ref
+                          - uri
+                          properties:
+                            ref:
+                              type: string
+                              nullable: false
+                              description: The ref of the office department that the user belongs to
+                            uri:
+                              type: string
+                              nullable: false
+                              description: The uri of the user's office department
+                      default_office_department:
+                        nullable: true
+                        type: object
+                        required:
+                        - ref
+                        - uri
+                        properties:
+                          ref:
+                            type: string
+                            nullable: false
+                            description: The ref of the default office department that the user belongs to
+                          uri:
+                            type: string
+                            nullable: false
+                            description: The uri of the user's default office department
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /api/v1/currency-codes:
+    get:
+      operationId: GetCurrencyCodes
+      summary: Get Currency Codes
+      security:
+      - apiKeyAuth: []
+      tags:
+      - Currency
+      parameters:
+      - name: office_ref
+        in: query
+        required: false
+        schema:
+          type: string
+        description: If "accounting by office" is enabled in your GoFreight, providing the parameter will filter the results
+          to include only the currency codes assigned to the specified office. If this param is not provided or the setting
+          is not enabled, all currency codes will be returned.
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: array
+                    nullable: false
+                    items:
+                      type: object
+                      required:
+                      - ref
+                      - name
+                      - symbol
+                      - decimal_places
+                      properties:
+                        ref:
+                          type: string
+                          nullable: false
+                          description: Currency ID
+                        name:
+                          type: string
+                          nullable: false
+                          description: ISO (4217) 3-Letter Currency Code
+                        symbol:
+                          type: string
+                          nullable: false
+                          description: Currency Symbol
+                        decimal_places:
+                          type: integer
+                          nullable: false
+                          description: Number of decimal places
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /api/v1/trade-partners:
+    get:
+      operationId: GetTradePartners
+      summary: Get Trade Partners
+      security:
+      - apiKeyAuth: []
+      tags:
+      - Trade Partners
+      parameters:
+      - name: type[]
+        in: query
+        required: false
+        schema:
+          type: array
+          items:
+            type: string
+            enum:
+            - 'null'
+            - CS
+            - CR
+            - AC
+            - CF
+            - CY
+            - EM
+            - FR
+            - GV
+            - MF
+            - OE
+            - PR
+            - CB
+            - TK
+            - RC
+            - WH
+            - BK
+            - OT
+            - TM
+            - KS
+            - SH
+            - RL
+            - CN
+            - VR
+            - BW
+            - FB
+        description: 'Array of trade partner types (e.g., `type[]=CS&type[]=VR`).<details><summary>Click to check the enum
+          definitions</summary>
+
+
+
+          |Value|Description|
+
+          |:-:|:-:|
+
+          |`null`|NONE|
+
+          |`CS`|CUSTOMER|
+
+          |`CR`|OCEAN_CARRIER|
+
+          |`AC`|AIR_CARRIER|
+
+          |`CF`|CFS|
+
+          |`CY`|CY|
+
+          |`EM`|EMPLOYEE|
+
+          |`FR`|FORWARDER|
+
+          |`GV`|GOVERNMENT|
+
+          |`MF`|MANUFACTURER|
+
+          |`OE`|OFFICE_EXPENSE|
+
+          |`PR`|OVERSEA_AGENT|
+
+          |`CB`|CUSTOMS_BROKER|
+
+          |`TK`|TRUCKER|
+
+          |`RC`|RAIL_COMPANY|
+
+          |`WH`|WAREHOUSE|
+
+          |`BK`|BANK|
+
+          |`OT`|OTHERS|
+
+          |`TM`|TERMINAL|
+
+          |`KS`|SHIPPER_KNOWN|
+
+          |`SH`|SHIPPER_UNKNOWN|
+
+          |`RL`|RAMP_LOCATION|
+
+          |`CN`|CONSIGNEE|
+
+          |`VR`|VENDOR|
+
+          |`BW`|BOOKING_WINDOW|
+
+          |`FB`|FBA_WAREHOUSE|
+
+
+          </details>'
+      - name: office_ref
+        in: query
+        required: false
+        schema:
+          type: string
+          format: digits
+          minimum: 1
+        examples:
+          demo:
+            value: '1'
+            summary: positive integer in string type
+        description: The reference of the office that the trade partner assigned to. This parameter is functional only when
+          "TP by office" feature is enabled (contact Customer Support for details).
+      - name: is_light_created
+        in: query
+        required: false
+        schema:
+          type: boolean
+        description: Is light-created TP or not. (e.g., is_light_created=false)
+      - name: is_active
+        in: query
+        required: false
+        schema:
+          type: boolean
+        description: Is active TP or not. (e.g., is_active=true)
+      - name: name
+        in: query
+        required: false
+        schema:
+          type: string
+        description: Filter by exact trade partner name.
+      - name: airline_prefix_code
+        in: query
+        required: false
+        schema:
+          type: string
+        description: Filter by exact airline prefix code, the 3-digit AWB prefix that identifies an airline (e.g., airline_prefix_code=160).
+          An empty value applies no filter.
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: string
+          format: digits
+          minimum: 1
+        description: Page number (e.g., page=1)
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: string
+          format: digits
+          minimum: 1
+          maximum: 100
+        description: Number of items per page (e.g., limit=10)
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - meta
+                - data
+                properties:
+                  meta:
+                    nullable: false
+                    type: object
+                    required:
+                    - total
+                    - current_page
+                    - total_pages
+                    properties:
+                      total:
+                        type: integer
+                        nullable: false
+                        description: Total number of trade partners
+                      current_page:
+                        type: integer
+                        nullable: false
+                        description: The current page
+                      total_pages:
+                        type: integer
+                        nullable: false
+                        description: Total number of pages available
+                  data:
+                    type: array
+                    nullable: false
+                    items:
+                      type: object
+                      required:
+                      - ref
+                      - is_active
+                      - type
+                      - office
+                      - name
+                      - short_name
+                      - local_name
+                      - address
+                      - contacts
+                      - url
+                      - remark
+                      - scac
+                      - iata_code
+                      - airline_prefix_code
+                      - light_create_source
+                      - is_light_created
+                      properties:
+                        ref:
+                          type: string
+                          nullable: false
+                          description: Trade partner unique ID
+                        is_active:
+                          type: boolean
+                          nullable: false
+                          description: Is trade partner active
+                        type:
+                          type: string
+                          nullable: true
+                          description: 'Type of the trade partner<details><summary>Click to check the enum definitions</summary>
+
+
+
+                            |Value|Description|
+
+                            |:-:|:-:|
+
+                            |`null`|NONE|
+
+                            |`CS`|CUSTOMER|
+
+                            |`CR`|OCEAN_CARRIER|
+
+                            |`AC`|AIR_CARRIER|
+
+                            |`CF`|CFS|
+
+                            |`CY`|CY|
+
+                            |`EM`|EMPLOYEE|
+
+                            |`FR`|FORWARDER|
+
+                            |`GV`|GOVERNMENT|
+
+                            |`MF`|MANUFACTURER|
+
+                            |`OE`|OFFICE_EXPENSE|
+
+                            |`PR`|OVERSEA_AGENT|
+
+                            |`CB`|CUSTOMS_BROKER|
+
+                            |`TK`|TRUCKER|
+
+                            |`RC`|RAIL_COMPANY|
+
+                            |`WH`|WAREHOUSE|
+
+                            |`BK`|BANK|
+
+                            |`OT`|OTHERS|
+
+                            |`TM`|TERMINAL|
+
+                            |`KS`|SHIPPER_KNOWN|
+
+                            |`SH`|SHIPPER_UNKNOWN|
+
+                            |`RL`|RAMP_LOCATION|
+
+                            |`CN`|CONSIGNEE|
+
+                            |`VR`|VENDOR|
+
+                            |`BW`|BOOKING_WINDOW|
+
+                            |`FB`|FBA_WAREHOUSE|
+
+
+                            </details>'
+                        office:
+                          nullable: true
+                          type: object
+                          required:
+                          - ref
+                          - uri
+                          properties:
+                            ref:
+                              type: string
+                              nullable: false
+                              description: The ref. of the office that the trade partner assigned to.
+                            uri:
+                              type: string
+                              nullable: false
+                              description: Link to Office API
+                        name:
+                          type: string
+                          nullable: true
+                          description: The name of the trade partner
+                        short_name:
+                          type: string
+                          nullable: true
+                          description: The short name of the trade partner (`alias` field on GoFreight trade partner pages).
+                        local_name:
+                          type: string
+                          nullable: true
+                          description: The localized name of the trade partner
+                        address:
+                          nullable: false
+                          type: object
+                          required:
+                          - local_address
+                          - billing_address
+                          - country_code
+                          - state_code
+                          - city_name
+                          - zip_code
+                          - phone
+                          - fax
+                          properties:
+                            local_address:
+                              type: string
+                              nullable: true
+                              description: Localized trade partner address
+                            billing_address:
+                              type: string
+                              nullable: true
+                              description: 'Trade partner billing address. Deprecated: trade partners now support multiple
+                                addresses; this field is being phased out and will be replaced by an improved API in a later
+                                version.'
+                              deprecated: true
+                            country_code:
+                              type: string
+                              nullable: true
+                              description: Country code (ISO 3166-2) 2-letter code
+                            state_code:
+                              type: string
+                              nullable: true
+                              description: Trade partner address state code
+                            city_name:
+                              type: string
+                              nullable: true
+                              description: Trade partner address city name
+                            zip_code:
+                              type: string
+                              nullable: true
+                              description: Trade partner address zip code
+                            phone:
+                              type: string
+                              nullable: true
+                              description: Trade partner phone number
+                            fax:
+                              type: string
+                              nullable: true
+                              description: Trade partner fax number
+                        contacts:
+                          type: array
+                          nullable: false
+                          items:
+                            type: object
+                            required:
+                            - ref
+                            - uri
+                            properties:
+                              ref:
+                                type: string
+                                nullable: false
+                                description: Contact person unique ID
+                              uri:
+                                type: string
+                                nullable: false
+                                description: URI to contact person API
+                        url:
+                          type: string
+                          nullable: true
+                          description: The website URL
+                        remark:
+                          type: string
+                          nullable: true
+                          description: Remark
+                        scac:
+                          type: string
+                          nullable: true
+                          description: SCAC code
+                        iata_code:
+                          type: string
+                          nullable: true
+                          description: IATA code
+                        airline_prefix_code:
+                          type: string
+                          nullable: true
+                          description: Airline Prefix Code (AWB Prefix) is a 3-digit code that identifies an airline and stands
+                            at the beginning of each air waybill number
+                        light_create_source:
+                          type: string
+                          nullable: true
+                          description: The source of this trade partner
+                        is_light_created:
+                          type: boolean
+                          nullable: false
+                          description: If this is a light-created trade partner
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+components:
+  securitySchemes:
+    apiKeyAuth:
+      description: Please contact [Customer Support](mailto:support@gofreight.com) to apply for an API key.
+      type: apiKey
+      name: X-GATEWAY-TOKEN
+      in: header
+  responses:
+    BadRequest:
+      description: Bad Request. The request is malformed.
+    UnauthorizedError:
+      description: API key is missing or invalid
+      headers:
+        WWW_Authenticate:
+          schema:
+            type: string
+    Forbidden:
+      description: No permission to access the resource.
+    InternalServerError:
+      description: Internal Server Error. The server encountered an unexpected error.

@@ -1,0 +1,10 @@
+port_of_loading,port_of_discharge,consolidator,usd_per_wm,minimum_wm,transit_days,valid_from,valid_to
+CNSHA,NLRTM,Eurasia Consol Services,252.1,1.0,44,2026-09-01,2026-09-30
+CNSHA,DEHAM,Eurasia Consol Services,259.2,1.0,47,2026-09-01,2026-09-30
+CNSHA,ITGOA,Eurasia Consol Services,279.4,1.0,40,2026-09-01,2026-09-30
+CNNGB,NLRTM,Eurasia Consol Services,247.4,1.0,44,2026-09-01,2026-09-30
+CNNGB,DEHAM,Eurasia Consol Services,254.3,1.0,47,2026-09-01,2026-09-30
+CNNGB,ITGOA,Eurasia Consol Services,274.1,1.0,40,2026-09-01,2026-09-30
+CNYTN,NLRTM,Eurasia Consol Services,259.2,1.0,44,2026-09-01,2026-09-30
+CNYTN,DEHAM,Eurasia Consol Services,266.4,1.0,47,2026-09-01,2026-09-30
+CNYTN,ITGOA,Eurasia Consol Services,287.2,1.0,40,2026-09-01,2026-09-30

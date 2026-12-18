@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>__PAGE_TITLE__ · __BRAND_TITLE__</title>
+<style>
+__BRAND_CSS__
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+a { color: var(--accent); }
+header.top { display: flex; align-items: center; gap: 18px; padding: 10px 20px; background: var(--panel); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+header.top .brand { font-weight: 700; } header.top .brand span { color: var(--muted); font-weight: 500; }
+header.top .spacer { flex: 1; }
+main { max-width: 980px; margin: 20px auto; padding: 0 20px 60px; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; margin-bottom: 16px; }
+.panel > h3 { margin: 0; padding: 10px 14px; font-size: 13px; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); border-bottom: 1px solid var(--line); background: var(--soft); border-radius: 10px 10px 0 0; }
+.panel .body { padding: 12px 14px; }
+label { display: block; font-weight: 600; margin: 10px 0 3px; }
+input[type=text], textarea { width: 100%; font: inherit; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 7px 9px; }
+textarea { min-height: 70px; }
+.muted { color: var(--muted); } .small { font-size: 12px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 6px 14px; }
+.colour { display: flex; align-items: center; gap: 6px; } .colour input { flex: 1; font: 12px ui-monospace, Menlo, monospace; }
+.swatch { width: 22px; height: 22px; border-radius: 5px; border: 1px solid var(--line); flex: none; }
+.logos { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.logobox { border: 1px dashed var(--line); border-radius: 8px; padding: 10px; min-height: 60px; display: flex; align-items: center; justify-content: center; }
+.logobox.dark { background: #1a2029; } .logobox img { max-height: 48px; max-width: 100%; }
+.btn { border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 7px; padding: 7px 12px; cursor: pointer; font: inherit; text-decoration: none; display: inline-block; }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+.btn.danger { color: var(--unread); }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.msg { border-radius: 8px; padding: 8px 12px; margin-bottom: 14px; }
+.msg.ok { background: var(--ready-bg); color: var(--ready); } .msg.err { background: var(--unread-bg); color: var(--unread); }
+.hidden { display: none; }
+</style>
+</head>
+<body>
+__DEMO_BANNER__
+<header class="top">
+  <div class="brand">__BRAND_LOGO__ __BRAND_COMPANY__ <span>· __BRAND_PRODUCT__</span></div>
+  <a class="btn" href="/">← Desk</a> <a class="btn" href="/admin/rate-sheets">Rate sheets</a>
+  <div class="spacer"></div>
+  <span class="muted small">__USER__</span>
+</header>
+<main>
+  <h2>Branding</h2>
+  <p class="muted">Names, sign-offs, colours and logos used on the desk, the login page and the customer's quote page. Changes show at once.</p>
+  <div id="msg" class="msg hidden"></div>
+  <form id="brandForm">
+    <div class="panel"><h3>Names</h3><div class="body" id="textFields"></div></div>
+    <div class="panel"><h3>Email sign-off</h3><div class="body" id="signoffFields"></div></div>
+    <div class="panel"><h3>Logos</h3><div class="body">
+      <p class="small muted">PNG, JPEG, WebP or SVG, up to <span id="logoLimit"></span>. SVG files are cleaned (scripts, links and embedded images removed). The dark logo is shown in the dark theme; with one logo, it is used for both.</p>
+      <div class="logos">
+        <div><label for="logo_light">Light theme logo</label><div class="logobox" id="box_light"></div>
+          <input type="file" id="logo_light" accept="image/png,image/jpeg,image/webp,image/svg+xml">
+          <label class="small"><input type="checkbox" id="remove_light"> Remove this logo</label></div>
+        <div><label for="logo_dark">Dark theme logo</label><div class="logobox dark" id="box_dark"></div>
+          <input type="file" id="logo_dark" accept="image/png,image/jpeg,image/webp,image/svg+xml">
+          <label class="small"><input type="checkbox" id="remove_dark"> Remove this logo</label></div>
+      </div>
+    </div></div>
+    <div class="panel"><h3>Colours, light theme</h3><div class="body"><div class="grid" id="colors_light"></div></div></div>
+    <div class="panel"><h3>Colours, dark theme</h3><div class="body"><div class="grid" id="colors_dark"></div></div></div>
+    <div class="actions">
+      <button type="submit" class="btn primary" id="saveBtn">Save branding</button>
+      <button type="button" class="btn danger" id="resetBtn">Reset to the default kit</button>
+    </div>
+  </form>
+</main>
+<script>
+"use strict";
+const CSRF = __CSRF_JSON__;
+const LABELS = {company_name: "Company name", short_name: "Short name", product_name: "Product name",
+  business_description: "Business description (used in AI prompts and emails)", about_note: "Note in the About dialog"};
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $ = id => document.getElementById(id);
+function show(text, ok) { const m = $("msg"); m.textContent = text; m.className = "msg " + (ok ? "ok" : "err"); window.scrollTo(0, 0); }
+async function call(path, body) {
+  const res = await fetch(path, {method: body ? "POST" : "GET", credentials: "same-origin",
+    headers: body ? {"X-CSRF-Token": CSRF} : {}, body: body || undefined});
+  if (res.status === 401) { location.href = "/login"; return null; }
+  const out = await res.json().catch(() => ({}));
+  if (!res.ok) { show(out.detail || `The server refused this (${res.status}).`, false); return null; }
+  return out;
+}
+function fill(st) {
+  $("logoLimit").textContent = Math.round(st.limits.logo_bytes / 1024) + " KB and " + st.limits.logo_dimension + " pixels per side";
+  $("textFields").innerHTML = Object.entries(st.limits.text).map(([k, max]) => `<label for="f_${k}">${esc(LABELS[k] || k)} <span class="small muted">(up to ${max} characters)</span></label>` +
+    (k === "about_note" ? `<textarea id="f_${k}" maxlength="${max}">${esc(st.fields[k])}</textarea>` : `<input type="text" id="f_${k}" maxlength="${max}" value="${esc(st.fields[k])}">`)).join("");
+  $("signoffFields").innerHTML = ["en", "de", "it"].map(l => `<label for="s_${l}">Sign-off (${l})</label><input type="text" id="s_${l}" maxlength="${st.limits.signoff}" value="${esc((st.signoff || {})[l])}">`).join("");
+  for (const mode of ["light", "dark"]) {
+    $("colors_" + mode).innerHTML = st.variables[mode].map(v => {
+      const val = ((st.colors || {})[mode] || {})[v] || "";
+      return `<div><label class="small" for="c_${mode}_${v}">${esc(v)}</label><div class="colour"><span class="swatch" id="w_${mode}_${v}" style="background:${esc(val)}"></span><input type="text" id="c_${mode}_${v}" data-mode="${mode}" data-var="${esc(v)}" maxlength="64" value="${esc(val)}"></div></div>`;
+    }).join("");
+  }
+  document.querySelectorAll("input[data-var]").forEach(inp => inp.oninput = () => { $(`w_${inp.dataset.mode}_${inp.dataset.var}`).style.background = inp.value; });
+  const stamp = Date.now();
+  for (const slot of ["light", "dark"]) {
+    $("box_" + slot).innerHTML = st.logos[slot] ? `<img alt="${slot} logo" src="/brand/logo/${slot}?t=${stamp}">` : `<span class="small muted">No logo</span>`;
+    $("remove_" + slot).checked = false; $("remove_" + slot).disabled = !st.logos[slot]; $("logo_" + slot).value = "";
+  }
+}
+function collect() {
+  const fields = {};
+  document.querySelectorAll("[id^=f_]").forEach(el => { fields[el.id.slice(2)] = el.value; });
+  fields.signoff = {}; ["en", "de", "it"].forEach(l => { fields.signoff[l] = $("s_" + l).value; });
+  fields.colors = {light: {}, dark: {}};
+  document.querySelectorAll("input[data-var]").forEach(el => { if (el.value.trim()) fields.colors[el.dataset.mode][el.dataset.var] = el.value.trim(); });
+  const form = new FormData();
+  form.append("fields", JSON.stringify(fields));
+  for (const slot of ["light", "dark"]) {
+    const file = $("logo_" + slot).files[0];
+    if (file) form.append("logo_" + slot, file, file.name);
+    else if ($("remove_" + slot).checked) form.append("remove_" + slot, "1");
+  }
+  return form;
+}
+$("brandForm").onsubmit = async ev => {
+  ev.preventDefault();
+  const out = await call("/api/brand", collect());
+  if (out) { fill(out); show("Saved. Reload the desk to see the new branding.", true); }
+};
+$("resetBtn").onclick = async () => {
+  if (!confirm("Replace the branding with the default kit? Uploaded logos are removed.")) return;
+  const out = await call("/api/brand/reset", new FormData());
+  if (out) { fill(out); show("Reset to the default kit.", true); }
+};
+call("/api/brand").then(st => st && fill(st));
+</script>
+</body>
+</html>

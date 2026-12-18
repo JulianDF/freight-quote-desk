@@ -1,0 +1,45 @@
+[project]
+name = "freight-quote-desk"
+version = "0.1.0"
+description = "AI-assisted quoting for freight price requests: AI intake, rule-based pricing, rep approval"
+requires-python = ">=3.11"
+dependencies = [
+    "openpyxl>=3.1",
+    "pypdf>=5.0",
+    "pypdfium2>=4.30",
+    "pillow>=10.0",
+    "pydantic>=2.7",
+    "python-dotenv>=1.0",
+    # Server application (quote_desk/app): web framework, database, sessions, form posts
+    "fastapi>=0.115",
+    "uvicorn>=0.30",
+    "sqlalchemy>=2.0",
+    "itsdangerous>=2.1",
+    "python-multipart>=0.0.9",
+    # Connectors (quote_desk/connectors) and brand-kit upload (quote_desk/brand_upload.py)
+    "httpx>=0.27",
+    "defusedxml>=0.7",
+]
+
+[project.optional-dependencies]
+# Model providers for live extraction (QUOTE_DESK_LLM_PROVIDER); install the one you use.
+anthropic = ["anthropic>=1.13"]
+openai = ["openai>=2.0"]
+# Postgres driver, used by docker-compose.yml (QUOTE_DESK_DATABASE_URL=postgresql+psycopg://...)
+postgres = ["psycopg[binary]>=3.1"]
+# jsonschema and pyyaml: the GoFreight tests validate request bodies against the OpenAPI excerpt
+dev = ["pytest>=8.0", "httpx>=0.27", "jsonschema>=4.18", "pyyaml>=6.0"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["quote_desk", "quote_desk.providers", "quote_desk.connectors", "quote_desk.app"]
+
+[tool.setuptools.package-data]
+quote_desk = ["templates/*.html", "app/templates/*.html"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

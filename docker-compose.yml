@@ -1,0 +1,41 @@
+# One command: docker compose up
+# Starts the quote desk in demo mode (synthetic data, simulated email and TMS, login admin / admin)
+# with Postgres. No .env is needed; settings in an optional .env are passed to the app.
+# The app is published on 127.0.0.1 only. Put a reverse proxy with HTTPS in front of it on a server.
+services:
+  app:
+    build: .
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      QUOTE_DESK_DATABASE_URL: ${QUOTE_DESK_DATABASE_URL:-postgresql+psycopg://quote_desk:${POSTGRES_PASSWORD:-quote_desk}@db:5432/quote_desk}
+      # The app-data volume: rate sheets (outside demo mode) and the saved brand kit, kept across restarts.
+      QUOTE_DESK_DATA_DIR: /app/data
+    ports:
+      - "127.0.0.1:${QUOTE_DESK_PORT:-8000}:8000"
+    volumes:
+      - app-data:/app/data
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: quote_desk
+      POSTGRES_USER: quote_desk
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-quote_desk}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U quote_desk -d quote_desk"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  db-data:
+  app-data:

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="__LANG__">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>__QUOTE_LABEL__ __QUOTE_REF__ · __BRAND_COMPANY__</title>
+<style>
+__BRAND_CSS__
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.quotepage { max-width: 640px; margin: 8vh auto 40px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 26px; }
+.quotepage .big { font-size: 34px; font-weight: 700; margin: 6px 0; }
+.muted { color: var(--muted); }
+.kv { display: grid; grid-template-columns: 170px 1fr; gap: 4px 12px; margin: 12px 0; }
+.kv div:nth-child(odd) { color: var(--muted); }
+@media (max-width: 640px) { .kv { grid-template-columns: 1fr; } .quotepage { margin: 16px; } }
+button { font: inherit; font-weight: 600; border: 1px solid var(--accent); background: var(--accent); color: var(--accent-ink); border-radius: 7px; padding: 9px 16px; cursor: pointer; }
+button:disabled { opacity: .55; cursor: default; }
+.note { border-radius: 8px; padding: 8px 12px; margin-top: 12px; background: var(--ready-bg); color: var(--ready); }
+.note.warn { background: var(--warn-bg); color: var(--warn-ink); }
+</style>
+</head>
+<body>
+__DEMO_BANNER__
+<div class="quotepage">
+  <div class="brandline">__BRAND_LOGO__</div>
+  <div class="muted">__BRAND_COMPANY__ · __QUOTE_LABEL__ __QUOTE_REF__</div>
+  <div class="big">__PRICE__</div>
+  <div class="muted">__VALID__</div>
+  <div class="kv">__FACTS__</div>
+  __ACTION__
+</div>
+</body>
+</html>

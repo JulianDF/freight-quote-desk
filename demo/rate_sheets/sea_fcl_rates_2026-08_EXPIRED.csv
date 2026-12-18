@@ -1,0 +1,18 @@
+port_of_loading,pol_name,port_of_discharge,pod_name,carrier,usd_20GP,usd_40GP,usd_40HC,transit_days,valid_from,valid_to
+CNSHA,Shanghai,NLRTM,Rotterdam,Oriental Star Line,2370.0,4090.0,4150.0,38,2026-08-01,2026-08-31
+CNSHA,Shanghai,NLRTM,Rotterdam,Nordic Ocean Carriers,2440.0,4210.0,4270.0,39,2026-08-01,2026-08-31
+CNSHA,Shanghai,DEHAM,Hamburg,Oriental Star Line,2440.0,4210.0,4270.0,41,2026-08-01,2026-08-31
+CNSHA,Shanghai,DEHAM,Hamburg,Nordic Ocean Carriers,2520.0,4340.0,4400.0,42,2026-08-01,2026-08-31
+CNSHA,Shanghai,ITGOA,Genoa,Oriental Star Line,2750.0,4750.0,4810.0,34,2026-08-01,2026-08-31
+CNSHA,Shanghai,ITGOA,Genoa,Nordic Ocean Carriers,2840.0,4890.0,4950.0,35,2026-08-01,2026-08-31
+CNNGB,Ningbo,NLRTM,Rotterdam,Oriental Star Line,2330.0,4010.0,4070.0,38,2026-08-01,2026-08-31
+CNNGB,Ningbo,DEHAM,Hamburg,Oriental Star Line,2400.0,4130.0,4190.0,41,2026-08-01,2026-08-31
+CNNGB,Ningbo,ITGOA,Genoa,Oriental Star Line,2700.0,4650.0,4710.0,34,2026-08-01,2026-08-31
+CNYTN,Shenzhen Yantian,NLRTM,Rotterdam,MedAsia Express,2440.0,4210.0,4270.0,38,2026-08-01,2026-08-31
+CNYTN,Shenzhen Yantian,NLRTM,Rotterdam,Nordic Ocean Carriers,2520.0,4340.0,4400.0,39,2026-08-01,2026-08-31
+CNYTN,Shenzhen Yantian,DEHAM,Hamburg,MedAsia Express,2520.0,4340.0,4400.0,41,2026-08-01,2026-08-31
+CNYTN,Shenzhen Yantian,DEHAM,Hamburg,Nordic Ocean Carriers,2590.0,4470.0,4530.0,42,2026-08-01,2026-08-31
+CNYTN,Shenzhen Yantian,ITGOA,Genoa,MedAsia Express,2840.0,4890.0,4950.0,34,2026-08-01,2026-08-31
+CNYTN,Shenzhen Yantian,ITGOA,Genoa,Nordic Ocean Carriers,2920.0,5040.0,5100.0,35,2026-08-01,2026-08-31
+VNSGN,Ho Chi Minh City,NLRTM,Rotterdam,MedAsia Express,2180.0,3760.0,3820.0,40,2026-08-01,2026-08-31
+VNSGN,Ho Chi Minh City,DEHAM,Hamburg,MedAsia Express,2250.0,3880.0,3940.0,43,2026-08-01,2026-08-31

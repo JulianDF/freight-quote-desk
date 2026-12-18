@@ -1,0 +1,29 @@
+{
+  "company_name": "Corvane Freight",
+  "short_name": "Corvane",
+  "product_name": "Quote Desk",
+  "business_description": "a European freight forwarder (road and sea)",
+  "about_note": "A fictional freight forwarder, synthetic data.",
+  "signoff": {
+    "en": "Corvane Freight · Sales desk",
+    "de": "Corvane Freight · Vertrieb",
+    "it": "Corvane Freight · Ufficio commerciale"
+  },
+  "logo": null,
+  "colors": {
+    "light": {
+      "bg": "#f5f6f8", "panel": "#ffffff", "ink": "#1c2330", "muted": "#5f6b7a", "line": "#dfe3e8", "soft": "#eef1f4",
+      "accent": "#1f5fbf", "accent-ink": "#ffffff", "mark": "#ffe58a", "mark-active": "#ffb938",
+      "ready": "#1d7a46", "ready-bg": "#e3f4ea", "missing": "#9a5b00", "missing-bg": "#fcf0db",
+      "senior": "#8a2f9e", "senior-bg": "#f4e6f7", "unread": "#b3261e", "unread-bg": "#fbe6e4",
+      "notreq": "#4f5b69", "notreq-bg": "#e9ecef", "warn-bg": "#fff6d6", "warn-ink": "#6b4e00"
+    },
+    "dark": {
+      "bg": "#11151b", "panel": "#1a2029", "ink": "#e5e9ef", "muted": "#9aa5b3", "line": "#2d3541", "soft": "#222a35",
+      "accent": "#6ea2f5", "accent-ink": "#0d1117", "mark": "#6b5a12", "mark-active": "#a86b00",
+      "ready": "#6fd49a", "ready-bg": "#173325", "missing": "#f0b561", "missing-bg": "#3a2a10",
+      "senior": "#d69be3", "senior-bg": "#33203a", "unread": "#f28b82", "unread-bg": "#3b1a18",
+      "notreq": "#b3bcc7", "notreq-bg": "#29313b", "warn-bg": "#3a3210", "warn-ink": "#f3dc8a"
+    }
+  }
+}
