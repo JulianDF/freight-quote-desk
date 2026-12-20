@@ -224,7 +224,8 @@ def test_intake_stores_attachments_for_parsing_again(tmp_path, seeded_db):
     client = demo_client(tmp_path, seeded_db, provider=fake, llm_settings=FAKE)
     login(client)
     token = csrf(client)
-    xlsx = (config.DEMO_DIR / "inbox" / "attachments").glob("*.xlsx").__next__()
+    # a fixed readable workbook: directory order differs between machines, and some demo files are damaged on purpose
+    xlsx = config.DEMO_DIR / "inbox" / "attachments" / "E0258_packing_list.xlsx"
     body = {**MESSAGE, "attachments": [{"filename": "../../list.xlsx",
                                         "content_base64": base64.b64encode(xlsx.read_bytes()).decode()}]}
     res = client.post("/api/requests", json=body, headers={"X-CSRF-Token": token}).json()
