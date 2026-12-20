@@ -23,7 +23,7 @@ import json
 import re
 import time
 from collections.abc import Callable, Mapping
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 from email.utils import parsedate_to_datetime
 from pathlib import Path
@@ -71,7 +71,7 @@ class GoFreightTmsRecorder:
                  currency_ref: str = "", package_unit_ref: str = "", mapping: Mapping | None = None,
                  http: httpx.Client | None = None, sleep: Callable[[float], None] = time.sleep,
                  max_attempts: int = 4, backoff_seconds: float = 1.0,
-                 today: Callable[[], date] = lambda: datetime.now(timezone.utc).date()) -> None:
+                 today: Callable[[], date] = lambda: datetime.now(UTC).date()) -> None:
         if not token:
             raise ConnectorNotConfigured("GOFREIGHT_API_TOKEN must be set")
         if not (office_ref or quoted_by_username):
@@ -414,7 +414,7 @@ def _as_date(value: Any) -> date | None:
     if value in (None, ""):
         return None
     if isinstance(value, datetime):
-        return value.astimezone(timezone.utc).date() if value.tzinfo else value.date()
+        return value.astimezone(UTC).date() if value.tzinfo else value.date()
     if isinstance(value, date):
         return value
     text = str(value).strip()
@@ -422,7 +422,7 @@ def _as_date(value: Any) -> date | None:
         if len(text) == 10:
             return date.fromisoformat(text)
         parsed = datetime.fromisoformat(text.replace("Z", "+00:00"))
-        return parsed.astimezone(timezone.utc).date() if parsed.tzinfo else parsed.date()
+        return parsed.astimezone(UTC).date() if parsed.tzinfo else parsed.date()
     except ValueError:
         return None
 
@@ -467,6 +467,6 @@ def _retry_after(resp: httpx.Response, default: float) -> float:
         pass
     try:
         when = parsedate_to_datetime(header)
-        return max(0.0, min((when - datetime.now(timezone.utc)).total_seconds(), MAX_RETRY_AFTER_SECONDS))
+        return max(0.0, min((when - datetime.now(UTC)).total_seconds(), MAX_RETRY_AFTER_SECONDS))
     except (TypeError, ValueError):
         return min(default, MAX_RETRY_AFTER_SECONDS)

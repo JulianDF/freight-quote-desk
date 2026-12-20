@@ -40,8 +40,12 @@ from .inbound import InboundJobs
 from .pipeline import Pipeline, live_extractor
 from .ports import EmailSender, TmsRecorder, is_simulated
 from .security import UNSAFE_METHODS, BodyLimit, BodyTooLarge, Guard, is_public, too_large
-from .startup import COMPOSE_DATABASE_URL  # noqa: F401  (kept importable from here: the tests read it)
-from .startup import check_database_password, check_demo_database, check_implicit_demo
+from .startup import (
+    COMPOSE_DATABASE_URL,  # noqa: F401  (kept importable from here: the tests read it)
+    check_database_password,
+    check_demo_database,
+    check_implicit_demo,
+)
 from .workflow import Desk
 
 log = logging.getLogger("quote_desk.app")

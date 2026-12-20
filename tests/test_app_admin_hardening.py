@@ -4,8 +4,8 @@ from __future__ import annotations
 import fcntl
 import re
 
-from quote_desk import brand, rate_sheet_import as rsi
-
+from quote_desk import brand
+from quote_desk import rate_sheet_import as rsi
 from tests.test_app_admin import FIELDS, live_client, save, upload, workbook_with_lane  # noqa: F401
 from tests.test_app_support import csrf, restore_data_dir  # noqa: F401
 from tests.test_brand_upload import png

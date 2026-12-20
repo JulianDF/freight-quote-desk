@@ -5,9 +5,7 @@ from decimal import Decimal as D
 
 import pytest
 
-from quote_desk import citations
-from quote_desk import render
-from quote_desk import rules
+from quote_desk import citations, render, rules
 from quote_desk.parse import attachment_path, parse_attachment
 from quote_desk.schema import Extraction
 

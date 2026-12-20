@@ -52,8 +52,19 @@ from quote_desk.connectors.gofreight import QuotationMaybeCreated
 from quote_desk.pricing import effective_margin, price_for_margin, round_to_5  # noqa: F401 (round_to_5: API)
 
 from . import quote_email
-from .db import (Acceptance, AuditEntry, Decision, OutboundEmail, PipelineResult, Quote, Request, SendClaim,
-                 TmsRecord, hash_token, iso_now)
+from .db import (
+    Acceptance,
+    AuditEntry,
+    Decision,
+    OutboundEmail,
+    PipelineResult,
+    Quote,
+    Request,
+    SendClaim,
+    TmsRecord,
+    hash_token,
+    iso_now,
+)
 from .ports import EmailSender, TmsRecorder, describe
 
 APPROVALS = ("approved", "senior_approved")

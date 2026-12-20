@@ -18,7 +18,6 @@ import pytest
 
 from quote_desk import config
 from quote_desk.app import quote_email
-
 from tests.test_app_support import csrf, demo_client, login, restore_data_dir, seeded_db  # noqa: F401  (fixtures)
 
 DESK = (config.APP_DIR / "templates" / "desk.html").read_text(encoding="utf-8")

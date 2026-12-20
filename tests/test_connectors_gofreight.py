@@ -23,14 +23,29 @@ from quote_desk import config
 from quote_desk.app.integrations import select_connectors
 from quote_desk.app.main import create_app
 from quote_desk.connectors import ConnectorError, ConnectorNotConfigured, build_connectors
-from quote_desk.connectors.gofreight import (PRODUCTION_URL, TOKEN_HEADER, GoFreightTmsRecorder, QuotationMaybeCreated, from_env,
-                                             load_mapping)
+from quote_desk.connectors.gofreight import (
+    PRODUCTION_URL,
+    TOKEN_HEADER,
+    GoFreightTmsRecorder,
+    QuotationMaybeCreated,
+    from_env,
+    load_mapping,
+)
 from quote_desk.connectors.registry import FallbackTmsRecorder, build_tms
 from quote_desk.connectors.simulated import SimulatedTms
 from quote_desk.connectors.tms_generic import CompositeTmsRecorder, FileExportRecorder, WebhookTmsRecorder
 from quote_desk.providers.fake import FakeProvider
-from tests.test_app_support import (EXTRACTION, LIVE_PASSWORD, MESSAGE, RecordingSender, act, csrf, live_env,
-                                    login, restore_data_dir)  # noqa: F401 (autouse fixture)
+from tests.test_app_support import (
+    EXTRACTION,
+    LIVE_PASSWORD,
+    MESSAGE,
+    RecordingSender,
+    act,
+    csrf,
+    live_env,
+    login,  # noqa: F401 (autouse fixture)
+    restore_data_dir,
+)
 
 EXCERPT = Path(__file__).parent / "connectors" / "gofreight_openapi_excerpt.yaml"
 SPEC = yaml.safe_load(EXCERPT.read_text(encoding="utf-8"))
@@ -418,8 +433,8 @@ def test_configuration_is_checked_at_start_up(tmp_path):
     rec = from_env({"GOFREIGHT_API_TOKEN": TOKEN, "GOFREIGHT_OFFICE_REF": "1"})
     assert rec.base_url == PRODUCTION_URL and rec.transportation_mode == "OI"
     bad = tmp_path / "map.json"
-    for text in ("{not json", json.dumps({"locations": {"Shanghai": "Shanghai"}}), json.dumps({"locations": []})):
-        bad.write_text(text)
+    for content in ("{not json", json.dumps({"locations": {"Shanghai": "Shanghai"}}), json.dumps({"locations": []})):
+        bad.write_text(content)
         with pytest.raises(ConnectorNotConfigured, match="GOFREIGHT_MAPPING_FILE"):
             load_mapping(str(bad))
     with pytest.raises(ConnectorNotConfigured):

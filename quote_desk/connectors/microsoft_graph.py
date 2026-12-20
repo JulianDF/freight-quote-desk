@@ -17,14 +17,23 @@ import logging
 import time
 from collections import OrderedDict
 from collections.abc import Callable, Mapping
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from typing import Any
 from urllib.parse import quote, urlsplit
 
 import httpx
 
-from .base import (Attachment, ConnectorError, ConnectorNotConfigured, EventReference,
-                   InboundMessage, SendResult, VerificationResult, clean, single_address)
+from .base import (
+    Attachment,
+    ConnectorError,
+    ConnectorNotConfigured,
+    EventReference,
+    InboundMessage,
+    SendResult,
+    VerificationResult,
+    clean,
+    single_address,
+)
 
 log = logging.getLogger("quote_desk.graph")
 
@@ -255,7 +264,7 @@ class GraphWebhook:
 
     def _note_rejection(self) -> None:
         self.client_state_rejections += 1
-        self.last_client_state_rejection = datetime.now(timezone.utc).isoformat(timespec="seconds")
+        self.last_client_state_rejection = datetime.now(UTC).isoformat(timespec="seconds")
         if self.client_state_rejections % REJECTION_LOG_EVERY == 1:
             log.error("Microsoft Graph notification rejected: clientState does not match "
                       "GRAPH_WEBHOOK_CLIENT_STATE (%d so far). If the secret was rotated, the subscription "
@@ -381,7 +390,7 @@ class GraphMailbox:
         1000), following @odata.nextLink (same host only). Stops at `max_pages`; the result then has
         `truncated` True (and a WARNING is logged): the newest messages are the ones left out, because the
         listing is oldest first. See docs/connectors.md for the documentation links."""
-        stamp = since.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        stamp = since.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
         params: dict[str, str] | None = {
             "$filter": f"receivedDateTime ge {stamp}", "$orderby": "receivedDateTime asc",
             "$select": "id,receivedDateTime", "$top": str(max(1, min(int(page_size), 1000)))}
@@ -457,19 +466,19 @@ def from_env(env: Mapping[str, str]) -> tuple[GraphClient, GraphWebhook, GraphMa
 # ---- helpers --------------------------------------------------------------------------------
 def _expiry(minutes: int, now: datetime | None) -> str:
     minutes = max(45, min(int(minutes), MAX_MAIL_SUBSCRIPTION_MINUTES))  # Graph raises <45 to 45
-    base = now or datetime.now(timezone.utc)
-    return (base + timedelta(minutes=minutes)).astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.0000000Z")
+    base = now or datetime.now(UTC)
+    return (base + timedelta(minutes=minutes)).astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%S.0000000Z")
 
 
 def _parse_dt(value: str | None) -> datetime:
     if not value:
-        return datetime.now(timezone.utc)
+        return datetime.now(UTC)
     try:
         dt = datetime.fromisoformat(value.replace("Z", "+00:00")) if "." not in value else \
             datetime.fromisoformat(value.split(".")[0] + "+00:00")
     except (ValueError, AttributeError) as exc:
         raise ConnectorError("Graph returned a malformed date") from exc
-    return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
+    return dt if dt.tzinfo else dt.replace(tzinfo=UTC)
 
 
 def _json(resp: httpx.Response) -> dict:

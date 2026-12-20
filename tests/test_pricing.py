@@ -9,8 +9,15 @@ from decimal import Decimal as D
 
 import pytest
 
-from quote_desk.pricing import (Container, PricingInput, default_book, effective_margin, price, price_for_margin,
-                                round_to_5)
+from quote_desk.pricing import (
+    Container,
+    PricingInput,
+    default_book,
+    effective_margin,
+    price,
+    price_for_margin,
+    round_to_5,
+)
 
 QUOTE = date(2026, 9, 15)
 PICKUP = date(2026, 9, 22)

@@ -15,10 +15,7 @@ import re
 from datetime import datetime
 from pathlib import Path
 
-from quote_desk import brand
-from quote_desk import citations
-from quote_desk import config
-from quote_desk import rules
+from quote_desk import brand, citations, config, rules
 from quote_desk.parse import attachment_path, parse_attachment, render_page_png
 from quote_desk.schema import FIELDS, Extraction
 

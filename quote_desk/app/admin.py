@@ -27,7 +27,8 @@ from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse, JSONResponse, Response
 from starlette.concurrency import run_in_threadpool
 
-from quote_desk import brand, brand_upload, config, pricing, rate_sheet_import as rsi, render
+from quote_desk import brand, brand_upload, config, pricing, render
+from quote_desk import rate_sheet_import as rsi
 
 from .db import AuditEntry
 from .webhooks import read_limited, too_large

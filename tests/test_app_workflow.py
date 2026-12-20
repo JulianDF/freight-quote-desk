@@ -8,9 +8,17 @@ from sqlalchemy import create_engine, text
 
 from quote_desk import config
 from quote_desk.pricing import price_for_margin
-
-from tests.test_app_support import (RecordingSender, RecordingTms, act, csrf, demo_client, first_in_bucket,
-                                    login, restore_data_dir, seeded_db)  # noqa: F401  (fixtures)
+from tests.test_app_support import (
+    RecordingSender,
+    RecordingTms,
+    act,
+    csrf,
+    demo_client,
+    first_in_bucket,
+    login,  # noqa: F401  (fixtures)
+    restore_data_dir,
+    seeded_db,
+)
 
 
 def _setup(tmp_path, seeded_db):

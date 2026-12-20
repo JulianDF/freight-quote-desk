@@ -9,9 +9,8 @@ from __future__ import annotations
 
 from pydantic import BaseModel, ValidationError
 
-from quote_desk.providers import (REQUEST_TIMEOUT_SECONDS, SDK_MAX_RETRIES, ContentPart, ProviderResult,
-                                  missing_sdk)
 from quote_desk import config
+from quote_desk.providers import REQUEST_TIMEOUT_SECONDS, SDK_MAX_RETRIES, ContentPart, ProviderResult, missing_sdk
 
 MAX_OUTPUT_TOKENS = config.MAX_OUTPUT_TOKENS  # reasoning tokens count against it
 

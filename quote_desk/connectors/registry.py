@@ -6,8 +6,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 
 from . import gofreight, microsoft_graph, smtp_email, tms_generic, web_form
-from .base import (ConnectorNotConfigured, EmailSender, InboundWebhook, MailboxReader, RecordResult,
-                   TmsRecorder, clean)
+from .base import ConnectorNotConfigured, EmailSender, InboundWebhook, MailboxReader, RecordResult, TmsRecorder, clean
 from .simulated import SimulatedEmailSender, SimulatedMailbox, SimulatedTms
 
 

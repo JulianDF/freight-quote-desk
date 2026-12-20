@@ -14,17 +14,27 @@ from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, select, text
 
 from quote_desk.app import quote_email, workflow
-from quote_desk.app.db import (Decision, PipelineResult, Quote, Request, create_tables, hash_token,
-                               make_sessionmaker)
+from quote_desk.app.db import Decision, PipelineResult, Quote, Request, create_tables, hash_token, make_sessionmaker
 from quote_desk.app.main import create_app
 from quote_desk.app.ports import RecordResult, SendResult
 from quote_desk.app.workflow import ActionRefused, Desk, recipient_problem
 from quote_desk.providers.fake import FakeProvider
-
 from tests.test_app_integrations import FAKE
-from tests.test_app_support import (EXTRACTION, LIVE_PASSWORD, MESSAGE, RecordingSender, RecordingTms, act, csrf,
-                                    demo_client, first_in_bucket, live_env, login, restore_data_dir,  # noqa: F401
-                                    seeded_db)  # noqa: F401
+from tests.test_app_support import (
+    EXTRACTION,
+    LIVE_PASSWORD,
+    MESSAGE,
+    RecordingSender,
+    RecordingTms,
+    act,
+    csrf,
+    demo_client,  # noqa: F401
+    first_in_bucket,
+    live_env,
+    login,
+    restore_data_dir,
+    seeded_db,  # noqa: F401
+)
 
 
 def _demo(tmp_path, seeded_db, sender=None, tms=None):

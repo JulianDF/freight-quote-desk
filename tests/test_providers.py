@@ -6,9 +6,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from quote_desk import config
-from quote_desk import extract
-from quote_desk import providers
+from quote_desk import config, extract, providers
 from quote_desk.parse import attachment_path, parse_attachment
 from quote_desk.providers.anthropic_provider import AnthropicProvider
 from quote_desk.providers.fake import FakeProvider

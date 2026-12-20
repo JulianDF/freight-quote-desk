@@ -50,7 +50,6 @@ def test_unconfirmed_value_counts_in_raw_but_not_in_system():
 
 
 def test_service_is_inferred_from_confirmed_values_only():
-    gt = evaluate.load_truth()["E0001"]
     ex = {"kind": "quote_request", "gross_weight_kg": {"value": 9000}, "origin_city": {"value": "Frankfurt"}}
     checks = {"gross_weight_kg": {"status": "unconfirmed"}, "origin_city": {"status": "confirmed"}}
     raw, _ = evaluate.infer_service(ex)
@@ -128,5 +127,5 @@ def test_a_malformed_model_date_does_not_crash_metrics_or_score(run, tmp_path):
 
 def test_committed_files_are_not_left_open_by_the_loaders():
     src = Path(evaluate.__file__).read_text(encoding="utf-8")
-    assert not re.search(r"(?<!with )\b\w+\.open\(", src.replace("with GROUND_TRUTH.open", "with X.open")
+    assert not re.search(r"(?<!with )\b\w+\.open\(", src
                          .replace("with config.EMAILS_FILE.open", "with X.open"))

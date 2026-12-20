@@ -16,9 +16,18 @@ from quote_desk import brand, config, render
 from quote_desk.app import auth, main
 from quote_desk.app.main import create_app
 from quote_desk.providers.fake import FakeProvider
-
-from tests.test_app_support import (DEMO_ENV, EXTRACTION, LIVE_PASSWORD, MESSAGE, csrf, demo_client,  # noqa: F401
-                                    live_env, login, restore_data_dir, seeded_db)
+from tests.test_app_support import (  # noqa: F401
+    DEMO_ENV,
+    EXTRACTION,
+    LIVE_PASSWORD,
+    MESSAGE,
+    csrf,
+    demo_client,
+    live_env,
+    login,
+    restore_data_dir,
+    seeded_db,
+)
 
 FAKE = config.LLMSettings("fake", "fake-model", None, None)
 

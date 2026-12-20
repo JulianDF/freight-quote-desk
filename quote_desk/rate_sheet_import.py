@@ -860,7 +860,7 @@ def _check_duplicates(t: SheetType, rows: list[dict], sheet_of: dict[int, str], 
         if t.key == "distances":
             key = tuple(sorted(key))
         groups.setdefault(key, []).append(r)
-    for key, grp in groups.items():
+    for grp in groups.values():
         if len(grp) < 2:
             continue
         if not t.dated:

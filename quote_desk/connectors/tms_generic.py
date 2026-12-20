@@ -19,7 +19,7 @@ import tempfile
 import threading
 import time
 from collections.abc import Callable, Mapping
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
@@ -163,7 +163,7 @@ class FileExportRecorder:
             if target.exists():
                 return RecordResult(ok=True, reference=str(target), duplicate=True,
                                     detail="already exported; files left unchanged")
-            exported_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
+            exported_at = datetime.now(UTC).isoformat(timespec="seconds")
             headers_csv, lines_csv = self.dir / "quote_headers.csv", self.dir / "quote_cost_lines.csv"
             # a file that already holds this id was written by an interrupted earlier attempt
             if not self._has_rows(lines_csv, qid):

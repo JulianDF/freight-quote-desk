@@ -20,7 +20,7 @@ import socket
 import uuid
 from collections.abc import Mapping
 from dataclasses import dataclass
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from quote_desk.connectors import ConnectorSet, InboundMessage, build_connectors
 from quote_desk.connectors.base import ConnectorNotConfigured, EventReference
@@ -118,7 +118,7 @@ def ingest(pipeline, msg: InboundMessage, mailbox: str = "") -> str | None:
     """Store and process one inbound message. Returns the request id, or None when it was a duplicate
     still in progress or could not be stored (logged)."""
     message, atts = pipeline_message(msg, mailbox)
-    message["received_at"] = msg.received_at.astimezone(timezone.utc).isoformat() if msg.received_at else None
+    message["received_at"] = msg.received_at.astimezone(UTC).isoformat() if msg.received_at else None
     try:
         res = pipeline.process_request(message, atts, source=msg.source, external_id=msg.external_id,
                                        actor=msg.source)
@@ -171,7 +171,7 @@ def subscription_plan(cs: ConnectorSet, public_url: str, public_url_set: bool) -
 
 
 def _now() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 class GraphSubscriptionKeeper:

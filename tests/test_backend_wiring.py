@@ -21,15 +21,24 @@ from quote_desk.app.integrations import pipeline_message
 from quote_desk.app.main import create_app
 from quote_desk.app.pipeline import IncomingAttachment, Pipeline, email_dict
 from quote_desk.connectors import build_connectors
-from quote_desk.connectors.microsoft_graph import GraphClient, GraphMailbox
 from quote_desk.connectors.base import EventReference
+from quote_desk.connectors.microsoft_graph import GraphClient, GraphMailbox
 from quote_desk.extract import build_content, instructions
 from quote_desk.providers.fake import FakeProvider
 from quote_desk.schema import Extraction
-
 from tests.connectors.graph_fixtures import TOKEN_OK
-from tests.test_app_support import (EXTRACTION, LIVE_PASSWORD, MESSAGE, RecordingSender, RecordingTms, act, csrf,
-                                    live_env, login, restore_data_dir)  # noqa: F401
+from tests.test_app_support import (
+    EXTRACTION,
+    LIVE_PASSWORD,
+    MESSAGE,
+    RecordingSender,
+    RecordingTms,
+    act,
+    csrf,
+    live_env,  # noqa: F401
+    login,
+    restore_data_dir,
+)
 
 FAKE = config.LLMSettings("fake", "fake-model", None, None)
 

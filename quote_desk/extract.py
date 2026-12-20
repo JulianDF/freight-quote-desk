@@ -37,10 +37,7 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
-from quote_desk import brand
-from quote_desk import citations
-from quote_desk import config
-from quote_desk import providers
+from quote_desk import brand, citations, config, providers
 from quote_desk.parse import ParsedAttachment, attachment_path, parse_attachment, render_page_png
 from quote_desk.providers.openai_provider import OpenAIProvider, to_openai_input
 from quote_desk.schema import Extraction

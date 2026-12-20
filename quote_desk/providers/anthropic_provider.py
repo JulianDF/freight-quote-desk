@@ -18,9 +18,8 @@ import json
 
 from pydantic import BaseModel, ValidationError
 
-from quote_desk.providers import (REQUEST_TIMEOUT_SECONDS, SDK_MAX_RETRIES, ContentPart, ProviderResult,
-                                  missing_sdk)
 from quote_desk import config
+from quote_desk.providers import REQUEST_TIMEOUT_SECONDS, SDK_MAX_RETRIES, ContentPart, ProviderResult, missing_sdk
 
 MAX_TOKENS = config.MAX_OUTPUT_TOKENS  # non-streaming ceiling; includes thinking on models that think by default
 

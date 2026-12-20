@@ -10,9 +10,7 @@ from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 from decimal import Decimal
 
-from quote_desk import brand
-from quote_desk import citations
-from quote_desk import config
+from quote_desk import brand, citations, config
 from quote_desk.addresses import recipient_problem
 from quote_desk.citations import CONFIRMED, UNCONFIRMED, parse_iso_date
 from quote_desk.pricing import Container, PricedDraft, PricingInput, default_book, price

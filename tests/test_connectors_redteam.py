@@ -5,7 +5,7 @@ from __future__ import annotations
 import csv
 import json
 import logging
-from datetime import datetime, timezone
+from datetime import UTC, datetime, timezone
 from types import SimpleNamespace
 
 import httpx
@@ -14,19 +14,27 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from quote_desk.app.db import create_tables, make_engine, make_sessionmaker
-from quote_desk.app.integrations import (ConnectorConfigError, GraphSubscriptionKeeper, select_connectors,
-                                         unintended_simulation)
+from quote_desk.app.integrations import (
+    ConnectorConfigError,
+    GraphSubscriptionKeeper,
+    select_connectors,
+    unintended_simulation,
+)
 from quote_desk.app.webhooks import RequestGuard, register
-from quote_desk.connectors import (ConnectorError, ConnectorNotConfigured, EventReference, build_connectors)
+from quote_desk.connectors import ConnectorError, ConnectorNotConfigured, EventReference, build_connectors
 from quote_desk.connectors.base import single_address
 from quote_desk.connectors.gofreight import GoFreightTmsRecorder
-from quote_desk.connectors.microsoft_graph import (GraphClient, GraphEmailSender, GraphMailbox, GraphWebhook,
-                                                   client_state_fingerprint)
+from quote_desk.connectors.microsoft_graph import (
+    GraphClient,
+    GraphEmailSender,
+    GraphMailbox,
+    GraphWebhook,
+    client_state_fingerprint,
+)
 from quote_desk.connectors.registry import build_tms, unknown_variables
 from quote_desk.connectors.signing import check_signature, compute_signature, signed_headers
 from quote_desk.connectors.smtp_email import SmtpEmailSender
-from quote_desk.connectors.tms_generic import (CompositeTmsRecorder, FileExportRecorder, WebhookTmsRecorder,
-                                               export_name)
+from quote_desk.connectors.tms_generic import CompositeTmsRecorder, FileExportRecorder, WebhookTmsRecorder, export_name
 from quote_desk.connectors.web_form import WebFormWebhook
 from quote_desk.connectors.web_form import from_env as web_form_from_env
 from tests.connectors.graph_fixtures import NOTIFICATION, TOKEN_OK, attachment
@@ -476,7 +484,7 @@ def test_next_link_to_another_host_never_gets_the_token():
     mock.routes[("GET", "/messages")] = httpx.Response(200, json={
         "value": [{"id": "m1"}], "@odata.nextLink": "https://evil.example.test/steal?x=1"})
     with pytest.raises(ConnectorError, match="different host"):
-        GraphMailbox(graph(mock)).list_since(datetime(2026, 12, 1, tzinfo=timezone.utc))
+        GraphMailbox(graph(mock)).list_since(datetime(2026, 12, 1, tzinfo=UTC))
     assert all(r.url.host != "evil.example.test" for r in mock.requests)
     # an http:// link to the Graph host, or another port, is not the same origin either
     c = graph(mock)
@@ -500,11 +508,11 @@ def test_list_since_reports_and_logs_truncation(caplog):
     mock.routes[("GET", "/messages")] = page
     mock.routes[("GET", "/next")] = page
     with caplog.at_level(logging.WARNING, logger="quote_desk.graph"):
-        refs = GraphMailbox(graph(mock)).list_since(datetime(2026, 12, 1, tzinfo=timezone.utc), max_pages=3)
+        refs = GraphMailbox(graph(mock)).list_since(datetime(2026, 12, 1, tzinfo=UTC), max_pages=3)
     assert refs.truncated and len(refs) == 3
     assert any("catch-up stopped" in m for m in caplog.messages)
     mock.routes[("GET", "/messages")] = httpx.Response(200, json={"value": [{"id": "m1"}]})
-    assert not GraphMailbox(graph(mock)).list_since(datetime(2026, 12, 1, tzinfo=timezone.utc)).truncated
+    assert not GraphMailbox(graph(mock)).list_since(datetime(2026, 12, 1, tzinfo=UTC)).truncated
 
 
 def test_get_is_retried_on_502_and_504_but_a_post_is_not():

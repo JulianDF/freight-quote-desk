@@ -1,7 +1,18 @@
 """Framework-free connectors: mailbox input, web form input, email output and TMS output."""
-from .base import (Attachment, ConnectorError, ConnectorNotConfigured, EmailSender, EventReference,
-                   InboundMessage, InboundWebhook, MailboxReader, RecordResult, SendResult,
-                   TmsRecorder, VerificationResult)
+from .base import (
+                   Attachment,
+                   ConnectorError,
+                   ConnectorNotConfigured,
+                   EmailSender,
+                   EventReference,
+                   InboundMessage,
+                   InboundWebhook,
+                   MailboxReader,
+                   RecordResult,
+                   SendResult,
+                   TmsRecorder,
+                   VerificationResult,
+)
 from .registry import ConnectorSet, build_connectors
 
 __all__ = [

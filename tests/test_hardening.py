@@ -13,7 +13,7 @@ import re
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
-from datetime import date, datetime, timedelta, timezone
+from datetime import UTC, date, datetime, timedelta, timezone
 from urllib.parse import parse_qs, unquote, urlparse
 
 import httpx
@@ -26,17 +26,29 @@ from quote_desk.app import auth, workflow
 from quote_desk.app.db import utcnow
 from quote_desk.app.main import create_app
 from quote_desk.app.ports import SendResult
-from quote_desk.connectors.smtp_email import SmtpEmailSender
 from quote_desk.connectors.signing import signed_headers
+from quote_desk.connectors.smtp_email import SmtpEmailSender
 from quote_desk.connectors.tms_generic import FileExportRecorder
 from quote_desk.providers.fake import FakeProvider
-
-from tests.test_app_integrations import (FAKE, GRAPH_ENV, MESSAGE_ID, GraphMock, graph_connectors, live_login,
-                                         rows)
-from tests.test_app_support import (EXTRACTION, LIVE_PASSWORD, LIVE_SECRET, MESSAGE, RecordingSender, act, csrf,
-                                    demo_client, env_for, first_in_bucket, live_env, login, payload_of,
-                                    restore_data_dir, seeded_db)  # noqa: F401
 from tests.connectors.graph_fixtures import NOTIFICATION
+from tests.test_app_integrations import FAKE, GRAPH_ENV, MESSAGE_ID, GraphMock, graph_connectors, live_login, rows
+from tests.test_app_support import (
+    EXTRACTION,
+    LIVE_PASSWORD,
+    LIVE_SECRET,
+    MESSAGE,
+    RecordingSender,
+    act,
+    csrf,
+    demo_client,
+    env_for,
+    first_in_bucket,
+    live_env,
+    login,
+    payload_of,
+    restore_data_dir,  # noqa: F401
+    seeded_db,
+)
 
 
 def _csv_rows(path) -> list[dict]:
@@ -309,6 +321,7 @@ def test_unfinished_job_is_resumed_at_start_up(tmp_path):
     TestClient(app, base_url="https://testserver").post("/webhooks/microsoft-graph", json=NOTIFICATION)
     # the process died while it held the job: running, lease expired
     from sqlalchemy import update
+
     from quote_desk.app.db import InboundJob
     with app.state.sessions() as s:
         s.execute(update(InboundJob).values(state="running", lease_until=utcnow() - timedelta(minutes=1)))
@@ -328,7 +341,7 @@ def test_catch_up_lists_recent_inbox_messages_and_queues_only_new_ones(tmp_path)
     mock = FlakyGraph(listing=listing)
     app, _, _, cs = flaky_app(tmp_path, mock, answers=1)
     jobs = app.state.inbound_jobs
-    since = datetime(2026, 9, 7, tzinfo=timezone.utc)
+    since = datetime(2026, 9, 7, tzinfo=UTC)
     assert jobs.catch_up(cs.readers["microsoft_graph"], since) == 1
     calls = [r for r in mock.requests if r.url.path.endswith("/mailFolders/inbox/messages")]
     assert len(calls) == 2  # followed @odata.nextLink

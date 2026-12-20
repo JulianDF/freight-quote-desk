@@ -13,8 +13,7 @@ import pytest
 from quote_desk import rate_sheet_import as rsi
 from quote_desk.pricing import RateBook
 
-from .test_rate_sheet_import import (D1, D2, FTL_H, TODAY, msgs, neutral_workbook, read_csv, run,
-                                     to_bytes)
+from .test_rate_sheet_import import D1, D2, FTL_H, TODAY, msgs, neutral_workbook, read_csv, run, to_bytes
 
 FTL_ROW = ["L1", "Northtown", "DE", "Eastvale", "DE", "Carrier One", 100, 600, 1, D1, D2]
 

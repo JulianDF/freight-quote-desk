@@ -16,12 +16,12 @@ import shutil
 import struct
 import time
 import unicodedata
-import zlib
 import xml.etree.ElementTree as ET
+import zlib
+from collections.abc import Mapping
 from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Mapping
 
 import defusedxml.ElementTree as DET
 from defusedxml import DefusedXmlException

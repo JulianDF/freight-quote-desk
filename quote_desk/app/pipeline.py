@@ -16,7 +16,7 @@ import tempfile
 from collections.abc import Callable, Iterable
 from contextlib import contextmanager
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from sqlalchemy import func, select
@@ -86,7 +86,7 @@ def safe_filename(name: str | None, position: int) -> str:
 def normalise_received(value) -> str:
     """'YYYY-MM-DD HH:MM' (what the rules read). Aware times are converted to UTC; empty means now."""
     if value in (None, ""):
-        dt = datetime.now(timezone.utc)
+        dt = datetime.now(UTC)
     elif isinstance(value, datetime):
         dt = value
     else:
@@ -98,7 +98,7 @@ def normalise_received(value) -> str:
         # The rules read the UTC date and time. A server in another time zone, or a customer writing at
         # night, can therefore see a different calendar date than the sender's; naive times (no offset)
         # are taken as already UTC.
-        dt = dt.astimezone(timezone.utc).replace(tzinfo=None)
+        dt = dt.astimezone(UTC).replace(tzinfo=None)
     return dt.strftime("%Y-%m-%d %H:%M")
 
 
@@ -379,7 +379,7 @@ class Pipeline:
             res.record = {**record, "checks": checks, "assessment": assessment, "repriced_on": as_of.isoformat()}
             res.bucket = assessment["bucket"]
             res.link_parent = (assessment.get("link") or {}).get("parent")
-            res.processed_at = datetime.now(timezone.utc).replace(tzinfo=None)
+            res.processed_at = datetime.now(UTC).replace(tzinfo=None)
             draft = assessment.get("draft") or {}
             s.add(AuditEntry(actor=actor, action="request_repriced", request_id=request_id,
                              detail={"as_of": as_of.isoformat(), "bucket": res.bucket,
@@ -476,7 +476,7 @@ class Pipeline:
         res.status, res.error, res.kind, res.record = status, error, ex.get("kind"), record
         res.bucket = assessment["bucket"]
         res.link_parent = (assessment.get("link") or {}).get("parent")
-        res.processed_at = datetime.now(timezone.utc).replace(tzinfo=None)
+        res.processed_at = datetime.now(UTC).replace(tzinfo=None)
         if req.result is None:
             s.add(res)
         s.add(AuditEntry(actor=actor, action="request_processed", request_id=req.id,

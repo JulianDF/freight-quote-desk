@@ -4,9 +4,7 @@ from collections import Counter
 
 import pytest
 
-from quote_desk import config
-from quote_desk import render
-from quote_desk import rules
+from quote_desk import config, render, rules
 
 RUN = sorted(config.RUNS_DIR.glob("*_all-v3.json"))[-1]
 

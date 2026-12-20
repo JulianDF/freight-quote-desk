@@ -29,7 +29,7 @@ import asyncio
 import logging
 import re
 from collections.abc import Callable, Mapping
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import delete, func, or_, select, update
 from sqlalchemy.exc import IntegrityError
@@ -212,7 +212,7 @@ class InboundJobs:
         try:
             msg = reader.fetch(ref)
             message, atts = pipeline_message(msg, self.mailbox)
-            message["received_at"] = msg.received_at.astimezone(timezone.utc).isoformat() if msg.received_at else None
+            message["received_at"] = msg.received_at.astimezone(UTC).isoformat() if msg.received_at else None
             res = self.pipeline.process_request(message, atts, source=msg.source, external_id=msg.external_id,
                                                 actor=msg.source)
         except DuplicateInProgress as e:
@@ -242,11 +242,11 @@ class InboundJobs:
     def catch_up_since(self, source: str = "microsoft_graph") -> datetime:
         """From one hour before the newest stored message of `source` (at most CATCH_UP_MAX_DAYS back);
         CATCH_UP_DEFAULT_HOURS back when none is stored yet."""
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         with self.sessions() as s:
             latest = s.scalar(select(func.max(Request.received_at)).where(Request.source == source))
         if latest:
-            since = datetime.fromisoformat(latest).replace(tzinfo=timezone.utc) - CATCH_UP_OVERLAP
+            since = datetime.fromisoformat(latest).replace(tzinfo=UTC) - CATCH_UP_OVERLAP
         else:
             since = now - timedelta(hours=CATCH_UP_DEFAULT_HOURS)
         return max(since, now - timedelta(days=CATCH_UP_MAX_DAYS))

@@ -12,7 +12,7 @@ page (render.py) embeds full records and has no server to fetch from.
 """
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
@@ -35,7 +35,7 @@ def _clock(s: Session, demo: bool) -> datetime:
                           .order_by(Request.received_at.desc()).limit(1))
         if latest:
             return datetime.fromisoformat(latest)
-    return datetime.now(timezone.utc).replace(tzinfo=None)
+    return datetime.now(UTC).replace(tzinfo=None)
 
 
 # Parsed attachment content the list does not need (the request view fetches the full record).

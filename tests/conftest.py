@@ -65,6 +65,7 @@ def _desk_clock(monkeypatch):
     ended. The test requests and the demo rate sheets are dated September 2026, so the desk's clock is
     pinned to 8 September 2026 (inside their validity). Tests of the expiry rule set their own date."""
     from datetime import date
+
     from quote_desk.app import workflow
     monkeypatch.setattr(workflow, "today", lambda: date(2026, 9, 8))
 

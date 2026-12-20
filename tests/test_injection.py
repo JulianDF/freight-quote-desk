@@ -4,9 +4,7 @@ import json
 
 import pytest
 
-from quote_desk import citations
-from quote_desk import extract
-from quote_desk import rules
+from quote_desk import citations, extract, rules
 from quote_desk.parse import Page, ParsedAttachment
 
 BODY = ("Dear team,\n\nPlease quote:\nPick-up: 60311 Frankfurt\nDelivery: Rotterdam (NL)\n"

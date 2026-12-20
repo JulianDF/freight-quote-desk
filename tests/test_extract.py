@@ -4,9 +4,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from quote_desk import config
-from quote_desk import evaluate
-from quote_desk import extract
+from quote_desk import config, evaluate, extract
 from quote_desk.schema import Extraction
 
 

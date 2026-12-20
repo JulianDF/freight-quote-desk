@@ -10,9 +10,18 @@ from fastapi.testclient import TestClient
 from quote_desk import brand, config
 from quote_desk.app.main import create_app
 from quote_desk.providers.fake import FakeProvider
-
-from tests.test_app_support import (EXTRACTION, LIVE_PASSWORD, MESSAGE, csrf, demo_client, live_env, login, payload_of,
-                                    restore_data_dir, seeded_db)  # noqa: F401
+from tests.test_app_support import (
+    EXTRACTION,
+    LIVE_PASSWORD,
+    MESSAGE,
+    csrf,
+    demo_client,
+    live_env,
+    login,
+    payload_of,
+    restore_data_dir,  # noqa: F401
+    seeded_db,
+)
 from tests.test_brand_upload import png
 from tests.test_rate_sheet_import import neutral_workbook, to_bytes
 

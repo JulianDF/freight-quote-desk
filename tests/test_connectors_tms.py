@@ -7,8 +7,13 @@ import pytest
 
 from quote_desk.connectors import ConnectorError
 from quote_desk.connectors.signing import check_signature
-from quote_desk.connectors.tms_generic import (CompositeTmsRecorder, FileExportRecorder, export_name,
-                                               WebhookTmsRecorder, build_payload)
+from quote_desk.connectors.tms_generic import (
+    CompositeTmsRecorder,
+    FileExportRecorder,
+    WebhookTmsRecorder,
+    build_payload,
+    export_name,
+)
 
 
 def _csv_rows(path) -> list[dict]:

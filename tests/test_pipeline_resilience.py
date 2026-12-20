@@ -7,7 +7,8 @@ import openpyxl
 import pytest
 from sqlalchemy import select
 
-from quote_desk.app import db, pipeline as pl
+from quote_desk.app import db
+from quote_desk.app import pipeline as pl
 from quote_desk.app.pipeline import DuplicateInProgress, IncomingAttachment, Pipeline
 
 MSG = {"from_name": "Cust", "from_email": "c@example.com", "subject": "Quote please", "body": "see attached"}

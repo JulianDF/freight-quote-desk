@@ -19,10 +19,19 @@ import binascii
 import hashlib
 import json
 from collections.abc import Mapping
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
-from .base import (Attachment, ConnectorError, ConnectorNotConfigured, EventReference, InboundMessage,
-                   VerificationResult, clean, get_header, single_address)
+from .base import (
+    Attachment,
+    ConnectorError,
+    ConnectorNotConfigured,
+    EventReference,
+    InboundMessage,
+    VerificationResult,
+    clean,
+    get_header,
+    single_address,
+)
 from .signing import DEFAULT_REPLAY_WINDOW_SECONDS, TIMESTAMP_HEADER, check_headers, check_signature
 
 SOURCE = "web_form"
@@ -160,13 +169,13 @@ def _received_at(p: dict) -> datetime:
         if isinstance(candidate, str):
             try:
                 dt = datetime.fromisoformat(candidate.replace("Z", "+00:00"))
-                return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
+                return dt if dt.tzinfo else dt.replace(tzinfo=UTC)
             except ValueError:
                 pass
     ts = p.get("_received_ts")
     if ts and str(ts).isdigit():
-        return datetime.fromtimestamp(int(ts), tz=timezone.utc)
-    return datetime.now(timezone.utc)
+        return datetime.fromtimestamp(int(ts), tz=UTC)
+    return datetime.now(UTC)
 
 
 def _attachments(items) -> list[Attachment]:
