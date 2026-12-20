@@ -116,7 +116,7 @@ A GitHub Actions workflow (`.github/workflows/tests.yml`) defines jobs for the t
 
 ## Limitations
 
-- The Microsoft Graph, web form, SMTP and TMS connectors follow the vendors' public API documentation; see `docs/connectors.md` for the endpoints and settings each uses. The Anthropic provider was checked against the live API on a small sample of the synthetic emails, but that check predates the current prompt version and the current provider error handling, timeouts and output caps; the OpenAI provider's only live use is the recorded demo run of 2026-09-28, made with an older prompt. `docs/live-checks.md` records what was run.
+- The Microsoft Graph, web form, SMTP and TMS connectors follow the vendors' public API documentation; see `docs/connectors.md` for the endpoints and settings each uses. The Anthropic provider was checked against the live API on small samples of the synthetic emails, most recently on 2026-12-20 with the current prompt through the running server (8 emails); the OpenAI provider's only live use is the recorded demo run of 2026-09-28, made with an older prompt. `docs/live-checks.md` records what was run.
 - GoFreight is the only vendor-specific TMS connector, for ocean FCL and LCL quotes only. Other systems such as CargoWise or Magaya are reached through the generic signed webhook or the file export only. The accept link of a quote (`accept_url`) is sent to the TMS webhook and written to the file export; this is deliberate but sensitive, because anyone who can read those can accept the quote.
 - Phone requests are not covered. There is no phone entry path.
 - Gmail is not supported as a mailbox. Microsoft 365 through Microsoft Graph is the only mailbox connector.

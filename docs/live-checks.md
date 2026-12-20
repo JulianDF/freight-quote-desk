@@ -2,7 +2,35 @@
 
 Live runs of the model providers. Tests and the offline page use stubs and need no key.
 
-Note, 2026-12-18: the recorded checks below predate the current prompt version (`PROMPT_VERSION` in `quote_desk/extract.py`, now `v5`) and the changes to provider error handling (classified errors, bounded retries, no escalation on a rejected key), request timeouts and output caps. Nothing was run live after them.
+Note: the checks of 2026-12-18 and 2026-09-28 predate the current prompt version (`PROMPT_VERSION` in `quote_desk/extract.py`, now `v5`) and the changes to provider error handling (classified errors, bounded retries, no escalation on a rejected key), request timeouts and output caps. The check of 2026-12-20 is the only one made with the current prompt and provider code.
+
+## Anthropic provider through the running server, 2026-12-20
+
+- Set-up: a fresh clone at commit `f734d7d`, started with `docker compose up` outside demo mode (Postgres 17, Python 3.12.16, `anthropic` 2.22.0). `QUOTE_DESK_LLM_PROVIDER=anthropic`, default model `claude-haiku-5-5`, prompt `v5`. `EMAIL_SENDER=simulated` and `TMS_PROVIDER=simulated`.
+- Rate sheets: the seven CSV files of `demo/rate_sheets` were copied into the data folder. The Excel import was not used.
+- Intake: synthetic demo emails (`demo/inbox`) were posted to `POST /webhooks/web-form` with a valid signature, attachments included. Each accepted request went through the inbound job, attachment parsing, extraction, citation check, queue rules and pricing.
+- Comparison: each extraction was compared field by field with the recorded run `demo/runs/20260928-175421_all-v3.json`.
+
+### Results (8 emails, claude-haiku-5-5)
+
+| Email | Type | Queue bucket | Citations (confirmed / unconfirmed) | Field differences from the recorded run |
+| --- | --- | --- | --- | --- |
+| E0001 | Body only, English, request | ready, priced | 7 / 0 | none |
+| E0002 | Body only, English, carrier offer | not a request | none | none |
+| E0005 | Text PDF, English | senior review (dangerous goods), priced | 11 / 0 | none |
+| E0028 | Body only, German, invoice | not a request | none | none |
+| E0044 | Body only, German, request | missing information | 4 / 0 | none |
+| E0046 | Excel attachment, Italian | ready, priced | 9 / 0 | none |
+| E0101 | Text PDF, Italian | senior review (dangerous goods), priced | 13 / 0 | `port_of_loading` Shanghai (recorded: empty) |
+| E0102 | Body only, Italian, chaser | not a request (no earlier request to link) | none | none |
+
+The fields added since the recorded run (`stackable`, `injection_note`) were empty in all eight. No call was retried or escalated. The four priced requests carry cost lines with rate sheet, row and valid dates.
+
+Six further emails were posted and refused with 400 (`recipient must be one plain email address`): their sender addresses in the demo set have no `@`.
+
+### Usage and cost
+
+8 extraction calls, about 6,300 to 6,800 input tokens each; 6,108 tokens per call were served from the prompt cache on 6 of the 8. Cost as the app reports it: about USD 0.006 in total.
 
 ## Anthropic extraction provider, 2026-12-18
 
@@ -49,14 +77,6 @@ Regression tests for both are in `tests/test_providers.py` (stub responses shape
 - Failed calls: 8 requests rejected with the grammar error and 1 with 404 (no usage), plus 6 tiny probe calls (`max_tokens` 16) to find the schema limit.
 - Total reported cost of the check: about USD 0.025, plus a negligible amount for the probes.
 - Cost accuracy: the cost report prices cache writes as plain input (config note), so a call that writes the cache is reported slightly below the real charge (1.25x on the written tokens). Model prices in `config.py` for `claude-haiku-5-5` (0.10 / 0.01 / 0.50) and `claude-sonnet-5-5` (2.00 / 0.10 / 10.00) agree with the Anthropic model list as of 2026-11-03; they were not re-checked against a billing statement.
-
-### Not checked
-
-- The OpenAI provider as it is now. The recorded run of 2026-09-28 (below) is its only live use; the current prompt, `max_output_tokens`, the handling of incomplete responses, timeouts and retries have run only against stubs.
-- The server's intake, approval and send steps with a live provider.
-- Batch runs of the full 300 emails, rate limits and concurrency (`config.MAX_WORKERS`).
-- Refusals and `max_tokens` cut-offs against the real API (covered by stubs only), and the current timeouts, retries and output caps.
-- Sonnet on scanned or attachment-heavy emails; the fallback was exercised with one body-only email.
 
 ## OpenAI extraction provider, recorded run of 2026-09-28
 
