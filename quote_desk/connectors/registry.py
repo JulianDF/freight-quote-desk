@@ -6,8 +6,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 
 from . import gofreight, microsoft_graph, smtp_email, tms_generic, web_form
-from .base import (ConnectorNotConfigured, EmailSender, InboundWebhook, MailboxReader, RecordResult,
-                   TmsRecorder, clean)
+from .base import ConnectorNotConfigured, EmailSender, InboundWebhook, MailboxReader, RecordResult, TmsRecorder, clean
 from .simulated import SimulatedEmailSender, SimulatedMailbox, SimulatedTms
 
 
@@ -36,8 +35,53 @@ class ConnectorSet:
         }
 
 
+GRAPH_VARIABLES = ("GRAPH_TENANT_ID", "GRAPH_CLIENT_ID", "GRAPH_CLIENT_SECRET", "GRAPH_MAILBOX",
+                   "GRAPH_WEBHOOK_CLIENT_STATE")
+# Every variable the connectors read, by prefix. A name with one of these prefixes that is not listed
+# is almost always a typo (GRAPH_CLIENT_SECERT), and without this check it would silently leave the
+# connector simulated.
+KNOWN_VARIABLES = {
+    "GRAPH_": set(GRAPH_VARIABLES),
+    "SMTP_": {"SMTP_HOST", "SMTP_PORT", "SMTP_USER", "SMTP_PASSWORD", "SMTP_FROM", "SMTP_SECURITY"},
+    "TMS_": {"TMS_PROVIDER", "TMS_WEBHOOK_URL", "TMS_WEBHOOK_SECRET", "TMS_EXPORT_DIR"},
+    "GOFREIGHT_": {"GOFREIGHT_API_TOKEN", "GOFREIGHT_BASE_URL", "GOFREIGHT_OFFICE_REF", "GOFREIGHT_QUOTED_BY_REF",
+                   "GOFREIGHT_QUOTED_BY_USERNAME", "GOFREIGHT_TRANSPORTATION_MODE", "GOFREIGHT_CURRENCY_REF",
+                   "GOFREIGHT_PACKAGE_UNIT_REF", "GOFREIGHT_MAPPING_FILE"},
+    "WEBFORM_": {"WEBFORM_WEBHOOK_SECRET", "WEBFORM_REPLAY_WINDOW_SECONDS", "WEBFORM_MAX_BODY_BYTES"},
+}
+
+
+def unknown_variables(env: Mapping[str, str]) -> list[str]:
+    """Names (never values) that start with a connector prefix but are not a variable of that connector."""
+    return sorted(k for k in env if any(k.startswith(p) and k not in known for p, known in KNOWN_VARIABLES.items()))
+
+
+def check_variable_groups(env: Mapping[str, str]) -> None:
+    """Raise ConnectorNotConfigured when a group of variables is only partly set, or a name looks like a
+    typo. Partly set must never mean "simulated": the rep would see "sent" and nothing would leave."""
+    unknown = unknown_variables(env)
+    if unknown:
+        raise ConnectorNotConfigured(f"unknown connector variable(s) {', '.join(unknown)}: check the spelling "
+                                     "(see .env.example)")
+    graph = {k: bool(clean(env, k)) for k in GRAPH_VARIABLES}
+    if any(graph.values()) and not all(graph.values()):
+        raise ConnectorNotConfigured("Microsoft Graph settings are incomplete, missing: "
+                                     + ", ".join(k for k, on in graph.items() if not on))
+    if bool(clean(env, "TMS_WEBHOOK_URL")) != bool(clean(env, "TMS_WEBHOOK_SECRET")):
+        missing = "TMS_WEBHOOK_SECRET" if clean(env, "TMS_WEBHOOK_URL") else "TMS_WEBHOOK_URL"
+        raise ConnectorNotConfigured(f"TMS webhook settings are incomplete, missing: {missing}")
+    gf = [k for k in KNOWN_VARIABLES["GOFREIGHT_"] if clean(env, k)]
+    if gf and not clean(env, "GOFREIGHT_API_TOKEN"):
+        raise ConnectorNotConfigured("GoFreight settings are set (" + ", ".join(sorted(gf))
+                                     + ") but GOFREIGHT_API_TOKEN is empty")
+    if clean(env, "WEBFORM_REPLAY_WINDOW_SECONDS") and not clean(env, "WEBFORM_WEBHOOK_SECRET"):
+        raise ConnectorNotConfigured("WEBFORM_REPLAY_WINDOW_SECONDS is set but WEBFORM_WEBHOOK_SECRET is empty")
+    # SMTP_* completeness is checked in smtp_email.from_env
+
+
 def build_connectors(env: Mapping[str, str] | None = None) -> ConnectorSet:
     env = os.environ if env is None else env
+    check_variable_groups(env)
     cs = ConnectorSet()
     state_dir = clean(env, "DEMO_STATE_DIR") or None
 
@@ -78,6 +122,7 @@ def build_connectors(env: Mapping[str, str] | None = None) -> ConnectorSet:
 
 
 TMS_PROVIDERS = ("gofreight", "webhook", "file")
+TMS_SIMULATED = "simulated"  # TMS_PROVIDER=simulated: an explicit choice to record quotes nowhere
 
 
 class FallbackTmsRecorder:
@@ -112,10 +157,12 @@ def build_tms(env: Mapping[str, str]) -> TmsRecorder | None:
     without gofreight, every quote goes to each listed target. None means simulated."""
     raw = clean(env, "TMS_PROVIDER").lower()
     wanted = [p.strip() for p in raw.split(",") if p.strip()]
+    if wanted == [TMS_SIMULATED]:
+        return None
     unknown = [p for p in wanted if p not in TMS_PROVIDERS]
     if unknown:
         raise ConnectorNotConfigured(f"TMS_PROVIDER: unknown target(s) {', '.join(unknown)}; "
-                                     "use gofreight, webhook and/or file")
+                                     "use gofreight, webhook and/or file, or simulated alone")
     url, secret, export = clean(env, "TMS_WEBHOOK_URL"), clean(env, "TMS_WEBHOOK_SECRET"), clean(env, "TMS_EXPORT_DIR")
     gf = gofreight.from_env(env) if not wanted or "gofreight" in wanted else None
     if not wanted:

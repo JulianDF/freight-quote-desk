@@ -2,6 +2,9 @@
 # Starts the quote desk in demo mode (synthetic data, simulated email and TMS, login admin / admin)
 # with Postgres. No .env is needed; settings in an optional .env are passed to the app.
 # The app is published on 127.0.0.1 only. Put a reverse proxy with HTTPS in front of it on a server.
+# The demo and a real installation must not share the database: the app refuses to start in demo mode
+# on a database with real requests, and outside demo mode on one with the demo requests (to switch this
+# installation from the demo to real use, set QUOTE_DESK_PURGE_DEMO_DATA=1 once, or `docker compose down -v`).
 services:
   app:
     build: .
@@ -11,7 +14,12 @@ services:
     environment:
       QUOTE_DESK_DATABASE_URL: ${QUOTE_DESK_DATABASE_URL:-postgresql+psycopg://quote_desk:${POSTGRES_PASSWORD:-quote_desk}@db:5432/quote_desk}
       # The app-data volume: rate sheets (outside demo mode) and the saved brand kit, kept across restarts.
+      # In demo mode the demo's brand kit goes to /app/data/demo-state, apart from the live one.
       QUOTE_DESK_DATA_DIR: /app/data
+      # Addresses of the reverse proxy whose X-Forwarded-For uvicorn trusts (--proxy-headers), so the login
+      # limit and the audit log see the real client address. Default: uvicorn's own (127.0.0.1), which
+      # trusts no proxy here. Set your proxy's address; never "*" while the port is reachable without it.
+      FORWARDED_ALLOW_IPS: ${FORWARDED_ALLOW_IPS:-127.0.0.1}
     ports:
       - "127.0.0.1:${QUOTE_DESK_PORT:-8000}:8000"
     volumes:

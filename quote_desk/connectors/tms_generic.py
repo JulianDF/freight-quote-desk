@@ -9,17 +9,21 @@ Payload schema: docs/connectors.md, section "Generic TMS output".
 from __future__ import annotations
 
 import csv
+import hashlib
+import io
 import json
+import logging
 import os
 import re
 import tempfile
 import threading
 import time
 from collections.abc import Callable, Mapping
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
 import httpx
 
@@ -34,6 +38,37 @@ HEADER_COLUMNS = ["quote_id", "request_id", "customer_name", "customer_email", "
 LINE_COLUMNS = ["quote_id", "line_no", "label", "amount_eur", "sheet", "row", "valid_from",
                 "valid_to", "basis"]
 _SAFE_ID = re.compile(r"[^A-Za-z0-9._-]")
+LOCAL_HOSTS = ("localhost", "127.0.0.1", "::1")
+log = logging.getLogger("quote_desk.tms")
+
+try:  # advisory file lock between processes (POSIX); elsewhere the export folder has a single writer
+    import fcntl
+except ImportError:  # pragma: no cover
+    fcntl = None
+
+
+def check_webhook_url(url: str) -> None:
+    """The payload carries customer email, prices and the accept link: https only, except for a
+    receiver on this machine (localhost, 127.0.0.1, ::1) during development."""
+    parts = urlsplit(url)
+    if parts.scheme == "https" and parts.hostname:
+        return
+    if parts.scheme == "http" and parts.hostname in LOCAL_HOSTS:
+        return
+    raise ConnectorNotConfigured("TMS_WEBHOOK_URL must be an https:// address "
+                                 "(http:// is accepted only for localhost)")
+
+
+def export_name(quote_id: str) -> str:
+    """File stem for a quote id. Characters outside letters, digits, dot, underscore and hyphen become
+    `_`; when that changed the id, a short hash of the raw id is appended so `a/b` and `a_b` never
+    share files. A leading dot is also replaced (no hidden files, no `..`)."""
+    safe = _SAFE_ID.sub("_", quote_id)
+    if safe.startswith("."):
+        safe = "_" + safe[1:]
+    if safe != quote_id:
+        safe += "-" + hashlib.sha256(quote_id.encode("utf-8")).hexdigest()[:10]
+    return safe
 
 
 def _json_default(obj: Any):
@@ -60,13 +95,16 @@ def build_payload(quote: Mapping) -> bytes:
 
 
 class WebhookTmsRecorder:
-    RETRY_STATUSES = range(500, 600)
+    # 408 and 429 are retried as well as 5xx: every attempt carries the same Idempotency-Key (quote-<id>),
+    # which the receiver must use to ignore repeats (documented in docs/connectors.md).
+    RETRY_STATUSES = (408, 429, *range(500, 600))
 
     def __init__(self, url: str, secret: str, *, http: httpx.Client | None = None,
                  sleep: Callable[[float], None] = time.sleep, max_attempts: int = 4,
                  backoff_seconds: float = 1.0) -> None:
         if not (url and secret):
             raise ConnectorNotConfigured("TMS_WEBHOOK_URL and TMS_WEBHOOK_SECRET must both be set")
+        check_webhook_url(url)
         self.url, self._secret = url, secret
         self.http = http or httpx.Client(timeout=15.0)
         self._sleep, self.max_attempts, self.backoff = sleep, max_attempts, backoff_seconds
@@ -98,6 +136,13 @@ class WebhookTmsRecorder:
 
 
 class FileExportRecorder:
+    """Per approved quote: two CSV appends, then `<id>.json` as the commit marker.
+
+    The JSON file is written last (temp file and os.replace), so its presence means the CSV rows are
+    complete. A crash between the steps leaves rows without a JSON file; the retry sees the quote id in
+    the CSV, does not append the rows again, and writes the JSON. A thread lock and, where `fcntl` exists,
+    a file lock (`.export.lock`) serialise writers; on other systems keep one writer per folder."""
+
     def __init__(self, directory: str | os.PathLike) -> None:
         if not str(directory):
             raise ConnectorNotConfigured("TMS_EXPORT_DIR must be set")
@@ -106,18 +151,37 @@ class FileExportRecorder:
 
     def record_quote(self, quote: dict) -> RecordResult:
         qid = _require_id(quote)
-        safe = _SAFE_ID.sub("_", qid)
+        try:
+            return self._record(qid, quote)
+        except OSError as exc:
+            raise ConnectorError(f"file export failed: {exc.__class__.__name__}: {exc.strerror or exc}") from exc
+
+    def _record(self, qid: str, quote: dict) -> RecordResult:
         self.dir.mkdir(parents=True, exist_ok=True)
-        target = self.dir / f"{safe}.json"
-        with self._lock:
+        target = self.dir / f"{export_name(qid)}.json"
+        with self._lock, self._file_lock():
             if target.exists():
                 return RecordResult(ok=True, reference=str(target), duplicate=True,
                                     detail="already exported; files left unchanged")
-            exported_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
-            self._write_json(target, quote)
-            self._append_csv(self.dir / "quote_headers.csv", HEADER_COLUMNS, [_header_row(quote, exported_at)])
-            self._append_csv(self.dir / "quote_cost_lines.csv", LINE_COLUMNS, _line_rows(quote))
+            exported_at = datetime.now(UTC).isoformat(timespec="seconds")
+            headers_csv, lines_csv = self.dir / "quote_headers.csv", self.dir / "quote_cost_lines.csv"
+            # a file that already holds this id was written by an interrupted earlier attempt
+            if not self._has_rows(lines_csv, qid):
+                self._append_csv(lines_csv, LINE_COLUMNS, _line_rows(quote))
+            if not self._has_rows(headers_csv, qid):
+                self._append_csv(headers_csv, HEADER_COLUMNS, [_header_row(quote, exported_at)])
+            self._write_json(target, quote)  # last: the commit marker
         return RecordResult(ok=True, reference=str(target), detail="exported")
+
+    def _file_lock(self):
+        return _FileLock(self.dir / ".export.lock")
+
+    @staticmethod
+    def _has_rows(path: Path, qid: str) -> bool:
+        if not path.exists():
+            return False
+        with path.open(newline="", encoding="utf-8") as fh:
+            return any(row and row[0].lstrip("'") == qid for row in csv.reader(fh))
 
     @staticmethod
     def _write_json(target: Path, quote: Mapping) -> None:
@@ -127,6 +191,8 @@ class FileExportRecorder:
         try:
             with os.fdopen(fd, "w", encoding="utf-8") as fh:
                 fh.write(text + "\n")
+                fh.flush()
+                os.fsync(fh.fileno())
             os.replace(tmp, target)
         except BaseException:
             Path(tmp).unlink(missing_ok=True)
@@ -135,11 +201,35 @@ class FileExportRecorder:
     @staticmethod
     def _append_csv(path: Path, columns: list[str], rows: list[list[str]]) -> None:
         new = not path.exists() or path.stat().st_size == 0
+        out = io.StringIO()
+        writer = csv.writer(out)
+        if new:
+            writer.writerow(columns)
+        writer.writerows(rows)
+        if not new and not rows:
+            return
         with path.open("a", newline="", encoding="utf-8") as fh:
-            writer = csv.writer(fh)
-            if new:
-                writer.writerow(columns)
-            writer.writerows(rows)
+            fh.write(out.getvalue())  # one write call per file, then flushed to disk
+            fh.flush()
+            os.fsync(fh.fileno())
+
+
+class _FileLock:
+    def __init__(self, path: Path) -> None:
+        self.path, self._fh = path, None
+
+    def __enter__(self):
+        if fcntl is not None:
+            self._fh = open(self.path, "a")
+            fcntl.flock(self._fh, fcntl.LOCK_EX)
+        return self
+
+    def __exit__(self, *exc):
+        if self._fh is not None:
+            fcntl.flock(self._fh, fcntl.LOCK_UN)
+            self._fh.close()
+            self._fh = None
+        return False
 
 
 class CompositeTmsRecorder:
@@ -153,7 +243,7 @@ class CompositeTmsRecorder:
         for rec in self.recorders:
             try:
                 results.append(rec.record_quote(quote))
-            except ConnectorError as exc:
+            except (ConnectorError, OSError) as exc:
                 errors.append(f"{rec.__class__.__name__}: {exc}")
         if errors:
             raise ConnectorError("; ".join(errors))
@@ -164,6 +254,8 @@ class CompositeTmsRecorder:
 def from_env(env: Mapping[str, str]) -> TmsRecorder | None:
     recorders: list[TmsRecorder] = []
     url, secret, export = clean(env, "TMS_WEBHOOK_URL"), clean(env, "TMS_WEBHOOK_SECRET"), clean(env, "TMS_EXPORT_DIR")
+    if bool(url) != bool(secret):
+        raise ConnectorNotConfigured("TMS_WEBHOOK_URL and TMS_WEBHOOK_SECRET must both be set")
     if url and secret:
         recorders.append(WebhookTmsRecorder(url, secret))
     if export:

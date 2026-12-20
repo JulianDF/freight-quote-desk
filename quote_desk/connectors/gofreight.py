@@ -23,7 +23,7 @@ import json
 import re
 import time
 from collections.abc import Callable, Mapping
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 from email.utils import parsedate_to_datetime
 from pathlib import Path
@@ -48,6 +48,17 @@ OCEAN_FREIGHT_PREFIX = "Ocean freight"  # label of the ocean freight cost lines 
 _LOCODE = re.compile(r"^[A-Z]{2}[A-Z2-9]{3}$")
 _DIGITS = re.compile(r"^[0-9]+$")
 _CENT = Decimal("0.01")
+_TOKEN_ECHO = re.compile(r"((?:x-gateway-token|authorization)\s*[:=]\s*\"?(?:bearer\s+)?)[^\s\",;]+", re.I)
+
+
+class QuotationMaybeCreated(ConnectorError):
+    """A POST to /quotations got no definite answer (read timeout, 5xx): GoFreight may or may not have
+    created the quotation. It is never retried automatically (no idempotency key is documented); a
+    person checks GoFreight for `quotation_no` before recording the quote again."""
+
+    def __init__(self, message: str, quotation_no: str | None = None) -> None:
+        super().__init__(message)
+        self.quotation_no = quotation_no
 
 
 class GoFreightTmsRecorder:
@@ -60,7 +71,7 @@ class GoFreightTmsRecorder:
                  currency_ref: str = "", package_unit_ref: str = "", mapping: Mapping | None = None,
                  http: httpx.Client | None = None, sleep: Callable[[float], None] = time.sleep,
                  max_attempts: int = 4, backoff_seconds: float = 1.0,
-                 today: Callable[[], date] = lambda: datetime.now(timezone.utc).date()) -> None:
+                 today: Callable[[], date] = lambda: datetime.now(UTC).date()) -> None:
         if not token:
             raise ConnectorNotConfigured("GOFREIGHT_API_TOKEN must be set")
         if not (office_ref or quoted_by_username):
@@ -105,8 +116,8 @@ class GoFreightTmsRecorder:
             ref = self._created[qid]
             return RecordResult(ok=True, reference=ref, duplicate=True,
                                 detail=f"already recorded as GoFreight quotation ref {ref}")
-        body = self.build_body(quote)
-        resp = self._call("POST", QUOTATIONS_PATH, json=body)
+        body, notes = self.build_body_and_notes(quote)
+        resp = self._call("POST", QUOTATIONS_PATH, json=body, _quotation_no=body.get("quotation_no"))
         try:
             ref = str(resp.json()["ref"])
         except (ValueError, KeyError, TypeError) as exc:
@@ -114,11 +125,17 @@ class GoFreightTmsRecorder:
         self._created[qid] = ref
         number = body.get("quotation_no") or "assigned by GoFreight"
         return RecordResult(ok=True, reference=ref,
-                            detail=f"GoFreight quotation ref {ref} (quotation no. {number})")
+                            detail=f"GoFreight quotation ref {ref} (quotation no. {number})"
+                                   + "".join(f"; NOTE: {n}" for n in notes))
 
     # --- request body ------------------------------------------------------------------------------
     def build_body(self, quote: Mapping) -> dict:
         """The CreateAQuotation request body for one approved quote (see docs/connectors.md)."""
+        return self.build_body_and_notes(quote)[0]
+
+    def build_body_and_notes(self, quote: Mapping) -> tuple[dict, list[str]]:
+        """The request body and notes for the rep (for example: the customer could not be matched)."""
+        notes: list[str] = []
         self._load_user()
         qid = str(quote["quote_id"])
         ship = quote.get("shipment") or {}
@@ -198,10 +215,12 @@ class GoFreightTmsRecorder:
             body["weight_kg"] = float(ship["weight_kg"])
         if ship.get("volume_cbm") is not None:
             body["measurement_cbm"] = float(ship["volume_cbm"])
-        customer_ref = self._customer(quote.get("customer") or {})
+        customer_ref, note = self._customer(quote.get("customer") or {})
         if customer_ref:
             body["customer_ref"] = customer_ref
-        return body
+        if note:
+            notes.append(note)
+        return body, notes
 
     # --- lookups -----------------------------------------------------------------------------------
     def _load_user(self) -> None:
@@ -236,24 +255,29 @@ class GoFreightTmsRecorder:
             self._currency_cache[code] = match[0]
         return self._currency_cache[code]
 
-    def _customer(self, customer: Mapping) -> str | None:
+    def _customer(self, customer: Mapping) -> tuple[str | None, str]:
+        """(customer ref or None, note for the rep when the quotation will carry no customer)."""
         email = str(customer.get("email") or "").strip().lower()
         if email:
             if _key(email) in self.customers:
-                return self.customers[_key(email)]
+                return self.customers[_key(email)], ""
             domain = "@" + email.rsplit("@", 1)[-1]
             if _key(domain) in self.customers:
-                return self.customers[_key(domain)]
+                return self.customers[_key(domain)], ""
         name = str(customer.get("name") or "").strip()
         if not name:
-            return None
+            return None, "no customer name on the quote: the GoFreight quotation has no customer, set it there"
         resp = self._call("GET", "/api/v1/trade-partners",
                           params={"name": name, "type[]": "CS", "is_active": "true", "limit": "2"})
         try:
             rows = resp.json()["data"]
         except (ValueError, KeyError, TypeError) as exc:
             raise ConnectorError("GoFreight trade partner lookup returned an unexpected body") from exc
-        return str(rows[0]["ref"]) if len(rows) == 1 and rows[0].get("ref") else None
+        if len(rows) == 1 and rows[0].get("ref"):
+            return str(rows[0]["ref"]), ""
+        what = "no active customer" if not rows else "more than one customer"
+        return None, (f"{what} named {name!r} in GoFreight: the quotation was created without a customer; "
+                      "set it in GoFreight or add the email to GOFREIGHT_MAPPING_FILE")
 
     def _priced_port(self, port: Any) -> str | None:
         """A port the pricing engine chose: {"code", "name"} from the rate sheet row (code is a UN/LOCODE)."""
@@ -270,10 +294,12 @@ class GoFreightTmsRecorder:
         return self.locations.get(_key(text))
 
     # --- HTTP ------------------------------------------------------------------------------------
-    def _call(self, method: str, path: str, **kw) -> httpx.Response:
-        """One API call with retries: 429 and 5xx (honouring Retry-After) and connection failures. A read
-        timeout on a POST is not retried, because the quotation may already exist (no documented
-        idempotency key)."""
+    def _call(self, method: str, path: str, _quotation_no: str | None = None, **kw) -> httpx.Response:
+        """One API call with retries. GET: 429, 5xx (honouring Retry-After) and connection failures.
+        POST (create quotation): only 429 (the request was refused) and connect-level failures (it never
+        reached GoFreight). A read timeout or any 5xx on a POST is not retried, because the quotation may
+        already exist (no documented idempotency key): it raises QuotationMaybeCreated, carrying the
+        quotation number to look for."""
         url = self.base_url + path
         headers = {TOKEN_HEADER: self._token, "Accept": "application/json"}
         last = ""
@@ -285,9 +311,7 @@ class GoFreightTmsRecorder:
                 last = exc.__class__.__name__  # the request never reached GoFreight: safe to retry
             except httpx.TransportError as exc:
                 if method == "POST":
-                    raise ConnectorError(
-                        f"GoFreight did not answer ({exc.__class__.__name__}); the quotation may have been "
-                        "created. Check GoFreight for the quotation number before retrying.") from exc
+                    raise _maybe_created(f"did not answer ({exc.__class__.__name__})", _quotation_no) from exc
                 last = exc.__class__.__name__
             else:
                 status = resp.status_code
@@ -297,6 +321,8 @@ class GoFreightTmsRecorder:
                     raise ConnectorError("GoFreight rejected the API token (HTTP 401)")
                 if status == 403:
                     raise ConnectorError(f"GoFreight refused access to {path} (HTTP 403): {self._excerpt(resp)}")
+                if method == "POST" and 500 <= status < 600:
+                    raise _maybe_created(f"answered HTTP {status}", _quotation_no)
                 if status != 429 and not 500 <= status < 600:
                     raise ConnectorError(f"GoFreight rejected {method} {path} with HTTP {status}: "
                                          f"{self._excerpt(resp)}")
@@ -307,8 +333,18 @@ class GoFreightTmsRecorder:
         raise ConnectorError(f"GoFreight {method} {path} failed after {self.max_attempts} attempts ({last})")
 
     def _excerpt(self, resp: httpx.Response) -> str:
+        """Up to 500 characters of the error body, with the API token (and any echoed token header) removed."""
         text = (resp.text or "").strip().replace("\n", " ")[:500] or "(empty body)"
-        return text.replace(self._token, "[token]") if self._token else text
+        if self._token:
+            text = text.replace(self._token, "[token]")
+        return _TOKEN_ECHO.sub(r"\1[token]", text)
+
+
+def _maybe_created(what: str, quotation_no: str | None) -> QuotationMaybeCreated:
+    where = f" Look for quotation no. {quotation_no!r} in GoFreight" if quotation_no else \
+        " Look for the quote desk reference in the quotation remark in GoFreight"
+    return QuotationMaybeCreated(f"GoFreight {what}; the quotation may have been created.{where} before "
+                                 "recording this quote again.", quotation_no)
 
 
 def from_env(env: Mapping[str, str]) -> GoFreightTmsRecorder | None:
@@ -378,7 +414,7 @@ def _as_date(value: Any) -> date | None:
     if value in (None, ""):
         return None
     if isinstance(value, datetime):
-        return value.astimezone(timezone.utc).date() if value.tzinfo else value.date()
+        return value.astimezone(UTC).date() if value.tzinfo else value.date()
     if isinstance(value, date):
         return value
     text = str(value).strip()
@@ -386,7 +422,7 @@ def _as_date(value: Any) -> date | None:
         if len(text) == 10:
             return date.fromisoformat(text)
         parsed = datetime.fromisoformat(text.replace("Z", "+00:00"))
-        return parsed.astimezone(timezone.utc).date() if parsed.tzinfo else parsed.date()
+        return parsed.astimezone(UTC).date() if parsed.tzinfo else parsed.date()
     except ValueError:
         return None
 
@@ -431,6 +467,6 @@ def _retry_after(resp: httpx.Response, default: float) -> float:
         pass
     try:
         when = parsedate_to_datetime(header)
-        return max(0.0, min((when - datetime.now(timezone.utc)).total_seconds(), MAX_RETRY_AFTER_SECONDS))
+        return max(0.0, min((when - datetime.now(UTC)).total_seconds(), MAX_RETRY_AFTER_SECONDS))
     except (TypeError, ValueError):
         return min(default, MAX_RETRY_AFTER_SECONDS)

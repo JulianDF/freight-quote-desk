@@ -8,13 +8,16 @@ sent email is never reported as failed.
 """
 from __future__ import annotations
 
+import logging
 import smtplib
 import ssl
 from collections.abc import Mapping
 from email.message import EmailMessage
 from email.utils import formatdate, make_msgid
 
-from .base import ConnectorError, ConnectorNotConfigured, SendResult, clean
+from .base import ConnectorError, ConnectorNotConfigured, SendResult, clean, single_address
+
+log = logging.getLogger("quote_desk.smtp")
 
 
 SECURITY_MODES = ("starttls", "ssl")
@@ -51,7 +54,11 @@ class SmtpEmailSender:
 
     def send(self, to: str, subject: str, body_text: str, *,
              reply_to_external_id: str | None = None, html: str | None = None) -> SendResult:
-        msg = self.build_message(to, subject, body_text, reply_to_external_id=reply_to_external_id, html=html)
+        to = single_address(to)  # one recipient only: no list, display name or header injection
+        try:
+            msg = self.build_message(to, subject, body_text, reply_to_external_id=reply_to_external_id, html=html)
+        except ValueError as exc:  # e.g. a line break in the subject
+            raise ConnectorError(f"email could not be built: {exc}") from exc
         smtp = None
         try:
             if self.security == "ssl":
@@ -78,17 +85,27 @@ def _close(smtp) -> None:
         return
     try:
         smtp.quit()
-    except Exception:
+    except Exception as exc:
+        log.debug("SMTP QUIT failed after the message was accepted: %s: %s", type(exc).__name__, exc)
         try:
             smtp.close()
-        except Exception:
-            pass
+        except Exception as exc2:
+            log.debug("SMTP close failed: %s: %s", type(exc2).__name__, exc2)
 
 
 def from_env(env: Mapping[str, str]) -> SmtpEmailSender | None:
     host, sender = clean(env, "SMTP_HOST"), clean(env, "SMTP_FROM")
     if not (host and sender):
+        others = [k for k in ("SMTP_PORT", "SMTP_USER", "SMTP_PASSWORD", "SMTP_SECURITY") if clean(env, k)]
+        if host or sender or others:
+            missing = [k for k, v in (("SMTP_HOST", host), ("SMTP_FROM", sender)) if not v]
+            raise ConnectorNotConfigured(f"SMTP settings are incomplete: {' and '.join(missing)} must be set "
+                                         "(or clear every SMTP_* variable)")
         return None
     port = clean(env, "SMTP_PORT")
-    return SmtpEmailSender(host, int(port) if port else 587, clean(env, "SMTP_USER"),
+    try:
+        number = int(port) if port else 587
+    except ValueError as exc:
+        raise ConnectorNotConfigured("SMTP_PORT must be a number") from exc
+    return SmtpEmailSender(host, number, clean(env, "SMTP_USER"),
                            env.get("SMTP_PASSWORD") or "", sender, security=clean(env, "SMTP_SECURITY") or None)

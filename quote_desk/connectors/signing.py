@@ -29,24 +29,38 @@ def signed_headers(secret: str, raw_body: bytes, *, timestamp: int | None = None
     return {TIMESTAMP_HEADER: ts, SIGNATURE_HEADER: compute_signature(secret, ts, raw_body)}
 
 
+def check_headers(headers: Mapping[str, str], *, window_seconds: int = DEFAULT_REPLAY_WINDOW_SECONDS,
+                  now: float | None = None) -> tuple[bool, str]:
+    """Cheap check of the signature headers alone (present, well-formed, inside the replay window),
+    so a request can be refused before its body is read. Does not verify the signature."""
+    ts = get_header(headers, TIMESTAMP_HEADER)
+    sig = get_header(headers, SIGNATURE_HEADER)
+    if not ts or not sig:
+        return False, "missing signature or timestamp header"
+    sig = sig.strip()
+    if not (ts.isascii() and ts.isdigit() and len(ts) <= 12):
+        return False, "invalid timestamp"
+    if not (sig.isascii() and len(sig) == 7 + 64 and sig[:7].lower() == "sha256="
+            and all(c in "0123456789abcdefABCDEF" for c in sig[7:])):
+        return False, "invalid signature format"
+    current = time.time() if now is None else now
+    if abs(current - int(ts)) > window_seconds:
+        return False, "timestamp outside the replay window"
+    return True, ""
+
+
 def check_signature(secret: str, headers: Mapping[str, str], raw_body: bytes, *,
                     window_seconds: int = DEFAULT_REPLAY_WINDOW_SECONDS,
                     now: float | None = None) -> tuple[bool, str]:
     """Return (ok, reason). Never accepts when the secret is empty."""
     if not secret:
         return False, "webhook secret is not configured"
+    ok, reason = check_headers(headers, window_seconds=window_seconds, now=now)
+    if not ok:
+        return False, reason
     ts = get_header(headers, TIMESTAMP_HEADER)
-    sig = get_header(headers, SIGNATURE_HEADER)
-    if not ts or not sig:
-        return False, "missing signature or timestamp header"
-    try:
-        ts_int = int(ts)
-    except ValueError:
-        return False, "invalid timestamp"
-    current = time.time() if now is None else now
-    if abs(current - ts_int) > window_seconds:
-        return False, "timestamp outside the replay window"
+    sig = get_header(headers, SIGNATURE_HEADER).strip()
     expected = compute_signature(secret, ts, raw_body)
-    if not hmac.compare_digest(expected.encode("utf-8"), sig.strip().encode("utf-8")):
+    if not hmac.compare_digest(expected.encode("ascii"), ("sha256=" + sig[7:].lower()).encode("ascii")):
         return False, "signature mismatch"
     return True, ""

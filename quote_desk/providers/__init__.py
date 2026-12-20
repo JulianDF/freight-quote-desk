@@ -43,9 +43,17 @@ def empty_usage() -> dict:
     return {"input_tokens": 0, "output_tokens": 0, "cached_tokens": 0, "reasoning_tokens": 0}
 
 
+# Client settings for both SDKs (config.py; names kept here for the providers and tests).
+REQUEST_TIMEOUT_SECONDS = config.REQUEST_TIMEOUT_SECONDS
+SDK_MAX_RETRIES = config.SDK_MAX_RETRIES
+
+
 @dataclass
 class ProviderResult:
     """Outcome of one call. Exactly one of parsed / refusal / schema_error is set.
+
+    schema_error with `truncated` True: the output was cut off at the output-token limit (Anthropic
+    stop_reason "max_tokens", OpenAI status "incomplete"); repeating the identical call does not help.
 
     usage: input_tokens (all prompt tokens, cached included), output_tokens, cached_tokens (prompt
     tokens served from the provider's cache), reasoning_tokens (when the provider reports them).
@@ -54,6 +62,7 @@ class ProviderResult:
     refusal: str | None = None
     schema_error: str | None = None
     usage: dict = field(default_factory=empty_usage)
+    truncated: bool = False
 
     @property
     def ok(self) -> bool:
@@ -72,6 +81,50 @@ class Provider(Protocol):
 
 class ProviderConfigError(RuntimeError):
     """The provider cannot be built: not configured, unknown, missing SDK or missing key."""
+
+
+class ProviderFatalError(ProviderConfigError):
+    """The provider rejected the configuration (bad key, no access, unknown model): every further call
+    would fail the same way, so extraction stops with this message instead of retrying or escalating."""
+
+
+# Error classes, by HTTP status and SDK exception name (both SDKs name them alike).
+FATAL, BAD_REQUEST, TRANSIENT, OTHER = "fatal", "bad_request", "transient", "other"
+_FATAL_STATUS = {401, 403, 404}
+_BAD_REQUEST_STATUS = {400, 413, 422}
+_FATAL_NAMES = {"AuthenticationError", "PermissionDeniedError", "NotFoundError"}
+_BAD_REQUEST_NAMES = {"BadRequestError", "UnprocessableEntityError", "RequestTooLargeError"}
+_TRANSIENT_NAMES = {"RateLimitError", "InternalServerError", "APIConnectionError", "APITimeoutError",
+                    "OverloadedError", "ServiceUnavailableError", "ConnectionError", "TimeoutError",
+                    "ReadTimeout", "ConnectTimeout"}
+
+
+def classify_error(error: BaseException) -> str:
+    """fatal (bad key, no access, unknown model: stop), bad_request (this request cannot work: do not
+    repeat it), transient (rate limit, overload, 5xx, network: retry after a pause) or other."""
+    if isinstance(error, ProviderConfigError):
+        return FATAL
+    status = getattr(error, "status_code", None)
+    if status is None:
+        status = getattr(getattr(error, "response", None), "status_code", None)
+    names = {c.__name__ for c in type(error).__mro__}
+    if status in _FATAL_STATUS or names & _FATAL_NAMES:
+        return FATAL
+    if status in _BAD_REQUEST_STATUS or names & _BAD_REQUEST_NAMES:
+        return BAD_REQUEST
+    if (isinstance(status, int) and (status == 429 or status >= 500)) or names & _TRANSIENT_NAMES:
+        return TRANSIENT
+    return OTHER
+
+
+def retry_after_seconds(error: BaseException) -> float | None:
+    """The Retry-After header of a rate-limit response, when there is one."""
+    headers = getattr(getattr(error, "response", None), "headers", None) or {}
+    try:
+        value = headers.get("retry-after") or headers.get("Retry-After")
+        return float(value) if value is not None else None
+    except (TypeError, ValueError, AttributeError):
+        return None
 
 
 def require_key(provider: str, environ: Mapping[str, str] | None = None) -> str:

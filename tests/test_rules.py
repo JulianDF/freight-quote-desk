@@ -5,9 +5,7 @@ from decimal import Decimal as D
 
 import pytest
 
-from quote_desk import citations
-from quote_desk import render
-from quote_desk import rules
+from quote_desk import citations, render, rules
 from quote_desk.parse import attachment_path, parse_attachment
 from quote_desk.schema import Extraction
 
@@ -56,11 +54,14 @@ def test_invented_value_is_unconfirmed_and_never_used(fixtures, emails):
     assert a.bucket == rules.MISSING and a.missing == ["incoterm"]
 
 
-def test_wrong_source_label_is_corrected(fixtures, emails):
+def test_quote_in_another_source_than_named_is_unconfirmed(fixtures, emails):
+    """No cross-source fallback: the quote must be in the source the field names; the reason says where
+    it was found instead."""
     ex = json.loads(json.dumps(fixtures["E0004"]))
     ex["gross_weight_kg"]["source"] = "body"
     _, checks = assess("E0004", ex, emails)
-    assert checks["gross_weight_kg"]["matched_source"] == "E0004_packing_list.xlsx"
+    assert checks["gross_weight_kg"]["status"] == "unconfirmed"
+    assert "E0004_packing_list.xlsx" in checks["gross_weight_kg"]["reason"]
 
 
 # --- buckets on the fixtures ----------------------------------------------------------
@@ -157,3 +158,31 @@ def test_page_uses_the_brand_kit(tmp_path):
         brand.reload()
     assert "Test Forwarder" in html and "--accent: #123456;" in html
     assert "__BRAND_" not in html
+
+
+# --- dates from the model ---------------------------------------------------------------------------
+
+def test_invalid_pickup_date_does_not_crash_and_counts_as_missing(fixtures, emails):
+    ex = json.loads(json.dumps(fixtures["E0004"]))
+    ex["pickup_date"] = {"value": "next Tuesday", "source": "body", "quote": ex["pickup_date"]["quote"]}
+    a, checks = assess("E0004", ex, emails)
+    assert checks["pickup_date"]["status"] == "unconfirmed"
+    assert a.bucket == rules.MISSING and "pickup_date" in a.missing
+    checks["pickup_date"]["status"] = "confirmed"  # even if a stale check said confirmed
+    email = emails["E0004"]
+    atts = [parse_attachment(attachment_path(x)) for x in email["attachments"]]
+    a = rules.assess(ex, checks, email, atts)
+    assert a.bucket == rules.MISSING and any("not a valid date" in w for w in a.warnings)
+
+
+def test_pickup_date_far_before_the_received_date_is_flagged():
+    ex = {"pickup_date": {"value": "2026-01-05"}}
+    checks = {"pickup_date": {"status": "confirmed"}}
+    from datetime import date
+    assert "before the received date" in rules.pickup_warnings(ex, checks, date(2026, 12, 20))[0]
+    assert rules.pickup_warnings({"pickup_date": {"value": "2027-01-05"}}, checks, date(2026, 12, 20)) == []
+
+
+def test_prompt_rolls_a_yearless_date_into_next_year():
+    from quote_desk import extract
+    assert '"5 January" → 2027-01-05' in extract.instructions()

@@ -6,9 +6,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from quote_desk import config
-from quote_desk import extract
-from quote_desk import providers
+from quote_desk import config, extract, providers
 from quote_desk.parse import attachment_path, parse_attachment
 from quote_desk.providers.anthropic_provider import AnthropicProvider
 from quote_desk.providers.fake import FakeProvider
@@ -301,3 +299,136 @@ def test_anthropic_usage_reads_thinking_tokens_and_cache_fields_from_real_shape(
         client, _ = _stub_anthropic(resp)
         res = AnthropicProvider(client=client).parse(system="S", content=[], schema=Extraction, model="m", effort=None)
         assert res.usage == {"input_tokens": 5545, "output_tokens": 1117, "cached_tokens": 0, "reasoning_tokens": 517}
+
+
+# --- cache, error classes, retries and attempt choice ---------------------------------------------
+
+class APIError(Exception):
+    def __init__(self, status, headers=None):
+        super().__init__(f"status {status}")
+        self.status_code = status
+        self.response = SimpleNamespace(status_code=status, headers=headers or {})
+
+
+@pytest.fixture
+def no_sleep(monkeypatch):
+    pauses = []
+    monkeypatch.setattr(extract, "_sleep", pauses.append)
+    return pauses
+
+
+def test_use_cache_false_neither_reads_nor_writes():
+    _run(FakeProvider({FIRST: [GOOD]}))  # fills the cache
+    before = sorted(config.CACHE_DIR.glob("*.json"))
+    fake = FakeProvider({FIRST: [GOOD]})
+    r = _run(fake, use_cache=False)
+    assert fake.calls == [FIRST] and not r["attempts"][0]["cached"]  # not read
+    config.CACHE_DIR.joinpath(before[0].name).unlink()
+    _run(FakeProvider({FIRST: [GOOD]}), use_cache=False)
+    assert list(config.CACHE_DIR.glob("*.json")) == []  # not written
+
+
+def test_failed_cache_write_does_not_fail_a_good_call(monkeypatch, tmp_path):
+    blocker = tmp_path / "file"
+    blocker.write_text("x")
+    monkeypatch.setattr(config, "CACHE_DIR", blocker / "cache")  # mkdir fails: parent is a file
+    r = _run(FakeProvider({FIRST: [GOOD]}))
+    assert r["final_model"] == FIRST and "cache_error" in r["attempts"][0]
+
+
+@pytest.mark.parametrize("status", [401, 403, 404])
+def test_configuration_errors_stop_without_retry_or_escalation(status):
+    fake = FakeProvider({FIRST: [APIError(status)], FALLBACK: [GOOD]})
+    with pytest.raises(providers.ProviderFatalError, match="QUOTE_DESK_LLM_MODEL"):
+        _run(fake)
+    assert fake.calls == [FIRST]
+
+
+def test_bad_request_is_not_repeated_or_escalated():
+    fake = FakeProvider({FIRST: [APIError(400)], FALLBACK: [GOOD]})
+    r = _run(fake)
+    assert fake.calls == [FIRST] and r["final_model"] is None
+    assert r["attempts"][0]["error_class"] == "bad_request"
+
+
+def test_rate_limit_backs_off_and_does_not_escalate(no_sleep):
+    fake = FakeProvider({FIRST: [APIError(429, {"retry-after": "3"}), APIError(503), APIError(429)],
+                         FALLBACK: [GOOD]})
+    r = _run(fake)
+    assert fake.calls == [FIRST, FIRST, FIRST]  # bounded: two pauses, then give up
+    assert no_sleep == [3.0, extract.TRANSIENT_RETRY_PAUSES[1]]
+    assert r["final_model"] is None and not r["escalated"]
+
+
+def test_rate_limit_then_success(no_sleep):
+    fake = FakeProvider({FIRST: [APIError(429), GOOD]})
+    r = _run(fake)
+    assert r["final_model"] == FIRST and no_sleep == [extract.TRANSIENT_RETRY_PAUSES[0]]
+
+
+def test_truncated_output_is_not_retried_identically_but_escalates():
+    class Truncating(FakeProvider):
+        def parse(self, **kw):
+            if kw["model"] == FIRST:
+                self.calls.append(FIRST)
+                return providers.ProviderResult(schema_error="cut off", truncated=True)
+            return super().parse(**kw)
+    fake = Truncating({FALLBACK: [GOOD]})
+    r = _run(fake)
+    assert fake.calls == [FIRST, FALLBACK] and r["attempts"][0]["error_class"] == "truncated"
+    assert r["final_model"] == FALLBACK
+
+
+def test_the_attempt_with_fewer_unconfirmed_values_is_used():
+    worse = {**INVENTED, "destination_city": {"value": "Paris", "source": "body", "quote": "Rotterdam (NL)"}}
+    fake = FakeProvider({FIRST: [INVENTED], FALLBACK: [worse]})
+    r = _run(fake)
+    assert r["escalated"] and r["final_model"] == FIRST
+    assert r["extraction"]["destination_city"]["value"] == "Rotterdam"
+
+
+def test_error_classes():
+    assert providers.classify_error(APIError(401)) == "fatal"
+    assert providers.classify_error(APIError(404)) == "fatal"
+    assert providers.classify_error(APIError(400)) == "bad_request"
+    assert providers.classify_error(APIError(429)) == "transient"
+    assert providers.classify_error(APIError(529)) == "transient"
+    assert providers.classify_error(ConnectionError("reset")) == "transient"
+    assert providers.classify_error(RuntimeError("x")) == "other"
+
+
+# --- provider limits and timeouts -----------------------------------------------------------------
+
+def test_openai_sets_output_limit_and_reports_incomplete_output():
+    sent = {}
+
+    def parse(**kw):
+        sent.update(kw)
+        return SimpleNamespace(output=[], output_parsed=None, usage=None, status="incomplete",
+                               incomplete_details=SimpleNamespace(reason="max_output_tokens"))
+    p = OpenAIProvider(client=SimpleNamespace(responses=SimpleNamespace(parse=parse)))
+    res = p.parse(system="S", content=[], schema=Extraction, model="gpt-6-luna", effort=None)
+    assert sent["max_output_tokens"] > 0
+    assert res.truncated and "max_output_tokens" in res.schema_error
+
+
+def test_openai_cut_off_json_is_reported_as_truncated():
+    def parse(**kw):
+        Extraction.model_validate_json('{"kind": "quo')  # what the SDK does with the output text
+    p = OpenAIProvider(client=SimpleNamespace(responses=SimpleNamespace(parse=parse)))
+    res = p.parse(system="S", content=[], schema=Extraction, model="m", effort=None)
+    assert res.truncated and not res.ok
+
+
+def test_anthropic_max_tokens_is_reported_as_truncated():
+    client, _ = _stub_anthropic(_anthropic_response('{"kind": "quote', "max_tokens"))
+    res = AnthropicProvider(client=client).parse(system="S", content=[], schema=Extraction, model="m", effort=None)
+    assert res.truncated
+
+
+@pytest.mark.parametrize("cls", [OpenAIProvider, AnthropicProvider])
+def test_sdk_clients_have_explicit_timeouts(cls):
+    pytest.importorskip(cls.name)
+    p = cls(api_key="test-key-not-real")  # builds the client only; no request is made
+    assert p.client.timeout == providers.REQUEST_TIMEOUT_SECONDS
+    assert p.client.max_retries == providers.SDK_MAX_RETRIES

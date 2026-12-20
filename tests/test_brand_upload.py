@@ -306,20 +306,21 @@ def test_save_never_writes_outside_and_rejects_forged_logo(tmp_path):
 
 def test_failed_save_keeps_old_kit(tmp_path, monkeypatch):
     kit = tmp_path / "kit"
-    bu.save_brand_kit(kit, bu.validate_brand_fields({"company_name": "Old Co"}))
+    bu.save_brand_kit(kit, bu.validate_brand_fields({"company_name": "Old Co"}), {"light": bu.validate_logo("a", png())})
     real = bu.os.replace
-    calls = {"n": 0}
 
     def flaky(src, dst):
-        calls["n"] += 1
-        if calls["n"] == 2:            # the swap of the new directory
+        if str(dst).endswith("brand.json"):
             raise OSError("disk")
         return real(src, dst)
     monkeypatch.setattr(bu.os, "replace", flaky)
-    with pytest.raises(OSError):
-        bu.save_brand_kit(kit, bu.validate_brand_fields({"company_name": "New Co"}))
+    with pytest.raises(BrandKitError) as e:           # a clean error, not a raw OSError
+        bu.save_brand_kit(kit, bu.validate_brand_fields({"company_name": "New Co"}), {"light": bu.validate_logo("b", png(6, 6))})
+    assert e.value.code == "save_failed"
     monkeypatch.undo()
     assert json.loads((kit / "brand.json").read_text())["company_name"] == "Old Co"
+    assert bu.save_brand_kit(kit, bu.validate_brand_fields({"company_name": "Newer"}))  # recovers; stray logo cleaned
+    assert sorted(p.name for p in kit.iterdir()) == sorted(["brand.json", json.loads((kit / "brand.json").read_text())["logo"]["light"]])
     assert not [p for p in tmp_path.iterdir() if p.name.startswith(".brand-")]
 
 

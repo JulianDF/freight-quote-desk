@@ -1,13 +1,17 @@
-import base64
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime, timezone
 
 import httpx
 import pytest
 
 from quote_desk.connectors import ConnectorError, EventReference
-from quote_desk.connectors.microsoft_graph import (GraphClient, GraphEmailSender, GraphMailbox,
-                                                   GraphWebhook, MAX_MAIL_SUBSCRIPTION_MINUTES)
+from quote_desk.connectors.microsoft_graph import (
+    MAX_MAIL_SUBSCRIPTION_MINUTES,
+    GraphClient,
+    GraphEmailSender,
+    GraphMailbox,
+    GraphWebhook,
+)
 from tests.connectors.graph_fixtures import MESSAGE, NOTIFICATION, TOKEN_OK, attachment
 
 
@@ -102,7 +106,7 @@ def test_429_gives_up(env):
 def test_create_subscription_payload(env):
     mock, client, _, _ = env
     mock.add("POST", "/subscriptions", httpx.Response(201, json={"id": "sub-1"}))
-    now = datetime(2026, 12, 1, 12, 0, tzinfo=timezone.utc)
+    now = datetime(2026, 12, 1, 12, 0, tzinfo=UTC)
     client.create_subscription("https://desk.example.test/hooks/graph", "s3cret-state", minutes=999999, now=now)
     req = mock.graph_calls()[-1]
     body = json.loads(req.content)
@@ -126,7 +130,7 @@ def test_renew_and_delete(env):
     mock, client, _, _ = env
     mock.add("PATCH", "/subscriptions/sub-1", httpx.Response(200, json={"id": "sub-1"}))
     mock.add("DELETE", "/subscriptions/sub-1", httpx.Response(204))
-    now = datetime(2026, 12, 1, 12, 0, tzinfo=timezone.utc)
+    now = datetime(2026, 12, 1, 12, 0, tzinfo=UTC)
     client.renew_subscription("sub-1", minutes=60, now=now)
     assert json.loads(mock.graph_calls()[-1].content) == {"expirationDateTime": "2026-12-01T13:00:00.0000000Z"}
     client.delete_subscription("sub-1")
@@ -181,7 +185,7 @@ def test_parse_dedupes_and_skips_lifecycle():
 
 
 def test_webhook_requires_client_state():
-    with pytest.raises(Exception):
+    with pytest.raises(ConnectorError):
         GraphWebhook("")
 
 
@@ -200,11 +204,11 @@ def test_fetch_message_with_attachments_and_pagination(env):
     msg = GraphMailbox(client).fetch(EventReference("microsoft_graph", "AAMkADhMGAAA="))
     assert msg.sender == "pat@customer.test" and msg.sender_name == "Pat Example"
     assert msg.subject == "Spot quote Hamburg to Milan" and msg.body_text.startswith("Please quote")
-    assert msg.received_at == datetime(2026, 12, 1, 9, 15, 8, tzinfo=timezone.utc)
+    assert msg.received_at == datetime(2026, 12, 1, 9, 15, 8, tzinfo=UTC)
     assert [(a.name, a.content) for a in msg.attachments] == [("packing.xlsx", b"xls"), ("big.pdf", b"pdf")]
     assert msg.raw["skipped_attachments"] == ["fwd.eml"]
     first = mock.graph_calls()[0]
-    assert first.headers["Prefer"] == 'outlook.body-content-type="text"'
+    assert first.headers["Prefer"] == 'outlook.body-content-type="text", IdType="ImmutableId"'
 
 
 def test_fetch_without_attachments_skips_attachment_call(env):

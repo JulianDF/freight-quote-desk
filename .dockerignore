@@ -18,3 +18,7 @@ docs
 .github
 .claude
 demo/ground_truth.jsonl
+.ruff_cache
+.coverage
+coverage.xml
+htmlcov

@@ -2,6 +2,8 @@
 
 What has been run against a real service, and what has not. Tests and the offline page use stubs and need no key.
 
+Note, 2026-12-18: the recorded checks below predate the current prompt version (`PROMPT_VERSION` in `quote_desk/extract.py`, now `v5`) and the changes to provider error handling (classified errors, bounded retries, no escalation on a rejected key), request timeouts and output caps. The prompt and those changes have been exercised only against fakes and stubs. Nothing was run live after them, and no connector was ever run live.
+
 ## Anthropic extraction provider, 2026-12-18
 
 - SDK: `anthropic` 2.22.0 (Python 3.12). Provider: `QUOTE_DESK_LLM_PROVIDER=anthropic`.
@@ -50,9 +52,20 @@ Regression tests for both are in `tests/test_providers.py` (stub responses shape
 
 ### Not checked
 
-- The OpenAI provider.
+- The OpenAI provider as it is now. The recorded run of 2026-09-28 (below) is its only live use; the current prompt, `max_output_tokens`, the handling of incomplete responses, timeouts and retries have run only against stubs.
 - Any connector (Microsoft Graph, web form webhook, SMTP, TMS webhook).
 - The server's intake path under real mail, and the approval and send steps with a live provider.
 - Batch runs of the full 300 emails, rate limits and concurrency (`config.MAX_WORKERS`).
-- Refusals and `max_tokens` cut-offs against the real API (covered by stubs only).
+- Refusals and `max_tokens` cut-offs against the real API (covered by stubs only), and the current timeouts, retries and output caps.
 - Sonnet on scanned or attachment-heavy emails; the fallback was exercised with one body-only email.
+
+## OpenAI extraction provider, recorded run of 2026-09-28
+
+The run file `demo/runs/20260928-175421_all-v3.json` is a live run of the OpenAI provider over the 300 synthetic demo emails. It was written up here afterwards, on 2026-12-20, from the run file and the owner's confirmation that the run was live; no notes were taken at the time.
+
+- What the run file records: run `all-v3`, started 2026-09-28T17:51:51, prompt version `v3`, model `gpt-6-luna`, fallback `gpt-6-sol`, reasoning effort `low`, 300 emails, none escalated, none failed.
+- 120 of the 300 results came from new calls in this run (583,203 input tokens, 85,975 output tokens, USD 0.1013 as the code reports it, 150.1 seconds). The other 180 were taken from the response cache of earlier runs with the same model, so the file is a mix of several runs.
+- Not recorded: the SDK version, the Python version, and the dates of the earlier runs behind the cached results.
+- The fallback model was never called in this run. The default fallback in `config.py` has since changed to `gpt-6.1-sol`, which has not been run live.
+- The run used prompt `v3`. The prompt is now `v5` and the provider code has changed since (see the note at the top), so this run says nothing about the current prompt or the current error handling.
+- `demo/README.md` gives the accuracy figures of this run and how to read them.

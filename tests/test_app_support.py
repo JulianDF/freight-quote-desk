@@ -72,6 +72,13 @@ def live_env(tmp_path: Path, **extra) -> dict:
     data = tmp_path / "data"
     if not (data / "rate_sheets").exists():
         shutil.copytree(config.DEMO_DIR / "rate_sheets", data / "rate_sheets")  # stands in for the user's sheets
+    extra.setdefault("QUOTE_DESK_PUBLIC_URL", "http://localhost:8000")  # required outside demo mode
+    # Outside demo mode simulated outputs must be chosen explicitly (integrations.unintended_simulation):
+    # opt in, unless the test configures a real sender or TMS target itself.
+    if not any(k.startswith(("SMTP_", "GRAPH_", "EMAIL_SENDER")) for k in extra):
+        extra["EMAIL_SENDER"] = "simulated"
+    if not any(k.startswith(("TMS_", "GOFREIGHT_")) for k in extra):
+        extra["TMS_PROVIDER"] = "simulated"
     return env_for(tmp_path, "live", QUOTE_DESK_DEMO="0", QUOTE_DESK_SECRET_KEY=LIVE_SECRET,
                    QUOTE_DESK_ADMIN_PASSWORD=LIVE_PASSWORD, QUOTE_DESK_DATA_DIR=str(data), **extra)
 

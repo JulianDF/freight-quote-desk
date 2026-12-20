@@ -14,3 +14,7 @@ dist/
 var/
 data/
 .claude/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/

@@ -9,21 +9,38 @@ citation checks, assessment with the priced draft). Money is stored as decimal s
 """
 from __future__ import annotations
 
-from datetime import datetime, timezone
+import hashlib
+from datetime import UTC, datetime
 
-from sqlalchemy import (JSON, Boolean, DateTime, ForeignKey, Integer, LargeBinary, String, Text,
-                        UniqueConstraint, create_engine, event, false, inspect, text, update)
+from sqlalchemy import (
+    JSON,
+    Boolean,
+    DateTime,
+    ForeignKey,
+    Index,
+    Integer,
+    LargeBinary,
+    String,
+    Text,
+    UniqueConstraint,
+    create_engine,
+    event,
+    false,
+    inspect,
+    text,
+    update,
+)
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship, sessionmaker
 
 
 def utcnow() -> datetime:
-    return datetime.now(timezone.utc).replace(tzinfo=None)
+    return datetime.now(UTC).replace(tzinfo=None)
 
 
 def iso_now() -> str:
     """UTC timestamp with microseconds, e.g. 2026-12-17T10:00:00.123456Z (sorts as text)."""
-    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%fZ")
+    return datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%S.%fZ")
 
 
 class Base(DeclarativeBase):
@@ -89,24 +106,39 @@ class PipelineResult(Base):
 
 
 class Decision(Base):
-    """One entry of the rep decision log (approve, senior approve, escalate, reject, take over, send...)."""
+    """One entry of the rep decision log (approve, senior approve, escalate, reject, take over, send...).
+
+    `seq` is the entry's place in its request's log, written by the desk's decision step (workflow.py).
+    It is unique per request (index uq_decision_seq), so two decisions taken at the same moment on the
+    same log cannot both be stored: the second fails and is refused, in any process and on SQLite as
+    on Postgres. Rows written before the column existed, and entries the server adds outside the desk
+    step (re-pricing), have none."""
     __tablename__ = "decisions"
+    __table_args__ = (Index("uq_decision_seq", "request_id", "seq", unique=True),)
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    seq: Mapped[int | None] = mapped_column(Integer)
     request_id: Mapped[str] = mapped_column(ForeignKey("requests.id", ondelete="CASCADE"), index=True)
     action: Mapped[str] = mapped_column(String(40))
     margin: Mapped[str | None] = mapped_column(String(20))  # decimal string, e.g. "0.14"
     price_eur: Mapped[str | None] = mapped_column(String(30))  # decimal string, computed on the server
     engine_margin: Mapped[str | None] = mapped_column(String(20))  # the draft's margin, to show the change
+    # approvals and escalations: 1 - cost / price after rounding (the margin the customer's price really leaves)
+    effective_margin: Mapped[str | None] = mapped_column(String(20))
     note: Mapped[str | None] = mapped_column(Text)
     review_seconds: Mapped[int | None] = mapped_column(Integer)
     by_user: Mapped[str] = mapped_column(String(120))
     at: Mapped[str] = mapped_column(String(32), default=iso_now)
+    # approvals: a hash of the priced draft approved, so a draft replaced afterwards is not sent on it
+    draft_fingerprint: Mapped[str | None] = mapped_column(String(64))
+    # sends: the address the email went to (the customer's, or the one the rep typed instead)
+    recipient: Mapped[str | None] = mapped_column(String(320))
 
     def to_page(self) -> dict:
         d = {"action": self.action, "at": self.at, "by": self.by_user}
         for key, value in (("margin", self.margin), ("price", self.price_eur), ("note", self.note),
-                           ("review_seconds", self.review_seconds)):
+                           ("review_seconds", self.review_seconds), ("to", self.recipient),
+                           ("effective_margin", self.effective_margin)):
             if value is not None:
                 d[key] = value
         return d
@@ -134,14 +166,24 @@ class OutboundEmail(Base):
                 "state": self.state, "sender": self.sender, "at": self.created_at, "detail": self.detail}
 
 
+def hash_token(token: str) -> str:
+    """What is stored for an accept token: its SHA-256, so a copy of the database holds no usable link.
+    The token is 32 random bytes, so a plain hash (no salt, no stretching) is enough."""
+    return "sha256:" + hashlib.sha256(token.encode("utf-8")).hexdigest()
+
+
 class Quote(Base):
-    """An approved quote sent to the customer, with its unguessable accept token."""
+    """An approved quote sent to the customer. The accept token itself is never stored: the column
+    `token` holds hash_token(token) (older databases are converted at start-up, see
+    _hash_legacy_tokens). The plain token exists only in the email sent to the customer; `token` on a
+    loaded object is the presented token, set by the desk after a lookup or right after sending."""
     __tablename__ = "quotes"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     request_id: Mapped[str] = mapped_column(ForeignKey("requests.id", ondelete="CASCADE"), index=True)
     quote_ref: Mapped[str] = mapped_column(String(60))
-    token: Mapped[str] = mapped_column(String(100), unique=True, index=True)
+    token_hash: Mapped[str] = mapped_column("token", String(100), unique=True, index=True)
+    token = None  # not a column: the plain token when known (see the class docstring)
     price_eur: Mapped[str] = mapped_column(String(30))
     cost_eur: Mapped[str] = mapped_column(String(30))
     margin: Mapped[str] = mapped_column(String(20))
@@ -180,14 +222,17 @@ class TmsRecord(Base):
     ok: Mapped[bool] = mapped_column(Boolean)
     # True when the TMS does not take this service and nothing was recorded (ok is then also True)
     skipped: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+    # True when the TMS gave no definite answer to a create (GoFreight QuotationMaybeCreated): the record
+    # may exist, so a retry needs the rep's confirmation that they checked the TMS first
+    maybe_created: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
     reference: Mapped[str | None] = mapped_column(String(255))
     detail: Mapped[str | None] = mapped_column(Text)
     payload: Mapped[dict] = mapped_column(JSON)
     created_at: Mapped[str] = mapped_column(String(32), default=iso_now)
 
     def to_page(self) -> dict:
-        return {"recorder": self.recorder, "ok": self.ok, "skipped": bool(self.skipped), "reference": self.reference, "detail": self.detail,
-                "at": self.created_at}
+        return {"recorder": self.recorder, "ok": self.ok, "skipped": bool(self.skipped), "reference": self.reference,
+                "detail": self.detail, "maybe_created": bool(self.maybe_created), "at": self.created_at}
 
 
 class Lease(Base):
@@ -204,9 +249,11 @@ class Lease(Base):
 class SendClaim(Base):
     """One claim per email the desk is about to send: committed before the sender is called, so two
     workers (or two clicks) cannot send the same quote or clarification twice. The unique constraint
-    is the guard: the second insert fails. `key` is the approval decision id for a quote and
-    "clarification" for a clarification. State: sending (claimed, outcome not yet stored), sent.
-    A failed send deletes its claim, so the rep can send again."""
+    is the guard: the second insert fails. `key` is "quote" for a quote (one quote email per request,
+    whatever approval it is sent on) and "clarification:<n>" for a clarification (n = times the request
+    was reopened before; older rows hold the approval id or "clarification"). State: sending (claimed,
+    outcome not yet stored), sent. While a claim of a request is `sending`, the desk takes no other
+    decision on that request. A failed send deletes its claim, so the rep can send again."""
     __tablename__ = "send_claims"
     __table_args__ = (UniqueConstraint("request_id", "kind", "key", name="uq_send_claim"),)
 
@@ -282,6 +329,8 @@ def make_sessionmaker(engine):
 def create_tables(engine) -> None:
     Base.metadata.create_all(engine)
     _add_missing_columns(engine)
+    _add_missing_indexes(engine)
+    _hash_legacy_tokens(engine)
 
 
 def _add_missing_columns(engine) -> None:
@@ -296,7 +345,36 @@ def _add_missing_columns(engine) -> None:
 
 
 # (table, column, column definition) for columns added after the first release
-ADDED_COLUMNS = [("tms_records", "skipped", "BOOLEAN NOT NULL DEFAULT false")]
+ADDED_COLUMNS = [("tms_records", "skipped", "BOOLEAN NOT NULL DEFAULT false"),
+                 ("tms_records", "maybe_created", "BOOLEAN NOT NULL DEFAULT false"),
+                 ("decisions", "seq", "INTEGER"),
+                 ("decisions", "draft_fingerprint", "VARCHAR(64)"),
+                 ("decisions", "recipient", "VARCHAR(320)"),
+                 ("decisions", "effective_margin", "VARCHAR(20)")]
+# (index name, table, columns) for unique indexes added after the first release; created with
+# CREATE UNIQUE INDEX IF NOT EXISTS (SQLite and Postgres). Existing rows have NULL there, and NULLs never
+# collide in a unique index on either database.
+ADDED_UNIQUE_INDEXES = [("uq_decision_seq", "decisions", "request_id, seq")]
+
+
+def _add_missing_indexes(engine) -> None:
+    insp = inspect(engine)
+    for name, table, columns in ADDED_UNIQUE_INDEXES:
+        if table in insp.get_table_names():
+            with engine.begin() as conn:
+                conn.execute(text(f"CREATE UNIQUE INDEX IF NOT EXISTS {name} ON {table} ({columns})"))
+
+
+def _hash_legacy_tokens(engine) -> None:
+    """Databases from before token hashing hold plain accept tokens in quotes.token: replace each with
+    its hash, so the links already sent keep working and no plain token stays stored. Idempotent."""
+    if "quotes" not in inspect(engine).get_table_names():
+        return
+    with engine.begin() as conn:
+        rows = conn.execute(text("SELECT id, token FROM quotes WHERE token NOT LIKE 'sha256:%'")).all()
+        for quote_id, token in rows:
+            conn.execute(text("UPDATE quotes SET token = :h WHERE id = :id"),
+                         {"h": hash_token(token), "id": quote_id})
 
 
 def acquire_lease(sessions, name: str, holder: str, seconds: float) -> bool:

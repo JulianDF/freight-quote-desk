@@ -14,15 +14,22 @@ import os
 import re
 import shutil
 import struct
-import tempfile
+import time
 import unicodedata
 import xml.etree.ElementTree as ET
+import zlib
+from collections.abc import Mapping
+from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Mapping
 
 import defusedxml.ElementTree as DET
 from defusedxml import DefusedXmlException
+
+try:  # lock between concurrent saves (POSIX); without it saves are not serialised
+    import fcntl
+except ImportError:  # pragma: no cover
+    fcntl = None
 
 DEFAULT_KIT_FILE = Path(__file__).resolve().parent.parent / "brand" / "default" / "brand.json"
 
@@ -31,6 +38,8 @@ MAX_LOGO_BYTES = 512 * 1024
 MAX_LOGO_DIMENSION = 4096          # pixels per side, raster logos
 MAX_SVG_ELEMENTS = 5000
 MAX_SVG_DEPTH = 40
+MAX_SVG_USE = 50                   # <use> elements
+MAX_SVG_RENDERED = 20000           # shapes drawn once every <use> is expanded
 MAX_ATTR_LENGTH = 20000            # path data can be long
 LOGO_SLOTS = ("light", "dark")
 TEXT_LIMITS = {
@@ -88,6 +97,7 @@ _HEX_RE = re.compile(r"#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA
 _FUNC_RE = re.compile(rf"(?:rgb|rgba|hsl|hsla)\(\s*{_ARG}(?:\s*[,\s]\s*{_ARG}){{2}}(?:\s*[,/]\s*{_ARG})?\s*\)",
                       re.IGNORECASE)
 _ENTITY_RE = re.compile(r"&(?:#\d+|#x[0-9a-fA-F]+|[A-Za-z][A-Za-z0-9]*);")
+_PLACEHOLDER_RE = re.compile(r"__\w+__")  # the __TOKEN__ form the prompt and page templates substitute
 
 
 def _is_colour(value: str) -> bool:
@@ -112,6 +122,8 @@ def _clean_text(name: str, value, limit: int, *, required: bool, multiline: bool
     value = "".join(out).strip()
     if "<" in value or ">" in value or _ENTITY_RE.search(value):
         raise BrandKitError("html_not_allowed", f"{name} must be plain text without HTML.")
+    if _PLACEHOLDER_RE.search(value):
+        raise BrandKitError("placeholder_not_allowed", f"{name} cannot contain a __TOKEN__ style placeholder.")
     if required and not value:
         raise BrandKitError("missing_text", f"{name} cannot be empty.")
     if len(value) > limit:
@@ -119,11 +131,31 @@ def _clean_text(name: str, value, limit: int, *, required: bool, multiline: bool
     return value
 
 
-def validate_brand_fields(data: Mapping) -> BrandFields:
-    """Validate text fields and palette. Missing items fall back to the default kit."""
+def _base_kit(base: Mapping | None) -> dict:
+    """The kit that missing items fall back to: the default kit, overlaid with `base` (the kit in use)."""
+    kit = _default_kit()
+    kit["about_note"] = ""   # the demo company's note is not wanted unless it is the kit in use
+    if not isinstance(base, Mapping):
+        return kit
+    for name in TEXT_LIMITS:
+        if isinstance(base.get(name), str):
+            kit[name] = base[name]
+    if isinstance(base.get("signoff"), Mapping):
+        kit["signoff"] = {**kit["signoff"], **{k: v for k, v in base["signoff"].items() if isinstance(v, str)}}
+    if isinstance(base.get("colors"), Mapping):
+        for mode in ("light", "dark"):
+            if isinstance(base["colors"].get(mode), Mapping):
+                kit["colors"][mode] = {**kit["colors"][mode],
+                                       **{k: v for k, v in base["colors"][mode].items() if isinstance(v, str)}}
+    return kit
+
+
+def validate_brand_fields(data: Mapping, base: Mapping | None = None) -> BrandFields:
+    """Validate text fields and palette. Items missing from `data` fall back to `base` (the kit in use,
+    so a partial update changes only what it names), or to the default kit when no base is given."""
     if not isinstance(data, Mapping):
         raise BrandKitError("invalid_fields", "Brand fields must be an object.")
-    default = _default_kit()
+    default = _base_kit(base)
     allowed = set(TEXT_LIMITS) | {"signoff", "colors"}
     unknown = sorted(str(k) for k in data if k not in allowed)
     if unknown:
@@ -135,7 +167,7 @@ def validate_brand_fields(data: Mapping) -> BrandFields:
             text[name] = _clean_text(name, data[name], limit, required=name != "about_note",
                                      multiline=name == "about_note")
         else:
-            text[name] = "" if name == "about_note" else default[name]
+            text[name] = default[name]
 
     signoff = dict(default["signoff"])
     given = data.get("signoff")
@@ -200,8 +232,32 @@ _URL_ATTRS = {"fill", "stroke", "clip-path", "mask"}
 _ID_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_.:-]{0,63}")
 _LOCAL_URL_RE = re.compile(r"url\(\s*['\"]?#([A-Za-z_][A-Za-z0-9_.:-]{0,63})['\"]?\s*\)")
 _BAD_VALUE_RE = re.compile(r"javascript:|vbscript:|data:|expression\s*\(|@import|<|>|\\|/\*|&", re.IGNORECASE)
-_BAD_STYLE_RE = re.compile(r"url\s*\(|@import|expression|javascript:|vbscript:|data:|<|>|\\|/\*|behavior|-moz-binding",
-                           re.IGNORECASE)
+_BAD_STYLE_RE = re.compile(
+    r"url\s*\(|@|expression|javascript:|vbscript:|data:|<|>|\\|/\*|behavior|-moz-binding|image\s*\(|image-set|"
+    r"cross-fade|element\s*\(|paint\s*\(|src\s*\(|\bimport\b", re.IGNORECASE)
+_FUNC_CALL_RE = re.compile(r"([A-Za-z][A-Za-z0-9-]*)\s*\(")
+_VALUE_FUNCTIONS = {"rgb", "rgba", "hsl", "hsla", "matrix", "translate", "scale", "rotate", "skewx", "skewy"}
+_STYLE_VALUE_RE = re.compile(r"[A-Za-z0-9#%.,\s()+/'\"-]*")
+
+
+def _functions_ok(value: str) -> bool:
+    return all(name.casefold() in _VALUE_FUNCTIONS for name in _FUNC_CALL_RE.findall(value))
+
+
+def _style_ok(value: str) -> bool:
+    """A style attribute is kept only when every declaration is an allow-listed presentation property with
+    a plain value (keywords, numbers, colours): no url(), image-set(), @rules, expression() or the like."""
+    if _BAD_STYLE_RE.search(value):
+        return False
+    for declaration in value.split(";"):
+        if not declaration.strip():
+            continue
+        prop, sep, val = declaration.partition(":")
+        if not sep or prop.strip() not in _PRESENTATION:
+            return False
+        if not _STYLE_VALUE_RE.fullmatch(val) or not _functions_ok(val):
+            return False
+    return True
 
 
 def _local_name(tag: str) -> tuple[str, str]:
@@ -235,19 +291,18 @@ def _clean_attrs(el_name: str, attrs: Mapping[str, str]) -> dict[str, str]:
             if not _ID_RE.fullmatch(value):
                 continue
         elif name == "style":
-            if _BAD_STYLE_RE.search(value):
+            if not _style_ok(value):
                 continue
         elif name in _URL_ATTRS and "url(" in value.lower():
             if not _LOCAL_URL_RE.fullmatch(value):
                 continue
-        elif _BAD_VALUE_RE.search(value):
+        elif _BAD_VALUE_RE.search(value) or not _functions_ok(value):
             continue
         out[key] = value
     return out
 
 
-def sanitise_svg(content: bytes) -> bytes:
-    """Parse safely, rebuild from an allow-list and return re-serialised XML. Raises BrandKitError."""
+def _parse_svg(content) -> ET.Element:
     if not isinstance(content, (bytes, bytearray)):
         raise BrandKitError("invalid_svg", "The SVG could not be read.")
     try:
@@ -258,76 +313,126 @@ def sanitise_svg(content: bytes) -> bytes:
         raise BrandKitError("invalid_svg", "The SVG could not be read as valid XML.") from None
     except RecursionError:
         raise BrandKitError("svg_too_complex", "The SVG is nested too deeply.") from None
-
     if root.tag != f"{{{SVG_NS}}}svg":
         raise BrandKitError("invalid_svg", "The file is not an SVG image.")
+    return root
 
-    count = 0
+
+def _check_element_count(root: ET.Element) -> None:
+    count = uses = 0
     for node in root.iter():
         count += 1
         if count > MAX_SVG_ELEMENTS:
             raise BrandKitError("svg_too_complex", "The SVG has too many elements.")
+        if _local_name(node.tag)[1] == "use":
+            uses += 1
+            if uses > MAX_SVG_USE:
+                raise BrandKitError("svg_too_complex", "The SVG has too many <use> references.")
 
-    kept_ids: set[str] = set()
 
-    def rebuild(node: ET.Element, depth: int) -> ET.Element | None:
-        if depth > MAX_SVG_DEPTH:
-            raise BrandKitError("svg_too_complex", "The SVG is nested too deeply.")
-        ns, name = _local_name(node.tag)
-        if ns != SVG_NS or name not in _ELEMENTS:
-            return None                       # element and everything inside it is dropped
-        attrs = _clean_attrs(name, node.attrib)
-        new = ET.Element(f"{{{SVG_NS}}}{name}", attrs)
-        if "id" in attrs:
-            kept_ids.add(attrs["id"])
-        if name in _TEXT_ELEMENTS and node.text and node.text.strip():
-            if not _BAD_VALUE_RE.search(node.text):
-                new.text = node.text
-        for child in node:
-            built = rebuild(child, depth + 1)
-            if built is not None:
-                new.append(built)
-                if name in _TEXT_ELEMENTS and child.tail and child.tail.strip() \
-                        and not _BAD_VALUE_RE.search(child.tail):
-                    built.tail = child.tail
-        return new
+def _rebuild(node: ET.Element, depth: int, kept_ids: set[str]) -> ET.Element | None:
+    """Copy `node` and its children, keeping only allow-listed elements, attributes and text."""
+    if depth > MAX_SVG_DEPTH:
+        raise BrandKitError("svg_too_complex", "The SVG is nested too deeply.")
+    ns, name = _local_name(node.tag)
+    if ns != SVG_NS or name not in _ELEMENTS:
+        return None                       # element and everything inside it is dropped
+    attrs = _clean_attrs(name, node.attrib)
+    new = ET.Element(f"{{{SVG_NS}}}{name}", attrs)
+    if "id" in attrs:
+        kept_ids.add(attrs["id"])
+    if name in _TEXT_ELEMENTS and node.text and node.text.strip():
+        if not _BAD_VALUE_RE.search(node.text):
+            new.text = node.text
+    for child in node:
+        built = _rebuild(child, depth + 1, kept_ids)
+        if built is not None:
+            new.append(built)
+            if name in _TEXT_ELEMENTS and child.tail and child.tail.strip() \
+                    and not _BAD_VALUE_RE.search(child.tail):
+                built.tail = child.tail
+    return new
 
-    new_root = rebuild(root, 0)
-    assert new_root is not None
 
-    # Second pass: drop references to ids that do not exist; count what is actually drawn.
-    def prune(node: ET.Element, in_defs: bool) -> None:
-        for child in list(node):
-            name = _local_name(child.tag)[1]
-            if name == "use":
-                ref = child.attrib.get("href") or child.attrib.get(f"{{{XLINK_NS}}}href")
-                if not ref or ref[1:] not in kept_ids:
-                    node.remove(child)
-                    continue
-            prune(child, in_defs or name in ("defs", "symbol", "clipPath", "mask"))
-        for key in [k for k in node.attrib if k in _URL_ATTRS]:
-            match = _LOCAL_URL_RE.fullmatch(node.attrib[key])
-            if match and match.group(1) not in kept_ids:
-                del node.attrib[key]
+def _href(node: ET.Element) -> str | None:
+    return node.attrib.get("href") or node.attrib.get(f"{{{XLINK_NS}}}href")
 
-    prune(new_root, False)
 
-    def visible_shapes(node: ET.Element, hidden: bool) -> int:
-        total = 0
-        for child in node:
-            name = _local_name(child.tag)[1]
-            child_hidden = hidden or name in ("defs", "symbol", "clipPath", "mask", "linearGradient", "radialGradient")
-            if not child_hidden and name in _SHAPES:
-                if name in ("text", "tspan"):
-                    total += 1 if (child.text or "").strip() or len(child) else 0
-                else:
-                    total += 1
-            total += visible_shapes(child, child_hidden)
+def _prune_references(node: ET.Element, kept_ids: set[str]) -> None:
+    """Drop `<use>` and `url(#id)` references to ids that do not exist in the cleaned file."""
+    for child in list(node):
+        if _local_name(child.tag)[1] == "use":
+            ref = _href(child)
+            if not ref or ref[1:] not in kept_ids:
+                node.remove(child)
+                continue
+        _prune_references(child, kept_ids)
+    for key in [k for k in node.attrib if k in _URL_ATTRS]:
+        match = _LOCAL_URL_RE.fullmatch(node.attrib[key])
+        if match and match.group(1) not in kept_ids:
+            del node.attrib[key]
+
+
+def _check_expansion(root: ET.Element) -> None:
+    """A `<use>` draws its target again, so nested uses multiply (101 nested pairs draw 2^101 shapes).
+    Count what would be drawn, with a cap, and refuse reference loops."""
+    by_id: dict[str, ET.Element] = {}
+    for node in root.iter():
+        node_id = node.attrib.get("id")
+        if node_id and node_id not in by_id:
+            by_id[node_id] = node
+    weights: dict[int, int] = {}
+    active: set[int] = set()
+
+    def weight(node: ET.Element) -> int:
+        key = id(node)
+        if key in weights:
+            return weights[key]
+        if key in active:
+            raise BrandKitError("svg_too_complex", "The SVG has a <use> that refers to itself.")
+        active.add(key)
+        total = 1 + sum(weight(child) for child in node)
+        if _local_name(node.tag)[1] == "use":
+            target = by_id.get((_href(node) or "#")[1:])
+            if target is not None:
+                total += weight(target)
+        active.discard(key)
+        if total > MAX_SVG_RENDERED:
+            raise BrandKitError("svg_too_complex", "The SVG would draw too many shapes (nested <use>).")
+        weights[key] = total
         return total
 
-    if visible_shapes(new_root, False) == 0:
-        raise BrandKitError("svg_empty", "Nothing drawable remained after the SVG was cleaned.")
+    weight(root)
 
+
+_HIDDEN_CONTAINERS = ("defs", "symbol", "clipPath", "mask", "linearGradient", "radialGradient")
+
+
+def _drawable_shapes(node: ET.Element, hidden: bool = False) -> int:
+    total = 0
+    for child in node:
+        name = _local_name(child.tag)[1]
+        child_hidden = hidden or name in _HIDDEN_CONTAINERS
+        if not child_hidden and name in _SHAPES:
+            if name in ("text", "tspan"):
+                total += 1 if (child.text or "").strip() or len(child) else 0
+            else:
+                total += 1
+        total += _drawable_shapes(child, child_hidden)
+    return total
+
+
+def sanitise_svg(content: bytes) -> bytes:
+    """Parse safely, rebuild from an allow-list and return re-serialised XML. Raises BrandKitError."""
+    root = _parse_svg(content)
+    _check_element_count(root)
+    kept_ids: set[str] = set()
+    new_root = _rebuild(root, 0, kept_ids)
+    assert new_root is not None
+    _prune_references(new_root, kept_ids)
+    _check_expansion(new_root)
+    if _drawable_shapes(new_root) == 0:
+        raise BrandKitError("svg_empty", "Nothing drawable remained after the SVG was cleaned.")
     ET.register_namespace("", SVG_NS)
     ET.register_namespace("xlink", XLINK_NS)
     ET.register_namespace("xml", XML_NS)
@@ -348,7 +453,10 @@ class SanitisedLogo:
 _EXT = {"image/png": ".png", "image/jpeg": ".jpg", "image/webp": ".webp", "image/svg+xml": ".svg"}
 _ALIASES = {"image/jpg": "image/jpeg", "image/pjpeg": "image/jpeg", "image/svg": "image/svg+xml"}
 _NEUTRAL_DECLARED = {"", "application/octet-stream", "binary/octet-stream"}
-_POLYGLOT_RE = re.compile(rb"<\s*(?:script|svg|html|iframe|\?php)", re.IGNORECASE)
+_POLYGLOT_RE = re.compile(
+    rb"<\s*(?:script|svg|html|iframe|object|embed|style|body|link|meta|form|math|base\b)|<!--|<!doctype|<\?(?:xml|php)",
+    re.IGNORECASE)
+_PNG_DEPTHS = {0: {1, 2, 4, 8, 16}, 2: {8, 16}, 3: {1, 2, 4, 8}, 4: {8, 16}, 6: {8, 16}}  # colour type -> bit depths
 
 
 def _sniff(content: bytes) -> str | None:
@@ -365,12 +473,17 @@ def _sniff(content: bytes) -> str | None:
 
 
 def _png_size(c: bytes) -> tuple[int, int]:
-    if len(c) < 33 or c[12:16] != b"IHDR":
+    if len(c) < 33 or c[12:16] != b"IHDR" or struct.unpack(">I", c[8:12])[0] != 13:
         raise BrandKitError("invalid_image", "The PNG file is damaged.")
+    if zlib.crc32(c[12:29]) != struct.unpack(">I", c[29:33])[0]:
+        raise BrandKitError("invalid_image", "The PNG header is damaged.")
+    width, height, depth, colour, compression, filtering, interlace = struct.unpack(">IIBBBBB", c[16:29])
+    if depth not in _PNG_DEPTHS.get(colour, set()) or compression != 0 or filtering != 0 or interlace not in (0, 1):
+        raise BrandKitError("invalid_image", "The PNG header is not valid.")
     end = c.rfind(b"IEND")
     if end == -1 or len(c) != end + 8:
         raise BrandKitError("invalid_image", "The PNG file is damaged or has extra data.")
-    return struct.unpack(">II", c[16:24])
+    return width, height
 
 
 def _jpeg_size(c: bytes) -> tuple[int, int]:
@@ -399,8 +512,12 @@ def _jpeg_size(c: bytes) -> tuple[int, int]:
 
 
 def _webp_size(c: bytes) -> tuple[int, int]:
-    chunk = c[12:16]
     try:
+        riff = struct.unpack("<I", c[4:8])[0]
+        chunk_size = struct.unpack("<I", c[16:20])[0]
+        if riff + 8 != len(c) or chunk_size + 20 > len(c):
+            raise BrandKitError("invalid_image", "The WebP file is truncated or damaged.")
+        chunk = c[12:16]
         if chunk == b"VP8X":
             w = int.from_bytes(c[24:27], "little") + 1
             h = int.from_bytes(c[27:30], "little") + 1
@@ -455,6 +572,10 @@ def validate_logo(filename: str | None, content: bytes, declared_type: str | Non
 
 
 # --- Saving ------------------------------------------------------------------------------------
+_LOGO_NAME_RE = re.compile(r"logo-[0-9a-f]{16}\.(png|jpg|webp|svg)")
+LOCK_WAIT_SECONDS = 10.0
+
+
 def _safe_target(target_dir) -> Path:
     target = Path(target_dir)
     if target.is_symlink():
@@ -467,78 +588,115 @@ def _safe_target(target_dir) -> Path:
 
 def _read_existing(target: Path) -> dict:
     try:
-        return json.loads((target / "brand.json").read_text(encoding="utf-8"))
+        loaded = json.loads((target / "brand.json").read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return {}
+    return loaded if isinstance(loaded, dict) else {}
 
 
-def _install(target: Path, populate) -> None:
-    """Build the kit in a sibling temp directory, then swap it in. The old kit survives any failure."""
-    parent = target.parent
-    parent.mkdir(parents=True, exist_ok=True)
-    tmp = Path(tempfile.mkdtemp(prefix=".brand-new-", dir=parent))
-    backup = parent / f".brand-old-{os.getpid()}-{tmp.name[-8:]}"
+@contextmanager
+def _save_lock(target: Path):
+    """One save or reset at a time per kit folder (the lock file sits beside the folder, not in it)."""
     try:
-        populate(tmp)
-        os.chmod(tmp, 0o755)
-        had_old = target.exists()
-        if had_old:
-            os.replace(target, backup)
-        try:
-            os.replace(tmp, target)
-        except OSError:
-            if had_old:
-                os.replace(backup, target)
-            raise
-        if had_old:
-            shutil.rmtree(backup, ignore_errors=True)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        handle = open(target.parent / f".{target.name}.lock", "a+")
+    except OSError:
+        raise BrandKitError("save_failed", "The brand kit could not be saved (folder not writable).") from None
+    try:
+        if fcntl is not None:
+            deadline = time.monotonic() + LOCK_WAIT_SECONDS
+            while True:
+                try:
+                    fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    break
+                except OSError:
+                    if time.monotonic() > deadline:
+                        raise BrandKitError("save_busy", "Another save is in progress. Try again in a moment.") from None
+                    time.sleep(0.05)
+        yield
     finally:
-        if tmp.exists():
-            shutil.rmtree(tmp, ignore_errors=True)
+        handle.close()  # closing releases the lock
 
 
-def save_brand_kit(target_dir, fields: BrandFields, logos: Mapping[str, SanitisedLogo | None] | None = None) -> Path:
-    """Write brand.json and logo files into ``target_dir`` atomically and return the brand.json path.
+def _remove_orphans(parent: Path) -> None:
+    """Directories left behind by an interrupted save of an older version (`.brand-new-*`, `.brand-old-*`)."""
+    for prefix in (".brand-new-", ".brand-old-"):
+        for leftover in parent.glob(prefix + "*"):
+            if leftover.is_dir() and not leftover.is_symlink():
+                shutil.rmtree(leftover, ignore_errors=True)
 
-    ``logos`` maps a slot ("light", "dark") to a SanitisedLogo, or to None to remove that logo.
-    Slots not mentioned keep the logo of the kit already in ``target_dir``.
-    """
-    target = _safe_target(target_dir)
-    logos = dict(logos or {})
-    for slot in logos:
-        if slot not in LOGO_SLOTS:
-            raise BrandKitError("unknown_logo_slot", "Logo slot must be 'light' or 'dark'.")
-    existing = _read_existing(target)
+
+def _write_atomic(path: Path, data: bytes) -> None:
+    tmp = path.with_name(f".{path.name}.{os.getpid()}.tmp")
+    try:
+        with open(tmp, "wb") as f:
+            f.write(data)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp, path)
+    finally:
+        tmp.unlink(missing_ok=True)
+
+
+def _publish(target: Path, document: dict, logo_files: Mapping[str, bytes]) -> None:
+    """Make `document` the kit in `target`. The folder is never swapped out: new logo files (their names
+    are content hashes, so adding one changes nothing that is shown) are written first, then brand.json is
+    replaced in one atomic step, then logos no longer referenced are deleted. A reader therefore always
+    sees a complete kit, and a failure before the last step leaves the previous kit as it was."""
+    try:
+        target.mkdir(parents=True, exist_ok=True)
+        os.chmod(target, 0o755)
+        for name, content in logo_files.items():
+            dest = target / name
+            if not dest.is_file() or dest.read_bytes() != content:
+                _write_atomic(dest, content)
+        _write_atomic(target / "brand.json", (json.dumps(document, indent=2, ensure_ascii=False) + "\n").encode("utf-8"))
+        referenced = set(logo_files)
+        for path in target.iterdir():
+            if _LOGO_NAME_RE.fullmatch(path.name) and path.name not in referenced and path.is_file():
+                path.unlink(missing_ok=True)
+    except OSError:
+        raise BrandKitError("save_failed", "The brand kit could not be saved completely. Reload the page to see the kit in use.") from None
+
+
+def _chosen_logos(target: Path, logos: dict, existing: dict) -> dict[str, tuple[str, bytes]]:
+    """slot -> (file name, content): the new logos, plus the existing logo of every slot not mentioned."""
     old_logo = existing.get("logo") if isinstance(existing.get("logo"), dict) else {}
-
-    chosen: dict[str, tuple[str, bytes | None]] = {}      # slot -> (filename, content or None to copy)
+    chosen: dict[str, tuple[str, bytes]] = {}
     for slot in LOGO_SLOTS:
         if slot in logos:
             logo = logos[slot]
             if logo is not None:
-                if not isinstance(logo, SanitisedLogo) or not re.fullmatch(r"logo-[0-9a-f]{16}\.(png|jpg|webp|svg)",
-                                                                             logo.filename):
-                    raise BrandKitError("invalid_logo", "Logo was not validated.")
                 chosen[slot] = (logo.filename, logo.content)
-        else:
-            name = old_logo.get(slot)
-            old_file = target / name if isinstance(name, str) and re.fullmatch(
-                r"logo-[0-9a-f]{16}\.(png|jpg|webp|svg)", name) else None
-            if old_file is not None and old_file.is_file() and not old_file.is_symlink():
-                chosen[slot] = (name, old_file.read_bytes())
+            continue
+        name = old_logo.get(slot)
+        old_file = target / name if isinstance(name, str) and _LOGO_NAME_RE.fullmatch(name) else None
+        if old_file is not None and old_file.is_file() and not old_file.is_symlink():
+            chosen[slot] = (name, old_file.read_bytes())
+    return chosen
 
-    document = fields.to_dict()
-    document["logo"] = {slot: chosen[slot][0] for slot in LOGO_SLOTS if slot in chosen} or None
 
-    def populate(tmp: Path) -> None:
-        for name, content in chosen.values():
-            dest = (tmp / name).resolve()
-            if dest.parent != tmp.resolve():
-                raise BrandKitError("invalid_logo", "Logo file name is not valid.")
-            dest.write_bytes(content)
-        (tmp / "brand.json").write_text(json.dumps(document, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+def save_brand_kit(target_dir, fields: BrandFields, logos: Mapping[str, SanitisedLogo | None] | None = None) -> Path:
+    """Write brand.json and logo files into ``target_dir`` and return the brand.json path.
 
-    _install(target, populate)
+    ``logos`` maps a slot ("light", "dark") to a SanitisedLogo, or to None to remove that logo.
+    Slots not mentioned keep the logo of the kit already in ``target_dir``. Saves are serialised with a
+    lock and brand.json is replaced atomically, so the kit is never missing or half written. Any failure
+    is a BrandKitError and leaves the previous kit in place.
+    """
+    target = _safe_target(target_dir)
+    logos = dict(logos or {})
+    for slot, logo in logos.items():
+        if slot not in LOGO_SLOTS:
+            raise BrandKitError("unknown_logo_slot", "Logo slot must be 'light' or 'dark'.")
+        if logo is not None and (not isinstance(logo, SanitisedLogo) or not _LOGO_NAME_RE.fullmatch(logo.filename)):
+            raise BrandKitError("invalid_logo", "Logo was not validated.")
+    with _save_lock(target):
+        _remove_orphans(target.parent)
+        chosen = _chosen_logos(target, logos, _read_existing(target))
+        document = fields.to_dict()
+        document["logo"] = {slot: chosen[slot][0] for slot in LOGO_SLOTS if slot in chosen} or None
+        _publish(target, document, dict(chosen.values()))
     return target / "brand.json"
 
 
@@ -546,9 +704,7 @@ def reset_brand_kit(target_dir) -> Path:
     """Replace the kit in ``target_dir`` by a copy of the default kit (no uploaded logos)."""
     target = _safe_target(target_dir)
     default = _default_kit()
-
-    def populate(tmp: Path) -> None:
-        (tmp / "brand.json").write_text(json.dumps(default, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-
-    _install(target, populate)
+    with _save_lock(target):
+        _remove_orphans(target.parent)
+        _publish(target, default, {})
     return target / "brand.json"

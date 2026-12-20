@@ -9,7 +9,7 @@ from __future__ import annotations
 import base64
 import json
 import time
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta, timezone
 
 import httpx
 import pytest
@@ -22,10 +22,21 @@ from quote_desk.app.main import create_app
 from quote_desk.connectors import build_connectors
 from quote_desk.connectors.signing import signed_headers
 from quote_desk.providers.fake import FakeProvider
-
 from tests.connectors.graph_fixtures import NOTIFICATION, TOKEN_OK
-from tests.test_app_support import (EXTRACTION, LIVE_PASSWORD, MESSAGE, RecordingSender, RecordingTms, act, csrf,
-                                    demo_client, live_env, login, restore_data_dir, seeded_db)  # noqa: F401
+from tests.test_app_support import (
+    EXTRACTION,
+    LIVE_PASSWORD,
+    MESSAGE,
+    RecordingSender,
+    RecordingTms,
+    act,
+    csrf,
+    demo_client,  # noqa: F401
+    live_env,
+    login,
+    restore_data_dir,
+    seeded_db,
+)
 
 FAKE = config.LLMSettings("fake", "fake-model", None, None)
 STATE = "s3cret-state"  # the clientState in graph_fixtures.NOTIFICATION
@@ -352,8 +363,8 @@ def test_demo_mode_ignores_configured_real_connectors(tmp_path, seeded_db):
 
 
 def test_status_explains_why_the_graph_subscription_is_not_managed(tmp_path):
-    for extra, reason in (({}, "QUOTE_DESK_PUBLIC_URL is not set"),
-                          ({"QUOTE_DESK_PUBLIC_URL": "http://desk.example.test"}, "not an https://")):
+    # outside demo mode the app refuses to start without QUOTE_DESK_PUBLIC_URL or with a non-local http:// one
+    for extra, reason in (({"QUOTE_DESK_PUBLIC_URL": "http://localhost:8000"}, "not an https://"),):
         folder = tmp_path / reason[:8].replace(" ", "_")
         folder.mkdir()
         app, _, _ = graph_app(folder, GraphMock(), extra=extra)
@@ -397,7 +408,7 @@ def test_subscription_is_created_at_start_up_and_renewed_only_when_due(tmp_path)
     assert len(mock.calls("PATCH", "/subscriptions/sub-1")) == 0
     # a day later it renews the existing subscription (PATCH), it does not create a second one
     later = GraphSubscriptionKeeper(app.state.sessions, app.state.connectors.graph, keeper.notification_url, STATE,
-                                    now=lambda: datetime.now(timezone.utc) + timedelta(hours=25))
+                                    now=lambda: datetime.now(UTC) + timedelta(hours=25))
     assert later.run_once()["ok"]
     assert len(mock.calls("PATCH", "/subscriptions/sub-1")) == 1 and len(mock.calls("POST", "/subscriptions")) == 1
 
