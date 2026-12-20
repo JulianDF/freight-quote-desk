@@ -1,6 +1,7 @@
 """Rate sheet import: workbooks in, engine-readable CSV rate sheets out. Offline; workbooks are built here."""
 import csv
 import io
+import re
 import zipfile
 from datetime import date
 from decimal import Decimal as D
@@ -394,6 +395,21 @@ def export_demo(path: Path) -> None:
     wb.save(path)
 
 
+def _strip_sources(obj):
+    """Remove the keys that name the source file or sheet (the FCL file has another name; the sheet names differ)."""
+    if isinstance(obj, dict):
+        for key in ("sheet", "rates_fingerprint", "rate_rows"):
+            obj.pop(key, None)
+        for k, v in obj.items():
+            if isinstance(v, str):
+                obj[k] = re.sub(r"EURUSD .*? row (\d+)", r"EURUSD <sheet> row \1", v)  # basis text names the sheet
+            else:
+                _strip_sources(v)
+    elif isinstance(obj, list):
+        for v in obj:
+            _strip_sources(v)
+
+
 def test_demo_rate_sheets_round_trip_prices_identically(tmp_path):
     xlsx = tmp_path / "demo.xlsx"
     export_demo(xlsx)
@@ -413,6 +429,6 @@ def test_demo_rate_sheets_round_trip_prices_identically(tmp_path):
     for c in cases:
         a, b = price(c, direct).to_dict(), price(c, imported).to_dict()
         assert a["status"] == "priced", c.service
-        for line in a["cost_lines"] + b["cost_lines"]:
-            line.pop("sheet")  # the FCL file has a different name
+        for d in (a, b):  # these name the source files and sheets, which differ by design
+            _strip_sources(d)
         assert a == b, c.service

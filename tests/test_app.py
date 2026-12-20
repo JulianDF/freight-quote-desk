@@ -13,8 +13,8 @@ from quote_desk.app import auth
 from quote_desk.app.main import create_app
 from quote_desk.providers.fake import FakeProvider
 
-from tests.test_app_support import (DEMO_ENV, EXTRACTION, LIVE_PASSWORD, MESSAGE, csrf, demo_client, env_for, live_env,
-                              login, payload_of, restore_data_dir, seeded_db)  # noqa: F401  (fixtures)
+from tests.test_app_support import (EXTRACTION, LIVE_PASSWORD, MESSAGE, csrf, demo_client, live_env, login,
+                                    payload_of, restore_data_dir, seeded_db)  # noqa: F401  (fixtures)
 
 FAKE = config.LLMSettings("fake", "fake-model", None, None)
 
@@ -44,7 +44,7 @@ def test_refuses_to_start_outside_demo_mode_with_unsafe_settings(tmp_path, drop,
 
 def test_starts_outside_demo_mode_with_safe_settings(tmp_path):
     client = TestClient(create_app(environ=live_env(tmp_path)), base_url="https://testserver")
-    assert client.get("/healthz").json() == {"status": "ok", "demo": False}
+    assert client.get("/healthz").json() == {"status": "ok"}  # no mode, no detail on the public route
     assert "admin</b> with password" not in client.get("/login").text  # the demo hint is not shown
 
 

@@ -1,8 +1,14 @@
 """The desk page's data, built from the database in the same shape render.build_data embeds offline.
 
 Server mode adds `meta.server` (user, CSRF token, which outputs are simulated), `decisions` (the
-persisted decision log per request) and, per record, `pipeline`, `quote` and `outbound`. Page images
+persisted decision log per request) and, per record, `pipeline`, `quote`, `outbound` and `recipient`
+({to, valid, problem}: the customer's address and why the desk cannot send to it). Page images
 are URLs served by the app instead of embedded base64.
+
+The page's list (`/` and `/api/desk`) carries slim records (`slim: true`): the parsed attachment content
+(`sheets`, `text`, each page's `text`) is left out, because it is most of the payload and only the
+request view shows it; that view fetches `/api/requests/{id}`, which has the full record. The offline
+page (render.py) embeds full records and has no server to fetch from.
 """
 from __future__ import annotations
 
@@ -32,13 +38,23 @@ def _clock(s: Session, demo: bool) -> datetime:
     return datetime.now(timezone.utc).replace(tzinfo=None)
 
 
+# Parsed attachment content the list does not need (the request view fetches the full record).
+HEAVY_ATTACHMENT_KEYS = ("sheets", "text")
+HEAVY_PAGE_KEYS = ("text",)
+
+
 def page_record(req: Request, res: PipelineResult, as_of: datetime, desk: Desk,
-                quote: Quote | None, outbound: list[OutboundEmail], tms: list[TmsRecord] | None = None) -> dict:
+                quote: Quote | None, outbound: list[OutboundEmail], tms: list[TmsRecord] | None = None,
+                *, slim: bool = False) -> dict:
+    """One request as the page shows it. `slim` leaves out the parsed attachment content (for the list)."""
     rec = res.record
     attachments = []
     for pos, view in enumerate(rec["attachments"]):
-        view = {**view, "pages": [{**p, "image": page_image_url(req.id, pos, p["number"])} for p in view["pages"]]}
-        attachments.append(view)
+        pages = [{**p, "image": page_image_url(req.id, pos, p["number"])} for p in view["pages"]]
+        if slim:
+            view = {k: v for k, v in view.items() if k not in HEAVY_ATTACHMENT_KEYS}
+            pages = [{k: v for k, v in p.items() if k not in HEAVY_PAGE_KEYS} for p in pages]
+        attachments.append({**view, "pages": pages})
     received = datetime.fromisoformat(req.received_at)
     assessment = dict(rec["assessment"])
     if assessment.get("clarification"):  # the sign-off of the brand kit in use now
@@ -47,11 +63,14 @@ def page_record(req: Request, res: PipelineResult, as_of: datetime, desk: Desk,
         "email": rec["email"], "attachments": attachments, "extraction": rec["extraction"],
         "checks": rec["checks"], "assessment": assessment,
         "stale": desk.stale(assessment.get("draft")),
+        # where a quote or clarification would go, and why it cannot (the rep may type another address)
+        "recipient": desk.recipient(rec),
         "waiting_hours": round((as_of - received).total_seconds() / 3600, 1),
         "ai": rec.get("ai"), "followups": [],
         "pipeline": {"status": res.status, "error": res.error, "source": req.source},
         "quote": desk.quote_view(quote), "outbound": [o.to_page() for o in outbound],
         "tms": [t.to_page() for t in (tms or [])],
+        "slim": slim,
     }
 
 
@@ -72,7 +91,8 @@ def build_desk_data(s: Session, desk: Desk, *, demo: bool, user: str, csrf: str,
     for d in s.scalars(select(Decision).order_by(Decision.id)):
         decisions.setdefault(d.request_id, []).append(d.to_page())
 
-    records = [page_record(r, r.result, as_of, desk, quotes.get(r.id), outbound.get(r.id, []), tms.get(r.id, []))
+    records = [page_record(r, r.result, as_of, desk, quotes.get(r.id), outbound.get(r.id, []), tms.get(r.id, []),
+                           slim=True)
                for r in reqs if r.result is not None]
     by_id = {r["email"]["email_id"]: r for r in records}
     for r in records:

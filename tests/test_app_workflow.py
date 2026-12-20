@@ -7,7 +7,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, text
 
 from quote_desk import config
-from quote_desk.pricing import round_to_5
+from quote_desk.pricing import price_for_margin
 
 from tests.test_app_support import (RecordingSender, RecordingTms, act, csrf, demo_client, first_in_bucket,
                                     login, restore_data_dir, seeded_db)  # noqa: F401  (fixtures)
@@ -70,15 +70,19 @@ def test_margin_floor_is_enforced_on_the_server(tmp_path, seeded_db):
     assert below.status_code == 409 and "below the 8% floor" in below.json()["detail"]
     at_floor = act(client, rid, token, action="approved", margin_pct=str(floor_pct))  # exactly the floor: allowed
     assert at_floor.status_code == 200
-    expected = round_to_5(Decimal(draft["cost_eur"]) / (1 - Decimal("0.08")))
+    expected = price_for_margin(Decimal(draft["cost_eur"]), Decimal("0.08"), Decimal("0.08"))
     assert Decimal(at_floor.json()["entry"]["price"]) == expected
+    assert 1 - Decimal(draft["cost_eur"]) / expected >= Decimal("0.08")  # the floor holds after rounding
     # below the floor goes through the escalation flow, then only a senior approval works
     assert act(client, rid, token, action="escalated", margin_pct="7.5", note="margin below floor").status_code == 200
     assert act(client, rid, token, action="quote_sent").status_code == 409  # the earlier approval no longer counts
     assert act(client, rid, token, action="approved", margin_pct="7.5").status_code == 409
-    senior = act(client, rid, token, action="senior_approved", margin_pct="7.5")
+    no_note = act(client, rid, token, action="senior_approved", margin_pct="7.5")
+    assert no_note.status_code == 400 and "needs a note" in no_note.json()["detail"]
+    senior = act(client, rid, token, action="senior_approved", margin_pct="7.5", note="strategic customer")
     assert senior.status_code == 200
-    assert Decimal(senior.json()["entry"]["price"]) == round_to_5(Decimal(draft["cost_eur"]) / (1 - Decimal("0.075")))
+    assert Decimal(senior.json()["entry"]["price"]) == price_for_margin(Decimal(draft["cost_eur"]), Decimal("0.075"),
+                                                                        Decimal("0.08"))
     assert act(client, rid, token, action="quote_sent").status_code == 200
     assert len(sender.sent) == 1
 
@@ -122,7 +126,7 @@ def test_edited_margin_and_edited_clarification_are_what_is_sent(tmp_path, seede
     assert act(client, rid, token, action="approved", margin_pct="15").status_code == 200
     second = act(client, rid, token, action="approved", margin_pct="16.5")
     assert second.status_code == 200
-    price = round_to_5(Decimal(draft["cost_eur"]) / (1 - Decimal("0.165")))
+    price = price_for_margin(Decimal(draft["cost_eur"]), Decimal("0.165"), Decimal("0.08"))
     assert act(client, rid, token, action="quote_sent").status_code == 200
     assert Decimal(tms.quotes[0]["price_eur"]) == price and tms.quotes[0]["margin"] == "0.165"
     assert f"€{price.quantize(Decimal(1)):,}" in sender.sent[0]["body"]

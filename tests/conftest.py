@@ -5,14 +5,58 @@ written before the provider interface use an OpenAI-shaped fake client and the O
 names (the ones the recorded demo run was made with), so the session pins QUOTE_DESK_LLM_PROVIDER to
 openai and clears every other QUOTE_DESK_LLM_* variable before the package is imported. No key is
 set; tests that need another provider build their settings explicitly.
+
+The provider keys are removed from the environment for the whole session (so a test can never reach a
+live provider, even when the developer forgot `env -u`), the extraction cache is redirected to a
+temporary folder (so tests never write into <repo>/cache), and the run fails if the repository's
+cache/ folder gained a file anyway.
 """
 import os
+import tempfile
+from pathlib import Path
 
 for _var in [v for v in os.environ if v.startswith("QUOTE_DESK_LLM_")]:
     del os.environ[_var]
 os.environ["QUOTE_DESK_LLM_PROVIDER"] = "openai"
+for _key in ("OPENAI_API_KEY", "ANTHROPIC_API_KEY"):
+    os.environ.pop(_key, None)
 
 import pytest  # noqa: E402
+
+REPO_CACHE = Path(__file__).resolve().parents[1] / "cache"
+
+
+def snapshot_repo_cache() -> frozenset[str]:
+    return frozenset(p.name for p in REPO_CACHE.iterdir()) if REPO_CACHE.is_dir() else frozenset()
+
+
+_CACHE_AT_START = snapshot_repo_cache()
+
+
+@pytest.fixture(scope="session")
+def repo_cache_at_start() -> frozenset[str]:
+    """File names in <repo>/cache when the session started."""
+    return _CACHE_AT_START
+
+
+@pytest.fixture(scope="session", autouse=True)
+def _isolated_cache_and_env():
+    """Point the extraction cache at a temporary folder and keep the developer's .env out of the tests.
+    extract.py reads config.CACHE_DIR and config.ENV_FILE at call time, so patching the module works."""
+    from quote_desk import config
+    with tempfile.TemporaryDirectory(prefix="quote-desk-test-cache-") as tmp:
+        mp = pytest.MonkeyPatch()
+        mp.setattr(config, "CACHE_DIR", Path(tmp) / "cache")
+        mp.setattr(config, "ENV_FILE", Path(tmp) / "no.env")
+        yield
+        mp.undo()
+
+
+def pytest_sessionfinish(session, exitstatus):
+    added = snapshot_repo_cache() - _CACHE_AT_START
+    if added:
+        print(f"\nERROR: the test run wrote into {REPO_CACHE}: {sorted(added)[:5]}")
+        session.exitstatus = 1
 
 
 @pytest.fixture(autouse=True)

@@ -36,7 +36,8 @@ def test_every_email_lands_in_exactly_one_bucket(data):
 
 def test_specific_subject_links_across_senders(links):
     assert links["E0048"]["parent"] == "E0015"  # "RE: Quote request Barcelona - Cologne", other sender
-    assert links["E0048"]["reason"] == "same subject"
+    assert links["E0048"]["reason"] == "same subject, different sender: check it is the same customer"
+    assert links["E0048"]["different_sender"]
 
 
 def test_generic_subject_needs_the_same_sender(links):
@@ -88,3 +89,63 @@ def test_stated_service_wins():
 def test_incoterm_code():
     assert rules.incoterm_code("FOB Ningbo") == "FOB" and rules.incoterm_code("exw") == "EXW"
     assert rules.incoterm_code("free") is None and rules.incoterm_code(None) is None
+
+
+# --- linking must not merge different customers ------------------------------------------------------
+
+def _mail(eid, sender, subject, when, **extra):
+    return {"email_id": eid, "from_email": sender, "subject": subject, "received_at": when, "body": "", **extra}
+
+
+def _links(*mails_and_kinds):
+    emails = {m["email_id"]: m for m, _ in mails_and_kinds}
+    extractions = {m["email_id"]: {"kind": k} for m, k in mails_and_kinds}
+    return rules.link_emails(emails, extractions)
+
+
+def test_another_customers_request_with_the_same_subject_is_not_a_duplicate():
+    links = _links((_mail("A", "anna@alpha.example", "Quote request Leipzig - Milan", "2026-09-01 08:00"), "quote_request"),
+                   (_mail("B", "bert@beta.example", "Quote request Leipzig - Milan", "2026-09-02 08:00"), "duplicate"))
+    assert links["B"]["parent"] is None
+
+
+def test_a_strangers_reply_does_not_attach_details_to_a_request():
+    links = _links((_mail("A", "anna@alpha.example", "Quote request Leipzig - Milan", "2026-09-01 08:00"), "quote_request"),
+                   (_mail("B", "x@gmail.com", "RE: Quote request Leipzig - Milan", "2026-09-02 08:00"), "reply"))
+    assert links["B"]["parent"] is None
+
+
+def test_same_company_domain_links_but_free_mail_does_not():
+    links = _links((_mail("A", "anna@alpha.example", "Quote request", "2026-09-01 08:00"), "quote_request"),
+                   (_mail("B", "bert@alpha.example", "RE: Quote request", "2026-09-02 08:00"), "chaser"))
+    assert links["B"]["parent"] == "A" and links["B"]["reason"] == "same subject, same company domain"
+    links = _links((_mail("A", "anna@gmail.com", "Quote request", "2026-09-01 08:00"), "quote_request"),
+                   (_mail("B", "bert@gmail.com", "RE: Quote request", "2026-09-02 08:00"), "chaser"))
+    assert links["B"]["parent"] is None
+
+
+def test_links_only_within_the_time_window():
+    links = _links((_mail("A", "anna@alpha.example", "Quote request", "2026-01-01 08:00"), "quote_request"),
+                   (_mail("B", "anna@alpha.example", "RE: Quote request", "2026-09-02 08:00"), "chaser"))
+    assert links["B"]["parent"] is None
+
+
+def test_our_own_quote_ref_links_to_the_request():
+    chaser = _mail("B", "anna@alpha.example", "Status?", "2026-09-05 08:00", body="Any news on Q-R00007?")
+    links = _links((_mail("R00007", "anna@alpha.example", "Transport", "2026-09-01 08:00"), "quote_request"),
+                   (chaser, "chaser"))
+    assert links["B"]["parent"] == "R00007" and links["B"]["quote_ref"] == "Q-R00007"
+    assert "cites our quote Q-R00007" in links["B"]["reason"]
+
+
+def test_in_reply_to_header_wins():
+    parent = _mail("A", "anna@alpha.example", "Transport", "2026-09-01 08:00", message_id="<m1@alpha.example>")
+    other = _mail("C", "anna@alpha.example", "Status", "2026-09-03 08:00")
+    child = _mail("B", "anna@alpha.example", "RE: Status", "2026-09-05 08:00", in_reply_to="<m1@alpha.example>")
+    links = _links((parent, "quote_request"), (other, "quote_request"), (child, "chaser"))
+    assert links["B"]["parent"] == "A" and links["B"]["reason"].startswith("In-Reply-To")
+
+
+def test_incoterm_synonyms():
+    assert rules.incoterm_code("Ex Works") == "EXW" and rules.incoterm_code("ab Werk") == "EXW"
+    assert rules.incoterm_code("Franco Fabbrica") == "EXW"

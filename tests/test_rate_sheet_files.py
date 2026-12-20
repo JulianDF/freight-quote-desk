@@ -94,8 +94,9 @@ def _fcl_request():
     """E0067 (an FCL request) with its incoterm stated, so it is ready to price with every sheet present."""
     data = json.loads(render.FIXTURES.read_text(encoding="utf-8"))
     ex = Extraction.model_validate(next(x for x in data["extractions"] if x["email_id"] == "E0067")).model_dump()
-    email = render.load_emails()["E0067"]
-    ex["incoterm"] = {"value": "FOB", "source": "body", "quote": email["body"].splitlines()[0]}
+    email = dict(render.load_emails()["E0067"])
+    email["body"] += "\nIncoterm: FOB"  # the value must follow from its quote (citations.value_consistent)
+    ex["incoterm"] = {"value": "FOB", "source": "body", "quote": "Incoterm: FOB"}
     atts = [parse_attachment(attachment_path(a)) for a in email["attachments"]]
     return ex, email, atts
 

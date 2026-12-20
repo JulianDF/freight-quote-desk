@@ -1,4 +1,5 @@
-"""Inbound jobs: persist first, then fetch and process, with retries. Nothing acknowledged is lost.
+"""Inbound jobs: persist first, then fetch and process, with retries. An acknowledged message is kept
+until it is stored or has failed for good (see docs/architecture.md for what can still be lost).
 
 - A webhook (Microsoft Graph notification, web form submission) stores one `inbound_jobs` row per
   message before it answers. Graph does not redeliver a notification that was answered with 2xx, so the
@@ -15,18 +16,25 @@
   enqueues the ones not stored yet, de-duplicated on the Graph message id. It runs at start-up and
   after each subscription renewal, so mail that arrived while the app was down, or whose notification
   was missed, is still read.
+- A job that gave up after MAX_ATTEMPTS (a long outage) is not lost: when catch-up (or a repeated
+  notification) finds the message still unstored, `enqueue` puts the failed job back to pending, at most
+  MAX_REQUEUES times (the count is kept in the job's payload as `_requeues`). A message that cannot be
+  stored, or that Graph says no longer exists, is marked `_permanent` and never requeued.
+- When a job is done its payload is reduced to ids and short metadata (a web form's body and base64
+  attachments are not kept; the request holds the data), and `prune_done(days)` deletes old done jobs.
 """
 from __future__ import annotations
 
 import asyncio
 import logging
+import re
 from collections.abc import Callable, Mapping
 from datetime import datetime, timedelta, timezone
 
-from sqlalchemy import func, or_, select, update
+from sqlalchemy import delete, func, or_, select, update
 from sqlalchemy.exc import IntegrityError
 
-from quote_desk.connectors.base import EventReference
+from quote_desk.connectors.base import ConnectorError, EventReference
 
 from .db import InboundJob, Request, utcnow
 from .pipeline import DuplicateInProgress, IntakeError
@@ -41,6 +49,30 @@ CHECK_EVERY_SECONDS = 15
 CATCH_UP_DEFAULT_HOURS = 24  # with no Graph message stored yet
 CATCH_UP_MAX_DAYS = 7
 CATCH_UP_OVERLAP = timedelta(hours=1)
+MAX_REQUEUES = 3  # times catch-up may put a failed job back after the attempts ran out
+NOT_FOUND_ATTEMPTS = 2  # a message Graph reports as not found (moved, deleted) is tried this often
+DONE_KEEP_DAYS = 30
+_NOT_FOUND = re.compile(r"returned 404\b|ErrorItemNotFound|ResourceNotFound", re.I)
+_PAYLOAD_DROP = {"attachments", "body", "body_text", "message", "text", "content"}
+_PAYLOAD_MAX_STR = 200
+
+
+def _is_not_found(e: Exception) -> bool:
+    """The Graph connector words a bad status as '<METHOD> <url> returned <status> <code>'."""
+    return isinstance(e, ConnectorError) and bool(_NOT_FOUND.search(str(e)))
+
+
+def _scrub_payload(payload: dict | None) -> dict:
+    """Ids and short scalars only: the message itself (body, attachments) lives in the stored request."""
+    out = {}
+    for k, v in (payload or {}).items():
+        if k in _PAYLOAD_DROP:
+            continue
+        if isinstance(v, str) and len(v) > _PAYLOAD_MAX_STR:
+            continue
+        if isinstance(v, (str, int, float, bool)) or v is None:
+            out[k] = v
+    return out
 
 
 def backoff(attempts: int) -> float:
@@ -59,13 +91,16 @@ class InboundJobs:
 
     # --- enqueue ---------------------------------------------------------------------------------
     def enqueue(self, ref: EventReference) -> bool:
-        """Store a job for `ref`. False when the message is already stored or already queued."""
+        """Store a job for `ref`. False when the message is already stored or already queued. A job that
+        failed (gave up) for a message that is still not stored is put back to pending, up to
+        MAX_REQUEUES times, so an outage longer than the retry window does not lose the mail."""
         if self.pipeline.exists(ref.source, ref.external_id):
             return False
         with self.sessions() as s:
-            if s.scalar(select(func.count()).select_from(InboundJob).where(
-                    InboundJob.source == ref.source, InboundJob.external_id == ref.external_id)):
-                return False
+            job = s.scalar(select(InboundJob).where(
+                InboundJob.source == ref.source, InboundJob.external_id == ref.external_id))
+            if job is not None:
+                return self._requeue(s, job)
             s.add(InboundJob(source=ref.source, external_id=ref.external_id, resource=ref.resource or "",
                              payload=ref.raw or {}, state="pending", next_attempt_at=self._now()))
             try:
@@ -73,6 +108,23 @@ class InboundJobs:
             except IntegrityError:  # another worker queued it at the same moment
                 s.rollback()
                 return False
+        return True
+
+    def _requeue(self, s, job: InboundJob) -> bool:
+        payload = dict(job.payload or {})
+        rounds = int(payload.get("_requeues", 0))
+        if job.state != "failed" or payload.get("_permanent"):
+            return False
+        if rounds >= MAX_REQUEUES:
+            log.error("inbound %s message %s: failed %s times, not requeued again: %s", job.source,
+                      job.external_id, rounds + 1, job.last_error)
+            return False
+        now = self._now()
+        job.payload = {**payload, "_requeues": rounds + 1}
+        job.state, job.attempts, job.next_attempt_at, job.updated_at = "pending", 0, now, now
+        s.commit()
+        log.warning("inbound %s message %s: failed job requeued (round %s of %s)", job.source,
+                    job.external_id, rounds + 1, MAX_REQUEUES)
         return True
 
     def enqueue_all(self, refs: list[EventReference]) -> int:
@@ -107,7 +159,7 @@ class InboundJobs:
         return done
 
     def _finish(self, job_id: int, *, state: str, error: str | None = None, request_id: str | None = None,
-                retry: bool = False) -> None:
+                retry: bool = False, permanent: bool = False, max_attempts: int | None = None) -> None:
         now = self._now()
         with self.sessions() as s:
             job = s.get(InboundJob, job_id)
@@ -117,8 +169,10 @@ class InboundJobs:
             if retry:
                 job.attempts += 1
                 job.last_error = (error or "")[:2000]
-                if job.attempts >= self.max_attempts:
+                if job.attempts >= min(self.max_attempts, max_attempts or self.max_attempts):
                     job.state = "failed"
+                    if permanent:
+                        job.payload = {**(job.payload or {}), "_permanent": True}
                     log.error("inbound %s message %s: giving up after %s attempts: %s", job.source,
                               job.external_id, job.attempts, error)
                 else:
@@ -128,6 +182,11 @@ class InboundJobs:
                                 job.external_id, job.attempts, int(backoff(job.attempts)), error)
             else:
                 job.state, job.request_id = state, request_id
+                if state == "done":
+                    job.payload = _scrub_payload(job.payload)
+                elif state == "failed" and permanent:
+                    job.payload = {**(job.payload or {}), "_permanent": True}
+                    log.error("inbound %s message %s: failed for good: %s", job.source, job.external_id, error)
                 if error:
                     job.last_error = error[:2000]
             s.commit()
@@ -161,9 +220,13 @@ class InboundJobs:
             return False
         except IntakeError as e:  # the message cannot be stored as it is: retrying will not help
             log.warning("inbound %s message %s not stored: %s", ref.source, ref.external_id, e)
-            self._finish(job_id, state="failed", error=f"not stored: {e}")
+            self._finish(job_id, state="failed", error=f"not stored: {e}", permanent=True)
             return False
         except Exception as e:  # network, token, Graph 5xx, database: kept and retried
+            if _is_not_found(e):  # moved or deleted in the mailbox: retrying 8 times will not bring it back
+                self._finish(job_id, state="pending", retry=True, permanent=True, max_attempts=NOT_FOUND_ATTEMPTS,
+                             error=f"message not found at the source (moved or deleted?): {str(e)[:300]}")
+                return False
             self._finish(job_id, state="pending", error=f"{type(e).__name__}: {str(e)[:300]}", retry=True)
             return False
         self._finish(job_id, state="done", request_id=res.request_id)
@@ -206,13 +269,22 @@ class InboundJobs:
         return queued
 
     # --- status and background loop -------------------------------------------------------------
+    def prune_done(self, days: int = DONE_KEEP_DAYS) -> int:
+        """Delete done jobs not updated for `days` days (the request keeps the message). Returns the count.
+        The app should call it now and then, for example at start-up and after each catch-up."""
+        cutoff = self._now() - timedelta(days=days)
+        with self.sessions() as s:
+            res = s.execute(delete(InboundJob).where(InboundJob.state == "done", InboundJob.updated_at < cutoff))
+            s.commit()
+            return res.rowcount or 0
+
     def status(self) -> dict:
         with self.sessions() as s:
             counts = dict(s.execute(select(InboundJob.state, func.count()).group_by(InboundJob.state)).all())
             failed = [{"source": j.source, "external_id": j.external_id, "attempts": j.attempts,
                        "error": j.last_error} for j in s.scalars(
                 select(InboundJob).where(InboundJob.state == "failed").order_by(InboundJob.id.desc()).limit(10))]
-        return {"counts": counts, "failed": failed}
+        return {"counts": counts, "failed_count": counts.get("failed", 0), "failed": failed}
 
     async def run_forever(self, *, check_every: float = CHECK_EVERY_SECONDS,
                           start_up: Callable[[], object] | None = None) -> None:

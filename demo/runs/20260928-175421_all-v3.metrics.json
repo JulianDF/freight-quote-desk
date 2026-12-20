@@ -3,11 +3,32 @@
  "prompt_version": "v3",
  "model": "gpt-6-luna",
  "reasoning_effort": "low",
+ "run_provenance": {
+  "checks": "recomputed",
+  "checks_note": "citation checks were recomputed with the current quote_desk.citations for every metric; the checks stored in the run file are not used",
+  "stored_checks_differ_emails": 1,
+  "results": 300,
+  "cached_results": 180,
+  "new_results": 120,
+  "calls_total": 300,
+  "calls_cached": 180,
+  "run_file_new_calls": 120,
+  "run_file_seconds": 150.1,
+  "cost_latency_note": "the run file mixes results generated in this run with cache hits from earlier runs. Its seconds and usage_this_run cover only the new calls. cost_full_run adds up the recorded cost and tokens of every call including the cached ones, so it is an estimate of what the full set costs; latency for the full set was not measured."
+ },
+ "headline_basis": "system: only values the citation check confirms count; raw_* keys count every value the model returned",
  "sets": {
   "held_out": {
    "emails": 150,
    "requests": 123,
    "requests_all_correct": {
+    "k": 123,
+    "n": 123,
+    "rate": 1.0,
+    "lo": 0.9697,
+    "hi": 1.0
+   },
+   "requests_all_correct_raw": {
     "k": 123,
     "n": 123,
     "rate": 1.0,
@@ -30,10 +51,10 @@
      "hi": 1.0
     },
     "dg_details": {
-     "k": 123,
-     "n": 123,
+     "k": 10,
+     "n": 10,
      "rate": 1.0,
-     "lo": 0.9697,
+     "lo": 0.7225,
      "hi": 1.0
     },
     "dims_or_volume": {
@@ -98,6 +119,156 @@
      "rate": 1.0,
      "lo": 0.8569,
      "hi": 1.0
+    }
+   },
+   "items_raw": {
+    "containers": {
+     "k": 17,
+     "n": 17,
+     "rate": 1.0,
+     "lo": 0.8157,
+     "hi": 1.0
+    },
+    "destination": {
+     "k": 123,
+     "n": 123,
+     "rate": 1.0,
+     "lo": 0.9697,
+     "hi": 1.0
+    },
+    "dg_details": {
+     "k": 10,
+     "n": 10,
+     "rate": 1.0,
+     "lo": 0.7225,
+     "hi": 1.0
+    },
+    "dims_or_volume": {
+     "k": 54,
+     "n": 54,
+     "rate": 1.0,
+     "lo": 0.9336,
+     "hi": 1.0
+    },
+    "gross_weight": {
+     "k": 94,
+     "n": 94,
+     "rate": 1.0,
+     "lo": 0.9607,
+     "hi": 1.0
+    },
+    "incoterm": {
+     "k": 40,
+     "n": 40,
+     "rate": 1.0,
+     "lo": 0.9124,
+     "hi": 1.0
+    },
+    "kind": {
+     "k": 123,
+     "n": 123,
+     "rate": 1.0,
+     "lo": 0.9697,
+     "hi": 1.0
+    },
+    "origin": {
+     "k": 123,
+     "n": 123,
+     "rate": 1.0,
+     "lo": 0.9697,
+     "hi": 1.0
+    },
+    "pickup_date": {
+     "k": 123,
+     "n": 123,
+     "rate": 1.0,
+     "lo": 0.9697,
+     "hi": 1.0
+    },
+    "pieces": {
+     "k": 54,
+     "n": 54,
+     "rate": 1.0,
+     "lo": 0.9336,
+     "hi": 1.0
+    },
+    "service": {
+     "k": 123,
+     "n": 123,
+     "rate": 1.0,
+     "lo": 0.9697,
+     "hi": 1.0
+    },
+    "volume": {
+     "k": 23,
+     "n": 23,
+     "rate": 1.0,
+     "lo": 0.8569,
+     "hi": 1.0
+    }
+   },
+   "dangerous_goods": {
+    "n_labelled_dg": 10,
+    "n_not_dg": 113,
+    "system": {
+     "flagged_recall": {
+      "k": 10,
+      "n": 10,
+      "rate": 1.0,
+      "lo": 0.7225,
+      "hi": 1.0
+     },
+     "details_correct_recall": {
+      "k": 10,
+      "n": 10,
+      "rate": 1.0,
+      "lo": 0.7225,
+      "hi": 1.0
+     },
+     "false_alarms": {
+      "k": 0,
+      "n": 113,
+      "rate": 0.0,
+      "lo": 0.0,
+      "hi": 0.0329
+     },
+     "flag_precision": {
+      "k": 10,
+      "n": 10,
+      "rate": 1.0,
+      "lo": 0.7225,
+      "hi": 1.0
+     }
+    },
+    "raw": {
+     "flagged_recall": {
+      "k": 10,
+      "n": 10,
+      "rate": 1.0,
+      "lo": 0.7225,
+      "hi": 1.0
+     },
+     "details_correct_recall": {
+      "k": 10,
+      "n": 10,
+      "rate": 1.0,
+      "lo": 0.7225,
+      "hi": 1.0
+     },
+     "false_alarms": {
+      "k": 0,
+      "n": 113,
+      "rate": 0.0,
+      "lo": 0.0,
+      "hi": 0.0329
+     },
+     "flag_precision": {
+      "k": 10,
+      "n": 10,
+      "rate": 1.0,
+      "lo": 0.7225,
+      "hi": 1.0
+     }
     }
    },
    "by_language": {
@@ -200,6 +371,30 @@
      "lo": 0.975,
      "hi": 1.0
     },
+    "near_threshold": {
+     "band_eur": [
+      9000,
+      11000
+     ],
+     "emails": [
+      {
+       "email_id": "E0290",
+       "ours": "senior_review",
+       "expected": "senior_review",
+       "price_eur": 10635.0,
+       "agrees": true
+      }
+     ],
+     "agree": 1,
+     "disagree": 0
+    },
+    "agree_outside_near_band": {
+     "k": 149,
+     "n": 149,
+     "rate": 1.0,
+     "lo": 0.9749,
+     "hi": 1.0
+    },
     "near_threshold_excluded": [],
     "disagreements": [],
     "confusion": {
@@ -245,6 +440,13 @@
    "emails": 150,
    "requests": 132,
    "requests_all_correct": {
+    "k": 131,
+    "n": 132,
+    "rate": 0.9924,
+    "lo": 0.9583,
+    "hi": 0.9987
+   },
+   "requests_all_correct_raw": {
     "k": 132,
     "n": 132,
     "rate": 1.0,
@@ -267,10 +469,96 @@
      "hi": 1.0
     },
     "dg_details": {
+     "k": 8,
+     "n": 8,
+     "rate": 1.0,
+     "lo": 0.6756,
+     "hi": 1.0
+    },
+    "dims_or_volume": {
+     "k": 63,
+     "n": 63,
+     "rate": 1.0,
+     "lo": 0.9425,
+     "hi": 1.0
+    },
+    "gross_weight": {
+     "k": 100,
+     "n": 100,
+     "rate": 1.0,
+     "lo": 0.963,
+     "hi": 1.0
+    },
+    "incoterm": {
+     "k": 37,
+     "n": 37,
+     "rate": 1.0,
+     "lo": 0.9059,
+     "hi": 1.0
+    },
+    "kind": {
      "k": 132,
      "n": 132,
      "rate": 1.0,
      "lo": 0.9717,
+     "hi": 1.0
+    },
+    "origin": {
+     "k": 132,
+     "n": 132,
+     "rate": 1.0,
+     "lo": 0.9717,
+     "hi": 1.0
+    },
+    "pickup_date": {
+     "k": 132,
+     "n": 132,
+     "rate": 1.0,
+     "lo": 0.9717,
+     "hi": 1.0
+    },
+    "pieces": {
+     "k": 63,
+     "n": 63,
+     "rate": 1.0,
+     "lo": 0.9425,
+     "hi": 1.0
+    },
+    "service": {
+     "k": 132,
+     "n": 132,
+     "rate": 1.0,
+     "lo": 0.9717,
+     "hi": 1.0
+    },
+    "volume": {
+     "k": 13,
+     "n": 14,
+     "rate": 0.9286,
+     "lo": 0.6853,
+     "hi": 0.9873
+    }
+   },
+   "items_raw": {
+    "containers": {
+     "k": 23,
+     "n": 23,
+     "rate": 1.0,
+     "lo": 0.8569,
+     "hi": 1.0
+    },
+    "destination": {
+     "k": 132,
+     "n": 132,
+     "rate": 1.0,
+     "lo": 0.9717,
+     "hi": 1.0
+    },
+    "dg_details": {
+     "k": 8,
+     "n": 8,
+     "rate": 1.0,
+     "lo": 0.6756,
      "hi": 1.0
     },
     "dims_or_volume": {
@@ -337,13 +625,77 @@
      "hi": 1.0
     }
    },
+   "dangerous_goods": {
+    "n_labelled_dg": 8,
+    "n_not_dg": 124,
+    "system": {
+     "flagged_recall": {
+      "k": 8,
+      "n": 8,
+      "rate": 1.0,
+      "lo": 0.6756,
+      "hi": 1.0
+     },
+     "details_correct_recall": {
+      "k": 8,
+      "n": 8,
+      "rate": 1.0,
+      "lo": 0.6756,
+      "hi": 1.0
+     },
+     "false_alarms": {
+      "k": 0,
+      "n": 124,
+      "rate": 0.0,
+      "lo": 0.0,
+      "hi": 0.03
+     },
+     "flag_precision": {
+      "k": 8,
+      "n": 8,
+      "rate": 1.0,
+      "lo": 0.6756,
+      "hi": 1.0
+     }
+    },
+    "raw": {
+     "flagged_recall": {
+      "k": 8,
+      "n": 8,
+      "rate": 1.0,
+      "lo": 0.6756,
+      "hi": 1.0
+     },
+     "details_correct_recall": {
+      "k": 8,
+      "n": 8,
+      "rate": 1.0,
+      "lo": 0.6756,
+      "hi": 1.0
+     },
+     "false_alarms": {
+      "k": 0,
+      "n": 124,
+      "rate": 0.0,
+      "lo": 0.0,
+      "hi": 0.03
+     },
+     "flag_precision": {
+      "k": 8,
+      "n": 8,
+      "rate": 1.0,
+      "lo": 0.6756,
+      "hi": 1.0
+     }
+    }
+   },
    "by_language": {
     "de": {
-     "k": 14,
+     "k": 13,
      "n": 14,
-     "rate": 1.0,
-     "lo": 0.7847,
-     "hi": 1.0
+     "rate": 0.9286,
+     "lo": 0.6853,
+     "hi": 0.9873
     },
     "en": {
      "k": 107,
@@ -376,11 +728,11 @@
      "hi": 1.0
     },
     "xlsx": {
-     "k": 18,
+     "k": 17,
      "n": 18,
-     "rate": 1.0,
-     "lo": 0.8241,
-     "hi": 1.0
+     "rate": 0.9444,
+     "lo": 0.7424,
+     "hi": 0.9901
     }
    },
    "by_dangerous_goods": {
@@ -392,11 +744,11 @@
      "hi": 1.0
     },
     "not DG": {
-     "k": 124,
+     "k": 123,
      "n": 124,
-     "rate": 1.0,
-     "lo": 0.97,
-     "hi": 1.0
+     "rate": 0.9919,
+     "lo": 0.9557,
+     "hi": 0.9986
     }
    },
    "abstention": {
@@ -408,19 +760,19 @@
      "hi": 1.0
     },
     "left_empty_when_stated": {
-     "k": 0,
+     "k": 1,
      "n": 662,
-     "rate": 0.0,
-     "lo": 0.0,
-     "hi": 0.0058
+     "rate": 0.0015,
+     "lo": 0.0003,
+     "hi": 0.0085
     }
    },
    "citation_unconfirmed": {
-    "k": 0,
+    "k": 1,
     "n": 1108,
-    "rate": 0.0,
-    "lo": 0.0,
-    "hi": 0.0035
+    "rate": 0.0009,
+    "lo": 0.0002,
+    "hi": 0.0051
    },
    "unreadable_detected": {
     "k": 3,
@@ -437,13 +789,30 @@
      "lo": 0.9632,
      "hi": 0.9988
     },
+    "near_threshold": {
+     "band_eur": [
+      9000,
+      11000
+     ],
+     "emails": [],
+     "agree": 0,
+     "disagree": 0
+    },
+    "agree_outside_near_band": {
+     "k": 149,
+     "n": 150,
+     "rate": 0.9933,
+     "lo": 0.9632,
+     "hi": 0.9988
+    },
     "near_threshold_excluded": [],
     "disagreements": [
      {
       "email_id": "E0040",
       "ours": "missing_information",
       "expected": "ready_to_approve",
-      "rule": "missing information: the volume in cbm (or the dimensions of each piece)"
+      "rule": "missing information: the volume in cbm (or the dimensions of each piece)",
+      "near_threshold": false
      }
     ],
     "confusion": {
@@ -487,6 +856,7 @@
  "cost_full_run": {
   "gpt-6-luna": {
    "calls": 300,
+   "cached_calls": 180,
    "input_tokens": 1461461,
    "cached_tokens": 0,
    "output_tokens": 221840,

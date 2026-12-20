@@ -1,0 +1,53 @@
+# Pinned versions of the working environment, generated with `pip freeze` (the project itself and a stale
+# distribution left over from the project rename excluded). Use:  pip install -c constraints.txt -e ".[dev]"
+# Not covered: psycopg (the "postgres" extra) was not installed in the environment this was generated from,
+# so it is unconstrained. Add `psycopg==...` and `psycopg-binary==...` after installing that extra once.
+# The pins were taken on Python 3.12; if a pin does not resolve on 3.11, regenerate it there.
+# Refresh with: pip install -U -e ".[dev,anthropic,openai]" && pip freeze (then remove the two project lines).
+annotated-doc==0.0.7
+annotated-types==0.8.0
+anthropic==2.22.0
+anyio==4.16.0
+attrs==26.1.0
+certifi==2026.11.20
+click==8.5.1
+defusedxml==0.7.1
+docstring_parser==0.18.0
+et_xmlfile==2.0.0
+fastapi==0.168.2
+h11==0.16.0
+httpcore==1.0.9
+httpcore2==2.18.1
+httpx==0.29.0
+httpx2==2.18.1
+idna==3.22
+iniconfig==2.3.1
+itsdangerous==2.2.0
+jiter==0.20.1
+jsonschema==4.26.0
+jsonschema-specifications==2025.9.1
+openai==3.72.0
+openpyxl==3.1.5
+opentelemetry-api==1.46.2
+packaging==26.4
+pillow==13.0.0
+pluggy==1.7.0
+pydantic==2.14.4
+pydantic_core==2.50.5
+Pygments==2.21.0
+pypdf==7.4.1
+pypdfium2==5.15.2
+pytest==9.2.0
+python-dotenv==1.2.4
+python-multipart==0.0.36
+PyYAML==6.0.5
+referencing==0.37.0
+respx==0.23.1
+rpds-py==2026.9.1
+sniffio==1.3.1
+SQLAlchemy==2.1.10
+starlette==1.10.0
+truststore==0.10.5
+typing-inspection==0.4.5
+typing_extensions==4.16.0
+uvicorn==0.58.0

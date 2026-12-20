@@ -9,7 +9,8 @@ from decimal import Decimal as D
 
 import pytest
 
-from quote_desk.pricing import Container, PricingInput, default_book, price, round_to_5
+from quote_desk.pricing import (Container, PricingInput, default_book, effective_margin, price, price_for_margin,
+                                round_to_5)
 
 QUOTE = date(2026, 9, 15)
 PICKUP = date(2026, 9, 22)
@@ -295,11 +296,31 @@ def test_rep_margin_below_floor_needs_senior_approval():
     assert flags(d) == ["BELOW_FLOOR"]
 
 
-def test_rep_margin_at_floor_is_allowed():
-    """Groupage at exactly 8%: 175.11 / 0.92 = 190.34 → EUR 190, no flag."""
+def test_rep_margin_at_floor_is_allowed_and_still_clears_the_floor_after_rounding():
+    """Groupage at exactly 8%: 175.11 / 0.92 = 190.34. The nearest EUR 5 (190) would leave
+    1 - 175.11 / 190 = 7.84%, below the 8% floor, so the price is rounded up to EUR 195
+    (1 - 175.11 / 195 = 10.20%). No flag."""
     d = price(req("groupage", origin_city="Munich", destination_city="Stuttgart",
                   weight_kg=D("800"), volume_cbm=D("1.5"), margin=D("0.08")))
-    assert d.price_eur == D("190") and d.flags == []
+    assert d.price_eur == D("195") and d.flags == []
+    assert effective_margin(d.cost_eur, d.price_eur) >= D("0.08")
+    assert any("rounded up" in n for n in d.notes)
+
+
+def test_effective_margin_never_below_floor_or_cost_after_rounding():
+    """Sweep weights at the floor: the margin left after rounding is never below 8%. At 0% (a senior
+    approval) the price is never below cost: Munich → Augsburg 100 kg costs 96.56; the nearest EUR 5
+    is 95, so it is rounded up to 100."""
+    for w in range(50, 3000, 10):
+        d = price(req("groupage", origin_city="Munich", destination_city="Augsburg", weight_kg=D(w),
+                      margin=D("0.08")))
+        assert 1 - d.cost_eur / d.price_eur >= D("0.08"), (w, d.cost_eur, d.price_eur)
+    zero = price(req("groupage", origin_city="Munich", destination_city="Augsburg", weight_kg=D("100"),
+                     margin=D("0")))
+    assert zero.cost_eur == D("96.56") and zero.price_eur == D("100") and flags(zero) == ["BELOW_FLOOR"]
+    assert price_for_margin(D("96.56"), D("0"), D("0.08")) >= D("96.56")
+    # below the floor, the rep's own margin is kept after rounding: 7% of 175.11 → 188.29 → 190 (7.84%)
+    assert price_for_margin(D("175.11"), D("0.07"), D("0.08")) == D("190")
 
 
 @pytest.mark.parametrize("raw, rounded", [("202.49", "200"), ("202.50", "205"), ("207.5", "210"),

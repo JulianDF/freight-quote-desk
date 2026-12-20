@@ -23,7 +23,7 @@ from quote_desk import config
 from quote_desk.app.integrations import select_connectors
 from quote_desk.app.main import create_app
 from quote_desk.connectors import ConnectorError, ConnectorNotConfigured, build_connectors
-from quote_desk.connectors.gofreight import (PRODUCTION_URL, TOKEN_HEADER, GoFreightTmsRecorder, from_env,
+from quote_desk.connectors.gofreight import (PRODUCTION_URL, TOKEN_HEADER, GoFreightTmsRecorder, QuotationMaybeCreated, from_env,
                                              load_mapping)
 from quote_desk.connectors.registry import FallbackTmsRecorder, build_tms
 from quote_desk.connectors.simulated import SimulatedTms
@@ -342,16 +342,26 @@ def test_429_waits_for_retry_after_then_succeeds():
     assert len(bodies) == 3 and len(set(bodies)) == 1  # the same body each time
 
 
-def test_5xx_is_retried_with_backoff_and_gives_up_after_four_attempts():
-    mock = MockGoFreight(quotation_responses=[httpx.Response(503), httpx.Response(500),
+def test_429_on_create_is_retried_with_backoff_and_gives_up_after_four_attempts():
+    mock = MockGoFreight(quotation_responses=[httpx.Response(429), httpx.Response(429),
                                               httpx.Response(201, json={"ref": "9"})])
     rec, sleeps = make(mock, currency_ref="2")
     assert rec.record_quote(copy.deepcopy(FCL)).reference == "9" and sleeps == [1.0, 2.0]
-    mock = MockGoFreight(quotation_responses=[httpx.Response(502)] * 4)
+    mock = MockGoFreight(quotation_responses=[httpx.Response(429)] * 4)
     rec, sleeps = make(mock, currency_ref="2")
     with pytest.raises(ConnectorError, match="after 4 attempts"):
         rec.record_quote(copy.deepcopy(FCL))
     assert sleeps == [1.0, 2.0, 4.0]
+
+
+@pytest.mark.parametrize("status", [500, 502, 503, 504])
+def test_5xx_on_create_is_never_retried_and_names_the_quotation_number(status):
+    mock = MockGoFreight(quotation_responses=[httpx.Response(status), httpx.Response(201, json={"ref": "9"})])
+    rec, sleeps = make(mock, currency_ref="2")
+    with pytest.raises(QuotationMaybeCreated, match="may have been created") as e:
+        rec.record_quote(copy.deepcopy(FCL))
+    assert e.value.quotation_no == FCL["quote_id"] and FCL["quote_id"] in str(e.value)
+    assert len(mock.calls("POST", "/api/v1/quotations")) == 1 and sleeps == []
 
 
 def test_connect_failures_are_retried_but_a_read_timeout_on_create_is_not():
@@ -521,7 +531,7 @@ def test_app_records_an_approved_fcl_quote_in_gofreight(tmp_path):
     rid, r = _send(client, FCL_MESSAGE)
     assert r.status_code == 200, r.text
     tms = r.json()["tms"]
-    assert tms == {"ok": True, "recorder": "gofreight", "reference": "101", "skipped": False,
+    assert tms == {"ok": True, "recorder": "gofreight", "reference": "101", "skipped": False, "maybe_created": False,
                    "detail": f"GoFreight quotation ref 101 (quotation no. Q-{rid})"}
     body = mock.bodies[0]
     assert body["ship_mode"] == "FCL" and body["incoterms"] == "FOB" and body["weight_kg"] == 12000.0

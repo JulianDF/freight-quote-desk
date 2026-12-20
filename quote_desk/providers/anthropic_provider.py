@@ -18,9 +18,11 @@ import json
 
 from pydantic import BaseModel, ValidationError
 
-from quote_desk.providers import ContentPart, ProviderResult, missing_sdk
+from quote_desk.providers import (REQUEST_TIMEOUT_SECONDS, SDK_MAX_RETRIES, ContentPart, ProviderResult,
+                                  missing_sdk)
+from quote_desk import config
 
-MAX_TOKENS = 16000  # non-streaming ceiling; includes thinking on models that think by default
+MAX_TOKENS = config.MAX_OUTPUT_TOKENS  # non-streaming ceiling; includes thinking on models that think by default
 
 
 def to_anthropic_content(content: list[ContentPart]) -> list[dict]:
@@ -115,7 +117,8 @@ class AnthropicProvider:
             anthropic = None
         self._transform = getattr(anthropic, "transform_schema", None) if anthropic else None
         if client is None:
-            client = anthropic.Anthropic(api_key=api_key) if api_key else anthropic.Anthropic()
+            kw = {"timeout": REQUEST_TIMEOUT_SECONDS, "max_retries": SDK_MAX_RETRIES}
+            client = anthropic.Anthropic(api_key=api_key, **kw) if api_key else anthropic.Anthropic(**kw)
         self.client = client
         self._schemas: dict[type, dict] = {}
 
@@ -147,6 +150,7 @@ class AnthropicProvider:
             result.refusal = str(reason)
         elif stop == "max_tokens":
             result.schema_error = f"output cut off at max_tokens ({MAX_TOKENS})"
+            result.truncated = True
         elif not text.strip():
             result.schema_error = "no parsed output"
         else:

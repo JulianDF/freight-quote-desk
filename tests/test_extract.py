@@ -138,7 +138,7 @@ def test_committed_metrics_reproduce_and_are_consistent():
         wrong = sum(r["n"] - r["k"] for k, r in s["items"].items() if k not in ("kind", "service"))
         assert ab["k"] <= wrong  # a stated value left empty is always also a wrong item
         q = s["queue"]
-        assert q["agree"]["n"] + len(q["near_threshold_excluded"]) == s["emails"]
+        assert q["agree"]["n"] == s["emails"] and q["near_threshold_excluded"] == []  # nothing is left out
         assert sum(sum(v.values()) for v in q["confusion"].values()) == s["emails"]
 
 

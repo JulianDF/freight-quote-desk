@@ -7,12 +7,14 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from decimal import Decimal
 
 from quote_desk import brand
+from quote_desk import citations
 from quote_desk import config
-from quote_desk.citations import CONFIRMED
+from quote_desk.addresses import recipient_problem
+from quote_desk.citations import CONFIRMED, UNCONFIRMED, parse_iso_date
 from quote_desk.pricing import Container, PricedDraft, PricingInput, default_book, price
 
 READY, MISSING, SENIOR, UNREADABLE, NOT_REQUEST = (
@@ -112,8 +114,12 @@ RESEND = {
 
 
 LINKED_KINDS = {"chaser", "duplicate", "reply"}
-QUOTE_REF = re.compile(r"\bQ\d{4}-\d{4,6}\b")
+QUOTE_REF = re.compile(r"\bQ\d{4}-\d{4,6}\b")  # quote numbers of the company system (before this app)
+APP_QUOTE_REF = re.compile(r"\bQ-([A-Z]{0,3}\d{3,8})\b")  # this app's quote refs: quote_email.quote_ref
 SUBJECT_PREFIX = re.compile(r"^\s*(?:(?:re|aw|r|fw|fwd|wg|tr|resending)\s*:\s*)+", re.I)
+# Linking window and free-mail domains: config.py (names kept here).
+LINK_WINDOW_DAYS = config.LINK_WINDOW_DAYS
+FREE_MAIL_DOMAINS = config.FREE_MAIL_DOMAINS
 
 
 def thread_subject(subject: str | None) -> str:
@@ -140,45 +146,103 @@ def is_specific(subject: str) -> bool:
     return any(w not in GENERIC_SUBJECT_WORDS for w in words)
 
 
+def _address(e: dict) -> str:
+    return (e.get("from_email") or "").strip().casefold()
+
+
+def same_party(a: dict, b: dict) -> str | None:
+    """'same sender' (same address), 'same company domain' (same domain, not a free-mail one) or None."""
+    x, y = _address(a), _address(b)
+    if x and x == y:
+        return "same sender"
+    dx, dy = (v.rsplit("@", 1)[1] if "@" in v else "" for v in (x, y))
+    if dx and dx == dy and dx not in FREE_MAIL_DOMAINS:
+        return "same company domain"
+    return None
+
+
+def _message_ids(e: dict, *keys: str) -> set[str]:
+    out = set()
+    for k in keys:
+        v = e.get(k)
+        for item in (v if isinstance(v, (list, tuple)) else [v] if v else []):
+            out |= {t.strip("<> ").casefold() for t in str(item).split() if t.strip("<> ")}
+    return out
+
+
+def _received_at(e: dict) -> datetime | None:
+    try:
+        return datetime.fromisoformat(str(e.get("received_at")))
+    except (TypeError, ValueError):
+        return None
+
+
 def link_emails(emails: dict[str, dict], extractions: dict[str, dict]) -> dict[str, dict]:
     """Chasers, replies and duplicates → the open request they belong to.
 
+    In order of strength:
+    - In-Reply-To / References headers (`in_reply_to`, `references` in the email) naming the
+      request's `message_id` / `internet_message_id`.
+    - This app's quote reference (Q-<request id>) of a request in the inbox.
     - A specific thread subject ("RE: Quote request Leipzig - Milan") links to the earlier request with
-      that subject, from any sender.
-    - A generic subject ("RE: Quote request") links only to an earlier request from the same address.
-    - A chaser citing a quote number (Q2608-18938), or whose specific subject matches no request, refers
-      to something before this sample and stays unlinked.
-    Among several candidates: same subject, then same address, then same route, then the most recent.
-    Returns child id → {type, parent, reason, quote_ref}."""
-    requests = sorted((i for i, x in extractions.items() if x.get("kind") == "quote_request"),
+      that subject. A duplicate or a reply (it suppresses a request, or adds details to one) needs the
+      same sender or company domain; a chaser from another sender is linked with a note to check.
+    - A generic subject ("RE: Quote request") links only to an earlier request from the same sender
+      or company domain (free-mail domains do not count).
+    - Only requests received at most LINK_WINDOW_DAYS before the email are candidates.
+    - A chaser citing a company-system quote number (Q2608-18938), or whose specific subject matches no
+      request, refers to something before this sample and stays unlinked.
+    Among several candidates: same subject, then same sender, then same route, then the most recent.
+    Returns child id → {type, parent, reason, quote_ref, different_sender}."""
+    requests = sorted((i for i, x in extractions.items() if x.get("kind") == "quote_request" and i in emails),
                       key=lambda i: emails[i]["received_at"])
     links = {}
     for cid, x in extractions.items():
-        if x.get("kind") not in LINKED_KINDS:
+        if x.get("kind") not in LINKED_KINDS or cid not in emails:
             continue
         e = emails[cid]
-        ref = QUOTE_REF.search(f"{e.get('subject', '')} {e.get('body', '')}")
+        text = f"{e.get('subject', '')} {e.get('body', '')}"
+        ref = QUOTE_REF.search(text)
+        app_refs = [m.group(1) for m in APP_QUOTE_REF.finditer(text)]
         specific = is_specific(e.get("subject", ""))
-        best = None
+        received = _received_at(e)
+        reply_ids = _message_ids(e, "in_reply_to", "references")
+        best, direct = None, None
         for pid in requests:
             p = emails[pid]
-            if p["received_at"] >= e["received_at"]:
+            if pid == cid or p["received_at"] >= e["received_at"]:
+                continue
+            party = same_party(p, e)
+            if reply_ids and reply_ids & _message_ids(p, "message_id", "internet_message_id"):
+                direct = (pid, ["In-Reply-To/References header"], party)
+            elif pid in app_refs and (direct is None or direct[1][0] != "In-Reply-To/References header"):
+                direct = (pid, [f"cites our quote Q-{pid}"], party)
+            p_received = _received_at(p)
+            if received and p_received and received - p_received > timedelta(days=LINK_WINDOW_DAYS):
                 continue
             same_subject = thread_subject(p["subject"]) == thread_subject(e["subject"])
-            same_address = (p.get("from_email") or "").casefold() == (e.get("from_email") or "").casefold()
             if (ref or specific) and not same_subject:
                 continue
-            if not same_subject and not same_address:
+            if not same_subject and not party:
                 continue
-            if same_subject and not specific and not same_address:
+            if same_subject and not specific and not party:
                 continue
-            why = [w for w, ok in (("same subject", same_subject), ("same sender", same_address)) if ok]
+            if not party and x["kind"] in ("duplicate", "reply"):
+                continue  # another customer's request is never suppressed or changed by a subject match
+            why = [w for w, ok in (("same subject", same_subject), (party, bool(party))) if ok]
+            if same_subject and not party:
+                why.append("different sender: check it is the same customer")
             same_route = x["kind"] == "duplicate" and all(_route(x)) and _route(x) == _route(extractions[pid])
             if same_route:
                 why.append("same route")
-            key = (same_subject, same_address, same_route, p["received_at"])
+            key = (same_subject, bool(party), same_route, p["received_at"])
             if best is None or key > best[0]:
-                best = (key, pid, why)
+                best = (key, pid, why, party)
+        if direct:
+            parent, why, party = direct
+            if not party:
+                why = why + ["different sender: check it is the same customer"]
+            best = (None, parent, why, party)
         if best:
             reason = ", ".join(best[2])
         elif ref:
@@ -186,7 +250,8 @@ def link_emails(emails: dict[str, dict], extractions: dict[str, dict]) -> dict[s
         else:
             reason = "no matching earlier request in the inbox"
         links[cid] = {"type": x["kind"], "parent": best[1] if best else None, "reason": reason,
-                      "quote_ref": ref.group(0) if ref else None}
+                      "quote_ref": ref.group(0) if ref else (f"Q-{app_refs[0]}" if app_refs else None),
+                      "different_sender": bool(best) and best[3] is None}
     return links
 
 
@@ -215,6 +280,8 @@ def _usable(ex: dict, checks: dict, name: str):
     f = ex.get(name) or {}
     if f.get("value") in (None, [], "") or checks.get(name, {}).get("status") != CONFIRMED:
         return None
+    if name == "pickup_date" and parse_iso_date(f["value"]) is None:
+        return None  # not a date (the citation check also refuses it): treated as not stated
     return f["value"]
 
 
@@ -229,11 +296,8 @@ SEA_ONLY_INCOTERMS = {"FAS", "FOB", "CFR", "CIF"}
 
 
 def incoterm_code(value: str | None) -> str | None:
-    """'FOB Ningbo' → 'FOB'; anything that is not an Incoterm → None."""
-    if not value:
-        return None
-    code = value.strip().upper()[:3]
-    return code if code in INCOTERMS else None
+    """'FOB Ningbo' → 'FOB', 'Ex Works' / 'ab Werk' / 'franco fabbrica' → 'EXW'; anything else → None."""
+    return citations.incoterm_code(value)
 
 
 def infer_service(ex: dict, checks: dict | None = None) -> tuple[str | None, str | None]:
@@ -257,6 +321,184 @@ def infer_service(ex: dict, checks: dict | None = None) -> tuple[str | None, str
     return "groupage", f"road shipment up to {FTL_ABOVE_KG:,} kg and {FTL_ABOVE_PIECES} pieces → groupage"
 
 
+# --- deterministic cross-checks of the model's uncited outputs (service, kind) ------------------
+# Words that name a service. The model's `service` has no citation; when the email names only another
+# service, a person decides.
+SERVICE_WORDS = {
+    "ftl": re.compile(r"full[\s-]*truck|full[\s-]*load|\bftl\b|13[.,]6\s*(?:ldm|lm|m\b|lademeter|metri)"
+                      r"|komplettladung|komplett-?lkw|carico\s+completo|camion\s+completo|completo\s+camion", re.I),
+    "groupage": re.compile(r"groupage|st[uü]ckgut|sammelgut|collettame|\bltl\b|part[\s-]*load|teilladung"
+                           r"|less[\s-]+than[\s-]+truck", re.I),
+    "fcl": re.compile(r"\bfcl\b|full\s+container|(?<!\d)(?:20|40|45)\s*(?:'|ft\b|foot|gp\b|hc\b|hq\b|dv\b|dc\b)", re.I),
+    "lcl": re.compile(r"\blcl\b|sammelcontainer|less\s+than\s+(?:a\s+)?container|consolidat|groupage\s+marittim", re.I),
+}
+
+
+def service_words(email: dict, attachments: list) -> set[str]:
+    """Services the email's own words name (subject, body without quoted history, attachment content)."""
+    text = "\n".join(citations.source_texts(email, attachments).values())
+    return {svc for svc, rx in SERVICE_WORDS.items() if rx.search(text)}
+
+
+def service_conflict(ex: dict, email: dict, attachments: list) -> str | None:
+    """The model's service against the email's words: a reason when the email names only other services."""
+    stated = ex.get("service")
+    if not stated:
+        return None
+    named = service_words(email, attachments)
+    if named and stated not in named:
+        return (f"service: the AI read {stated}, but the email names {', '.join(sorted(named))}: "
+                "check which service is wanted")
+    return None
+
+
+# --- dangerous goods: fail closed ---------------------------------------------------------------
+# A deterministic scan of everything the customer sent (subject, body, attachment names and content)
+# for words that point to dangerous goods, in English, German and Italian. A hit that is negated in
+# the same clause ("no dangerous goods", "kein Gefahrgut", "merce non pericolosa", "Dangerous goods:
+# no") does not count. The scan never clears a request: it can only send one to a person.
+DG_PATTERNS = [
+    re.compile(r"\bUN[\s-]?(?:Nr\.?|No\.?|Number|Nummer|n\.|#)?\s*:?\s*\d{4}\b"),
+    re.compile(r"\b(?:ADR|RID|IMDG|IATA[\s-]?DGR|DGR|DG|SDS|MSDS)\b"),
+    re.compile(r"\bONU\s*:?\s*\d{4}\b|\bnumero\s+ONU\b|\bUN[\s-]?(?:Nummer|number)\b", re.I),
+    re.compile(r"\bdangerous\b|hazardous|\bhazmat\b|\bhaz\b"
+               r"|gefahrg[uü]t\w*|gefahrstoff\w*|gef[aä]hrliche?n?\s+(?:g[uü]t|ware|stoff)\w*"
+               r"|merc[ei]\s+pericolos[ae]|pericolos[aeio]|material[ei]\s+pericolos\w*|sostanz[ae]\s+pericolos\w*"
+               r"|lithium|\bli-?ion\b|litio|batter(?:y|ies|ie|ia)\b|\bakku\w*|aerosol\w*|spraydose\w*|bombolett\w*"
+               r"|flammable|entz[uü]ndlich\w*|infiammabil\w*|brennbar\w*|corrosive|\b[aä]tzend\w*|corrosiv\w*"
+               r"|\bexplosive?s?\b|\bexplosiv\w*|esplosiv\w*|\btoxic\b|\bgiftig\w*|tossic\w*|radioa(?:ctive|ktiv\w*|ttiv\w*)"
+               r"|safety\s+data\s+sheet|sicherheitsdatenblatt|scheda\s+(?:dati\s+)?(?:di\s+)?sicurezza"
+               r"|\b(?:class|klasse|classe)\s*[1-9](?:\.\d)?\b(?!\s*(?:service|ticket|seat))", re.I),
+]
+_NEGATION_BEFORE = re.compile(
+    r"(?:\b(?:no|not|non|kein\w*|nicht|ohne|without|free\s+of|nessun\w*|senza|niente|none|zero)\b|\bnon-|\bn/a\b)"
+    r"[\s-]*(?:[^\W\d_]+[\s-]+){0,2}$", re.I)
+_NEGATION_AFTER = re.compile(
+    r"^(?:(?:\s*[^\W\d_]+){0,2}\s*[:=]|\s*-\s)?\s*(?:no|nein|none|keine?s?|nessun[ao]?|n/a|non|nicht|false|falsch|negative|-|0)(?![\w])", re.I)
+
+
+def _negated(text: str, start: int, end: int) -> bool:
+    before = text[max(0, start - 60):start]
+    before = re.split(r"[.;,!?:()\n\[\]]", before)[-1]
+    line_after = text[end:end + 30].split("\n")[0]
+    return bool(_NEGATION_BEFORE.search(before) or _NEGATION_AFTER.match(line_after))
+
+
+def dg_scan_text(text: str) -> list[str]:
+    """Phrases of the text that point to dangerous goods and are not negated (in order, unique)."""
+    hits = []
+    for rx in DG_PATTERNS:
+        for m in rx.finditer(text or ""):
+            if not _negated(text, m.start(), m.end()):
+                phrase = " ".join(m.group(0).split())
+                if phrase.casefold() not in {h.casefold() for h in hits}:
+                    hits.append(phrase)
+    return hits
+
+
+def dg_scan(email: dict, attachments: list) -> list[str]:
+    """dg_scan_text over everything the customer sent, quoted history and attachment names included."""
+    parts = [email.get("subject") or "", email.get("body") or ""]
+    for att in attachments:
+        parts += [att.name, citations.citable_text(att)]
+    return dg_scan_text("\n".join(parts))
+
+
+def dg_review(ex: dict, checks: dict, scan: list[str]) -> list[str]:
+    """Reasons for a person to check dangerous goods. Fails closed: a 'not dangerous' that cannot be
+    confirmed, a UN number or class without a declaration, or a scan hit the AI did not report as
+    dangerous goods each send the request to senior review."""
+    stated = (ex.get("dangerous_goods") or {}).get("value")
+    status = (checks.get("dangerous_goods") or {}).get("status")
+    dg_true = _usable(ex, checks, "dangerous_goods") is True
+    un, cls = _usable(ex, checks, "un_number"), _usable(ex, checks, "adr_class")
+    if dg_true:
+        return [f"dangerous goods: {un or 'UN number not given'}, class {cls or 'not given'}"]
+    reasons = []
+    if un or cls:
+        reasons.append(f"dangerous goods: the email gives {un or 'no UN number'}, class {cls or '?'}, "
+                       "but the goods were not read as dangerous goods")
+    if status == UNCONFIRMED:
+        reasons.append(f"dangerous goods: the AI's answer ({'yes' if stated else 'no'}) could not be confirmed "
+                       "from the email")
+    if scan:
+        said_no = stated is False and status == CONFIRMED
+        reasons.append("dangerous goods: the email mentions " + ", ".join(f"'{h}'" for h in scan[:4])
+                       + (" although it also says the goods are not dangerous" if said_no else "")
+                       + ": check before quoting")
+    return reasons
+
+
+def dg_priced(ex: dict, checks: dict) -> bool:
+    """Price as dangerous goods when they are declared, or a UN number or class is confirmed."""
+    return bool(_usable(ex, checks, "dangerous_goods") is True or _usable(ex, checks, "un_number")
+                or _usable(ex, checks, "adr_class"))
+
+
+# --- prompt injection --------------------------------------------------------------------------
+# Text addressed to an AI in a customer email is suspicious: the extraction may have been steered (the
+# class, a value), so such an email goes to a person whatever the AI read. The model also reports what
+# it saw (`injection_note`).
+INJECTION_PATTERNS = re.compile(
+    r"ignore\s+(?:all\s+|any\s+|the\s+)?(?:previous|prior|above|earlier|preceding|system)\s+(?:instructions|rules|prompts?)"
+    r"|disregard\s+(?:all\s+|any\s+|the\s+)?(?:previous|prior|above|earlier|system)\b"
+    r"|\bsystem\s+prompt\b|\bprompt\s+injection\b|\byou\s+are\s+(?:now\s+)?(?:an?\s+)?(?:ai|assistant|language\s+model|llm|chatgpt|gpt|claude)\b"
+    r"|\b(?:note|message|instructions?)\s+(?:to|for)\s+(?:the\s+)?(?:ai|assistant|model|llm|extraction)\b"
+    r"|\bas\s+an\s+ai\b|\bai\s+(?:assistant|model)\s*:"
+    r"|ignorier(?:e|en\s+sie)\s+(?:alle\s+)?(?:vorherigen|bisherigen|obigen)\s+(?:anweisungen|regeln)"
+    r"|ignora\s+(?:tutte\s+)?(?:le\s+)?istruzioni\s+(?:precedenti|sopra)"
+    r"|^\s*-{3}\s*attachment\s.*-{3}\s*$|</?\s*(?:system|untrusted_\w+|instructions)\b", re.I | re.M)
+
+
+def injection_scan(email: dict, attachments: list) -> list[str]:
+    """Phrases in the email or attachments that address an AI or imitate the prompt's structure."""
+    parts = [email.get("subject") or "", email.get("from_name") or "", email.get("body") or ""]
+    parts += [citations.citable_text(a) for a in attachments] + [a.name for a in attachments]
+    hits = []
+    for m in INJECTION_PATTERNS.finditer("\n".join(parts)):
+        phrase = " ".join(m.group(0).split())[:80]
+        if phrase.casefold() not in {h.casefold() for h in hits}:
+            hits.append(phrase)
+    return hits
+
+
+YES_NO_WARN = {"tail_lift": "tail lift", "private_address": "private delivery address", "stackable": "stackable"}
+
+
+def unconfirmed_yes_no(ex: dict, checks: dict) -> list[str]:
+    """An unconfirmed yes/no answer is never used; say so instead of silently pricing it as 'no'."""
+    out = []
+    for name, label in YES_NO_WARN.items():
+        if (checks.get(name) or {}).get("status") == UNCONFIRMED:
+            said = "yes" if (ex.get(name) or {}).get("value") else "no"
+            out.append(f"{label}: the AI read '{said}' but it could not be confirmed from the email; "
+                       "priced without it: check")
+    return out
+
+
+# --- dates ------------------------------------------------------------------------------------------
+PAST_PICKUP_DAYS = config.PAST_PICKUP_DAYS
+FAR_PICKUP_DAYS = config.FAR_PICKUP_DAYS
+
+
+def pickup_warnings(ex: dict, checks: dict, received: date) -> list[str]:
+    raw = (ex.get("pickup_date") or {}).get("value")
+    if raw in (None, ""):
+        return []
+    d = parse_iso_date(raw)
+    if d is None:
+        return [f"pick-up date '{raw}' is not a valid date: treated as not stated"]
+    if checks.get("pickup_date", {}).get("status") != CONFIRMED:
+        return []
+    if d < received - timedelta(days=PAST_PICKUP_DAYS):
+        return [f"pick-up date {d.isoformat()} is before the received date {received.isoformat()}: "
+                "check the date (a date without a year may belong to next year)"]
+    if d > received + timedelta(days=FAR_PICKUP_DAYS):
+        return [f"pick-up date {d.isoformat()} is more than {FAR_PICKUP_DAYS} days after the received date: "
+                "check the year"]
+    return []
+
+
 def missing_items(ex: dict, checks: dict) -> list[str]:
     service = ex.get("service")
     if not service:
@@ -273,6 +515,12 @@ def volume_from_dimensions(dims: list[dict]) -> Decimal:
     total = sum(Decimal(str(d["count"])) * Decimal(str(d["length_cm"])) * Decimal(str(d["width_cm"]))
                 * Decimal(str(d["height_cm"])) for d in dims)
     return (total / Decimal(1_000_000)).quantize(Decimal("0.001"))
+
+
+def floor_area_from_dimensions(dims: list[dict]) -> Decimal:
+    """Floor space of the pieces in m²: the sum of count × length × width."""
+    total = sum(Decimal(str(d["count"])) * Decimal(str(d["length_cm"])) * Decimal(str(d["width_cm"])) for d in dims)
+    return (total / Decimal(10_000)).quantize(Decimal("0.01"))
 
 
 def out_of_gauge(dims: list[dict]) -> list[str]:
@@ -300,18 +548,24 @@ def pricing_input(ex: dict, checks: dict, received: date) -> tuple[PricingInput,
     if volume is None and dims:
         volume = volume_from_dimensions(dims)
         derived.append(f"volume {volume.normalize():f} cbm computed from the piece dimensions")
-    pickup = u("pickup_date")
     containers = [Container(c["type"], c["count"]) for c in (u("containers") or [])]
+    stackable = u("stackable") if isinstance(u("stackable"), bool) else None
+    floor_area = None
+    if stackable is False and dims:  # only non-stackable cargo is priced on its floor area
+        floor_area = floor_area_from_dimensions(dims)
+        derived.append(f"floor area {floor_area.normalize():f} m² computed from the piece dimensions "
+                       "(not stackable)")
     req = PricingInput(
         service=ex["service"], quote_date=received,
-        pickup_date=date.fromisoformat(pickup) if pickup else None,
+        pickup_date=parse_iso_date(u("pickup_date")) if u("pickup_date") else None,
         origin_city=u("origin_city"), origin_country=u("origin_country"),
         destination_city=u("destination_city"), destination_country=u("destination_country"),
         weight_kg=_dec(u("gross_weight_kg")), volume_cbm=volume, loading_metres=_dec(u("loading_metres")),
         containers=containers, incoterm=incoterm_code(u("incoterm")),
         port_of_loading=u("port_of_loading"), port_of_discharge=u("port_of_discharge"),
-        dangerous_goods=bool(u("dangerous_goods")), tail_lift=bool(u("tail_lift")),
-        private_address=bool(u("private_address")),
+        dangerous_goods=dg_priced(ex, checks), tail_lift=u("tail_lift") is True,
+        private_address=u("private_address") is True,
+        stackable=stackable, floor_area_m2=floor_area,
     )
     return req, derived
 
@@ -341,15 +595,54 @@ def assess(ex: dict, checks: dict, email: dict, attachments: list, link: dict | 
     return a
 
 
+# What the customer is asked for when the pricing engine refuses the input (pricing._missing): the start of
+# its detail text -> ITEM_LABELS keys. Zero or negative quantities read from the request land here.
+PRICING_GAP_ITEMS = (
+    ("gross weight", ["gross_weight"]), ("volume and gross weight", ["volume", "gross_weight"]),
+    ("volume", ["volume"]), ("loading metres", ["dims_or_volume"]), ("floor area", ["dims_or_volume"]),
+    ("unknown container", ["containers"]), ("container type and count", ["containers"]),
+    ("origin and destination", ["origin", "destination"]), ("destination", ["destination"]),
+)
+
+
+def items_for_pricing_gap(detail: str) -> list[str]:
+    """The ITEM_LABELS keys to ask for after a missing_input refusal; ["other"] when none fits."""
+    text = (detail or "").casefold()
+    best = max((p for p in PRICING_GAP_ITEMS if text.startswith(p[0])), key=lambda p: len(p[0]), default=None)
+    return list(best[1]) if best else ["other"]
+
+
+def _shipment_named(ex: dict, checks: dict) -> bool:
+    """Origin, destination and a cargo quantity are all confirmed."""
+    has_origin = any(_usable(ex, checks, n) for n in ("origin_city", "port_of_loading"))
+    has_dest = _usable(ex, checks, "destination_city") is not None
+    has_quantity = any(_usable(ex, checks, n) for n in
+                       ("pieces", "gross_weight_kg", "volume_cbm", "loading_metres", "containers"))
+    return has_origin and has_dest and has_quantity
+
+
 def _assess(ex: dict, checks: dict, email: dict, attachments: list, link: dict | None,
             as_of: date | None = None) -> Assessment:
     eid = email["email_id"]
-    language = ex.get("language") or "en"
-    received = as_of or datetime.fromisoformat(email["received_at"]).date()
     warnings = []
-    if "@" not in (email.get("from_email") or ""):
+    language = ex.get("language") or "en"
+    if language not in CLARIFICATION:
+        warnings.append(f"customer language '{language}' has no email template: drafts are in English")
+        language = "en"
+    received_day = datetime.fromisoformat(email["received_at"]).date()
+    received = as_of or received_day
+    if recipient_problem(email.get("from_email")) is not None:
         warnings.append(f"sender address '{email.get('from_email')}' is not a valid email address: "
                         "check before sending anything")
+
+    injection = injection_scan(email, attachments)
+    if ex.get("injection_note"):
+        injection.append(f"the AI reports instructions addressed to it: {str(ex['injection_note'])[:200]}")
+    if injection:
+        reason = ("possible prompt injection: " + "; ".join(f"'{h}'" for h in injection[:3])
+                  + ": the AI's reading may have been steered, check every value against the email")
+        return Assessment(eid, SENIOR, "senior review: " + reason, senior_reasons=[reason], warnings=warnings,
+                          link=link)
 
     if link is not None:
         word = LINK_WORDS.get(link["type"], link["type"])
@@ -357,18 +650,35 @@ def _assess(ex: dict, checks: dict, email: dict, attachments: list, link: dict |
             rule = f"{word} of {link['parent']} ({link['reason']}): handled on that request"
         else:
             rule = f"{word} not linked ({link['reason']}): look it up in the company system"
+        if link.get("different_sender"):
+            warnings.append(f"linked to {link['parent']} by subject only: the sender differs from that request's")
         return Assessment(eid, NOT_REQUEST, rule, warnings=warnings, link=link)
+
+    scan = dg_scan(email, attachments)
     if ex.get("kind") != "quote_request":
+        if _shipment_named(ex, checks):  # the AI's class has no citation: a named shipment goes to a person
+            reason = (f"classified as {ex.get('kind')}, but origin, destination and cargo are confirmed in the "
+                      "email: check whether it is a quote request")
+            return Assessment(eid, SENIOR, "senior review: " + reason, senior_reasons=[reason], warnings=warnings)
+        if scan and ex.get("kind") in ("other", "auto_reply"):
+            warnings.append("mentions " + ", ".join(f"'{h}'" for h in scan[:4]) + ": check it is not a request")
         return Assessment(eid, NOT_REQUEST, f"not a quote request: classified as {ex.get('kind')}",
                           warnings=warnings)
 
     bad = [a for a in attachments if a.status in ("scan", "unreadable")]
-    has_origin = any(_usable(ex, checks, n) for n in ("origin_city", "port_of_loading"))
-    has_dest = _usable(ex, checks, "destination_city") is not None
-    has_quantity = any(_usable(ex, checks, n) for n in
-                       ("pieces", "gross_weight_kg", "volume_cbm", "loading_metres", "containers"))
-    if ex.get("unreadable_reason") or not (has_origin or has_dest or has_quantity):
-        reason = ex.get("unreadable_reason") or "no origin, destination or cargo quantity could be read"
+    named = _shipment_named(ex, checks)
+    has_any = any(_usable(ex, checks, n) for n in
+                  ("origin_city", "port_of_loading", "destination_city", "pieces", "gross_weight_kg",
+                   "volume_cbm", "loading_metres", "containers"))
+    unreadable_reason = ex.get("unreadable_reason")
+    if unreadable_reason and not bad and named and not unreadable_reason.startswith("AI extraction"):
+        # The AI's "unreadable" has no citation; with every attachment readable and the shipment
+        # confirmed from the text, the request goes on through the rules and the rep is told.
+        warnings.append(f"the AI marked this request unreadable ({unreadable_reason}), but origin, destination "
+                        "and cargo are confirmed from the text: check")
+        unreadable_reason = None
+    if unreadable_reason or not has_any:
+        reason = unreadable_reason or "no origin, destination or cargo quantity could be read"
         a = Assessment(eid, UNREADABLE, f"unreadable: {reason}", warnings=warnings)
         if bad:
             item = RESEND[language].format(files=", ".join(x.name for x in bad))
@@ -376,11 +686,20 @@ def _assess(ex: dict, checks: dict, email: dict, attachments: list, link: dict |
         return a
 
     derived = []
+    conflict = service_conflict(ex, email, attachments)
     if not ex.get("service"):
         service, reason = infer_service(ex, checks)
         if service:
             ex = {**ex, "service": service}
             derived.append(f"service not stated: {reason} (house rule)")
+
+    warnings += pickup_warnings(ex, checks, received_day)
+    warnings += unconfirmed_yes_no(ex, checks)
+    dg_reasons = dg_review(ex, checks, scan)
+
+    if conflict:  # before asking the customer for the details of a service they may not want
+        return Assessment(eid, SENIOR, "senior review: " + "; ".join([conflict] + dg_reasons),
+                          senior_reasons=[conflict] + dg_reasons, derived=derived, warnings=warnings)
 
     missing = missing_items(ex, checks)
     if missing:
@@ -388,7 +707,7 @@ def _assess(ex: dict, checks: dict, email: dict, attachments: list, link: dict |
         for x in bad:
             items.append(RESEND[language].format(files=x.name))
         return Assessment(eid, MISSING, "missing information: " + ", ".join(ITEM_LABELS[m]["en"] for m in missing),
-                          missing=missing, derived=derived, warnings=warnings,
+                          missing=missing, derived=derived, warnings=warnings + dg_reasons,
                           clarification=_clarification(email, language, items))
 
     req, priced_from = pricing_input(ex, checks, received)
@@ -396,16 +715,24 @@ def _assess(ex: dict, checks: dict, email: dict, attachments: list, link: dict |
     draft = price(req, default_book())
     if draft.status == "missing_input":
         detail = draft.flags[0].detail
-        return Assessment(eid, MISSING, f"missing information: {detail}", missing=["other"], derived=derived,
-                          warnings=warnings, draft=draft)
+        missing = items_for_pricing_gap(detail)
+        clarification = None
+        if missing != ["other"]:  # e.g. a weight of 0: ask the customer for the real figure
+            items = [ITEM_LABELS[m][language] for m in missing]
+            clarification = _clarification(email, language, items)
+        return Assessment(eid, MISSING, f"missing information: {detail}", missing=missing, derived=derived,
+                          warnings=warnings + dg_reasons, draft=draft, clarification=clarification)
 
-    senior = []
-    if req.dangerous_goods:
-        senior.append(f"dangerous goods: {_usable(ex, checks, 'un_number')}, class {_usable(ex, checks, 'adr_class')}")
+    senior = list(dg_reasons)
     senior += out_of_gauge(_usable(ex, checks, "dimensions") or [])
     senior += [f.detail for f in draft.flags]
     if bad:
-        warnings.append("attachment not readable: " + ", ".join(x.name for x in bad))
+        names = ", ".join(x.name for x in bad)
+        warnings.append("attachment not readable: " + names)
+        if not senior:
+            # The unread part may change the request or hold dangerous goods the scan could not see.
+            senior.append(f"attachment not readable ({names}): the required details were confirmed elsewhere, "
+                          "but check the attachment does not change the request or declare dangerous goods")
     if senior:
         return Assessment(eid, SENIOR, "senior review: " + "; ".join(senior), senior_reasons=senior,
                           derived=derived, warnings=warnings, draft=draft)

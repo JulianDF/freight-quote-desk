@@ -1,4 +1,3 @@
-import base64
 import json
 from datetime import datetime, timezone
 
@@ -204,7 +203,7 @@ def test_fetch_message_with_attachments_and_pagination(env):
     assert [(a.name, a.content) for a in msg.attachments] == [("packing.xlsx", b"xls"), ("big.pdf", b"pdf")]
     assert msg.raw["skipped_attachments"] == ["fwd.eml"]
     first = mock.graph_calls()[0]
-    assert first.headers["Prefer"] == 'outlook.body-content-type="text"'
+    assert first.headers["Prefer"] == 'outlook.body-content-type="text", IdType="ImmutableId"'
 
 
 def test_fetch_without_attachments_skips_attachment_call(env):

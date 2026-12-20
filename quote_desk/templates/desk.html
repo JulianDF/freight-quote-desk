@@ -51,14 +51,15 @@ main { padding: 18px 20px 60px; max-width: 1500px; margin: 0 auto; }
 .card .l { color: var(--muted); font-size: 13px; }
 .filters { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; flex-wrap: wrap; color: var(--muted); }
 select, input, textarea, button { font: inherit; color: var(--ink); }
-select, input[type=number], input[type=text], textarea { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; }
+select, input[type=number], input[type=text], input[type=email], textarea { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; }
 table { width: 100%; border-collapse: collapse; }
 .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
 .panel > h3 { margin: 0; padding: 10px 14px; font-size: 13px; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); border-bottom: 1px solid var(--line); background: var(--soft); }
 .panel .body { padding: 12px 14px; }
 .queue th, .queue td { padding: 9px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
 .queue th { font-size: 12px; color: var(--muted); font-weight: 600; background: var(--soft); }
-.queue tbody tr { cursor: pointer; } .queue tbody tr:hover { background: var(--soft); }
+.queue tbody tr { cursor: pointer; } .queue tbody tr:hover, .queue tbody tr:focus-visible { background: var(--soft); }
+tr[tabindex]:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .num { text-align: right !important; font-variant-numeric: tabular-nums; }
 .muted { color: var(--muted); } .small { font-size: 12px; }
 .btn { border: 1px solid var(--line); background: var(--panel); border-radius: 7px; padding: 7px 12px; cursor: pointer; }
@@ -77,18 +78,33 @@ table { width: 100%; border-collapse: collapse; }
 .head .meta { color: var(--muted); display: flex; gap: 14px; flex-wrap: wrap; }
 .rule { margin: 10px 0 14px; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
 pre.src { white-space: pre-wrap; word-wrap: break-word; font: 13px/1.5 var(--mono); margin: 0; }
-mark { background: var(--mark); color: inherit; border-radius: 3px; padding: 0 1px; }
-mark.active, td.cell.hl.active { background: var(--mark-active); }
+mark { background: var(--mark); color: var(--mark-ink, inherit); border-radius: 3px; padding: 0 1px; }
+mark.active, td.cell.hl.active { background: var(--mark-active); color: var(--mark-active-ink, inherit); }
 .xl { overflow-x: auto; }
 .xl table { font: 12px var(--mono); }
 .xl td, .xl th { border: 1px solid var(--line); padding: 3px 6px; white-space: nowrap; }
 .xl th { background: var(--soft); color: var(--muted); font-weight: 500; }
-td.cell.hl { background: var(--mark); }
+td.cell.hl { background: var(--mark); color: var(--mark-ink, inherit); }
 .pageimg { max-width: 100%; border: 1px solid var(--line); border-radius: 6px; margin-top: 8px; background: #fff; }
 .flag { border-radius: 8px; padding: 8px 12px; margin: 6px 0; }
 .flag.senior { background: var(--senior-bg); color: var(--senior); }
 .flag.warn { background: var(--warn-bg); color: var(--warn-ink); }
 .flag.bad { background: var(--unread-bg); color: var(--unread); }
+/* security and safety warnings stand apart from ordinary ones: a bar on the left and a named kind */
+.flag.sec { background: var(--unread-bg); color: var(--unread); border-left: 4px solid var(--unread); }
+.flag.safety { border-left: 4px solid currentColor; }
+.flag.data { border-left: 4px solid currentColor; }
+.flag .kind { text-transform: uppercase; font-size: 11px; letter-spacing: .5px; font-weight: 700; margin-right: 6px; }
+#notice { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); width: min(760px, calc(100% - 32px)); z-index: 20; }
+#notice .flag { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin: 0; box-shadow: 0 6px 24px rgba(0,0,0,.25); }
+#notice .flag .btns { display: flex; gap: 6px; }
+.tofield { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.tofield input { flex: 1; min-width: 240px; font: 13px var(--mono); }
+.mail .mailbody { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0 0 12px; }
+.mail .mailbody .price { display: inline; font-size: inherit; }
+.oncelink { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 6px; }
+.oncelink input { flex: 1; min-width: 260px; font: 12px var(--mono); }
+.noteBox textarea { width: 100%; min-height: 60px; margin-top: 4px; }
 .fields td, .fields th { padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; text-align: left; }
 .fields th { font-size: 12px; color: var(--muted); font-weight: 600; }
 .fields tr.f { cursor: pointer; } .fields tr.f:hover, .fields tr.f.active { background: var(--soft); }
@@ -122,6 +138,7 @@ td.cell.hl { background: var(--mark); }
   <button class="btn" id="exportBtn" title="Save every rep decision recorded in this browser as a JSON file">Export decisions</button>
   <span id="serverTools" class="hidden"><a class="btn" href="/admin/branding">Branding</a> <a class="btn" href="/admin/rate-sheets">Rate sheets</a> <span class="tag" id="userTag"></span> <button class="btn" id="logoutBtn">Sign out</button></span>
 </header>
+<div id="notice" role="alert" aria-live="assertive"></div>
 <main id="app"></main>
 <dialog class="about" id="about" aria-labelledby="aboutTitle">
   <div class="inner">
@@ -174,14 +191,59 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 const eur = n => n == null ? "–" : new Intl.NumberFormat("en-GB", {style: "currency", currency: "EUR", minimumFractionDigits: 2}).format(Number(n));
 const eur0 = n => n == null ? "–" : new Intl.NumberFormat("en-GB", {style: "currency", currency: "EUR", maximumFractionDigits: 0}).format(Number(n));
 const pct = m => (Number(m) * 100).toFixed(1).replace(/\.0$/, "") + "%";
-const bucketPill = b => `<span class="pill b-${b}">${esc(META.buckets[b])}</span>`;
+// Fills {name} placeholders in one pass. A replacement function, never a replacement string: in a string,
+// "$&", "$'" or "$`" coming from an email would be expanded and the preview would differ from the email sent.
+const fill = (tpl, values) => String(tpl).replace(/\{(\w+)\}/g, (m, k) => Object.prototype.hasOwnProperty.call(values, k) ? String(values[k] ?? "") : m);
+// Keyboard access for clickable table rows: Enter or Space acts like a click.
+function rowKeys(el, fn) { el.addEventListener("keydown", ev => { if ((ev.key === "Enter" || ev.key === " ") && ev.target === el) { ev.preventDefault(); fn(ev); } }); }
+const bucketPill = b => `<span class="pill b-${esc(b)}">${esc(META.buckets[b])}</span>`;
 function waiting(h) {
   if (h <= 0) return "0";
   if (h < 1) return `${Math.max(1, Math.round(h * 60))} min`;
   return h < 24 ? `${h.toFixed(1)} h` : `${Math.floor(h / 24)} d ${Math.round(h % 24)} h`;
 }
-function fmtDate(iso) { if (!iso) return "–"; const d = new Date(iso + "T00:00:00"); return d.toLocaleDateString("en-GB", {day: "numeric", month: "short", year: "numeric"}); }
-function round5(x) { return Math.round(x / 5 + 1e-9) * 5; }
+// Same format as quote_email.fmt_date ("3 Sep 2026"), so the email preview shows the dates the customer gets.
+const MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
+function fmtDate(iso) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || ""));
+  return m ? `${Number(m[3])} ${MONTHS[Number(m[2]) - 1]} ${m[1]}` : "–";
+}
+// pricing.price_for_margin: cost / (1 - margin) rounded half up to EUR 5, or up to the next EUR 5 when the
+// margin left after rounding would fall below the requested margin or the floor, whichever is lower.
+// A preview only: the server prices every approval itself.
+function priceForMargin(cost, margin, floor) {
+  const step = Number(META.round_to_eur) || 5, raw = cost / (1 - margin);
+  let price = Math.round(raw / step + 1e-9) * step;
+  const guard = Math.min(margin, floor);
+  if (price <= 0 || price < cost || (1 - cost / price) < guard - 1e-12) price = Math.ceil(raw / step - 1e-9) * step;
+  return price;
+}
+// the live preview before a decision; a recorded approval shows the server's figure (decision.effective_margin)
+const effMargin = (cost, price) => Number(price) > 0 ? 1 - Number(cost) / Number(price) : null;
+
+// ---------- notices: refusals and failures from the server, readable and out of the way ----------
+const $notice = document.getElementById("notice");
+function showNotice(text, kind, withReload) {
+  $notice.replaceChildren();
+  if (!text) return;
+  const box = document.createElement("div"); box.className = "flag " + (kind || "bad");
+  const msg = document.createElement("span"); msg.textContent = text; box.appendChild(msg);
+  const btns = document.createElement("span"); btns.className = "btns"; box.appendChild(btns);
+  const add = (label, fn) => { const b = document.createElement("button"); b.className = "btn"; b.type = "button"; b.textContent = label; b.addEventListener("click", fn); btns.appendChild(b); return b; };
+  if (withReload) add("Reload", () => location.reload());
+  add("Dismiss", () => showNotice("")).setAttribute("aria-label", "Dismiss this message");
+  $notice.appendChild(box);
+}
+// The server's refusal as a sentence: its `detail` (a string, or FastAPI's list of validation errors), never raw JSON.
+function refusalText(status, out) {
+  let d = out && out.detail;
+  if (Array.isArray(d)) d = d.map(x => (x && (x.msg || x.message)) || String(x)).join("; ");
+  else if (d && typeof d === "object") d = d.message || d.msg || "";
+  d = String(d || "").trim();
+  const head = {400: "Check this", 404: "Not found", 409: "Not done", 413: "Too large", 502: "Not sent"}[status] || "The server refused this";
+  if (!d) return `${head} (error ${status}).`;
+  return `${head}: ${d[0].toUpperCase()}${d.slice(1)}${/[.!?]$/.test(d) ? "" : "."}`;
+}
 
 function loadDecisions() {
   if (SERVER) return SERVER_LOG;
@@ -202,23 +264,48 @@ async function api(path, body) {
     headers: {"Content-Type": "application/json", "X-CSRF-Token": SERVER.csrf}, body: JSON.stringify(body || {})});
   if (res.status === 401) { location.href = "/login"; return null; }
   const out = await res.json().catch(() => ({}));
-  if (!res.ok) { alert(out.detail || `The server refused this (${res.status}).`); return null; }
+  // A 409 that says the request changed meanwhile (another decision at the same moment, a send in
+  // progress) offers a reload; other refusals say what to change.
+  if (!res.ok) { showNotice(refusalText(res.status, out), "bad", res.status === 409 && /reload|same moment|being sent/i.test(String(out.detail || ""))); return null; }
   return out;
 }
+const unreachable = e => { showNotice(`Could not reach the server: ${e.message}. Nothing was changed by this click; check your connection and try again.`, "bad"); return null; };
 async function serverAction(id, entry) {
   // The server recomputes the price from the margin as typed (margin_pct); the price shown here is a preview.
-  const out = await api(`/api/requests/${encodeURIComponent(id)}/actions`, entry).catch(e => { alert(`Could not reach the server: ${e.message}`); return null; });
+  const out = await api(`/api/requests/${encodeURIComponent(id)}/actions`, entry).catch(unreachable);
   if (!out) { router(); return false; }
+  showNotice("");
   SERVER_LOG[id] = out.decisions;
   if (out.quote) BY_ID[id].quote = out.quote;
   if (out.outbound) BY_ID[id].outbound = [...(BY_ID[id].outbound || []), out.outbound];
   if (out.tms) BY_ID[id].tms = [...(BY_ID[id].tms || []), {...out.tms, at: new Date().toISOString()}];
-  if (out.tms && !out.tms.ok) alert(`The quote was sent, but recording it in the TMS failed: ${out.tms.detail}. You can retry from the request's Delivery panel.`);
+  if (out.tms && !out.tms.ok) showNotice(`The quote was sent, but recording it in the TMS failed: ${out.tms.detail}. You can retry from the request's Delivery panel.`, "warn");
+  return true;
+}
+// Server page: /api/desk carries slim records (no parsed attachment sheets or text); the request view
+// fetches the full record once. The offline page embeds full records and never fetches.
+async function loadFull(id) {
+  const res = await fetch(`/api/requests/${encodeURIComponent(id)}`, {credentials: "same-origin"}).catch(unreachable);
+  if (!res) return false;
+  if (res.status === 401) { location.href = "/login"; return false; }
+  const out = await res.json().catch(() => ({}));
+  if (!res.ok) { showNotice(refusalText(res.status, out), "bad"); return false; }
+  const prev = BY_ID[id], {decisions, ...full} = out;
+  full.followups = prev.followups;  // links both ways are computed over the whole list, not per request
+  if (prev.quote && prev.quote.accept_url) full.quote = prev.quote;  // the accept link shown once, after the send
+  full.slim = false;
+  if (decisions) SERVER_LOG[id] = decisions;
+  DATA.records[DATA.records.indexOf(prev)] = full;
+  BY_ID[id] = full;
   return true;
 }
 const MEMORY = {};
 function decisionsFor(id) { return loadDecisions()[id] || MEMORY[id] || []; }
 function lastDecision(id) { const d = decisionsFor(id); return d.length ? d[d.length - 1] : null; }
+// The log after the last `action` entry (all of it when there is none). As workflow._since_last.
+function sinceLast(log, action) { const i = log.map(d => d.action).lastIndexOf(action); return i < 0 ? log : log.slice(i + 1); }
+// What counts now: entries before the last "reopened" were about the request before the customer replied.
+function currentLog(id) { return sinceLast(decisionsFor(id), "reopened"); }
 // ---------- review timer (offline page only) ----------
 // Counts active review time per email: the tab is visible and there was input in the last
 // META.review_idle_seconds. Runs on the request, clarification and quote screens; stops at a final decision.
@@ -231,7 +318,7 @@ let timerId = null, tickHandle = null, lastActivity = Date.now();
 function loadTimers() { try { return JSON.parse(localStorage.getItem(TIMER_KEY) || "{}"); } catch (e) { return {}; } }
 function timerMs(id) { const t = loadTimers(); return t[id] != null ? t[id] : (TIMERS_MEM[id] || 0); }
 function setTimerMs(id, ms) { TIMERS_MEM[id] = ms; const t = loadTimers(); t[id] = ms; try { localStorage.setItem(TIMER_KEY, JSON.stringify(t)); } catch (e) { /* kept in memory */ } }
-function isClosed(id) { return decisionsFor(id).some(d => FINAL_ACTIONS.has(d.action)); }
+function isClosed(id) { return currentLog(id).some(d => FINAL_ACTIONS.has(d.action)); }
 function clock(ms) { const s = Math.round(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; }
 function stopTimer() { if (tickHandle) clearInterval(tickHandle); tickHandle = null; timerId = null; }
 function startTimer(id) {
@@ -249,7 +336,57 @@ const clockTag = id => SERVER ? "" : `<span title="Active review time on this pa
 
 const ACTION_TEXT = {approved: "Approved", senior_approved: "Approved by senior", rejected: "Rejected", escalated: "Sent for senior approval",
   clarification_sent: "Clarification sent" + SIM, quote_sent: "Quote sent" + SIM, accepted: "Accepted by customer" + (SERVER ? "" : " (simulated)"),
-  confirmed_not_request: "Confirmed: not a request", taken_over: "Taken over by senior rep", repriced: "Re-priced from the current rates"};
+  confirmed_not_request: "Confirmed: not a request", taken_over: "Taken over by senior rep", repriced: "Re-priced from the current rates",
+  reopened: "Reopened after the customer's reply"};
+// Pricing flag codes (pricing.Flag) in words. Refusals: no price. The others: priced, but a senior rep decides.
+const FLAG_LABEL = {NO_RATE: "No rate in the rate sheets", EXPIRED_RATE: "Rate expired", MISSING_INPUT: "A detail needed for pricing is missing",
+  BAD_RATE: "Unusable rate (zero or negative): never quoted", OVER_THRESHOLD: "Above the senior-review amount", BELOW_FLOOR: "Margin below the floor",
+  AMBIGUOUS_RATE: "Two different rates apply", INCOTERM: "Incoterm not priced as asked", OVERWEIGHT: "Heavier than the containers can carry",
+  NON_STACKABLE: "Not stackable, floor area unknown"};
+const SCOPE_LABEL = {origin: "origin pick-up and export clearance", ocean: "ocean freight",
+  destination: "destination charges (terminal handling, delivery, documents, import customs clearance)"};
+const SCOPE_ORDER = ["origin", "ocean", "destination"];
+const flagHtml = (f, cls) => `<div class="flag ${cls}"><b>${esc(FLAG_LABEL[f.code] || f.code)}.</b> ${esc(f.detail)}</div>`;
+// Warnings and senior-review reasons are sentences from the rules; the ones about security (prompt injection,
+// a sender that does not match, an address that cannot be used) and safety (dangerous goods) stand apart.
+function warnKind(w) {
+  const s = String(w).toLowerCase();
+  if (/prompt injection|instructions addressed to it|sender differs|not a valid email address|not one plain email/.test(s)) return "sec";
+  if (/dangerous goods/.test(s)) return "safety";
+  if (/truncated|cut short|not readable/.test(s)) return "data";
+  return "";
+}
+const KIND_LABEL = {sec: "Security", safety: "Safety", data: "Incomplete data"};
+function noteHtml(w, base) {
+  const k = warnKind(w);
+  return `<div class="flag ${k === "sec" ? "sec" : base} ${k}">${k ? `<span class="kind">${KIND_LABEL[k]}:</span>` : ""}${esc(w)}</div>`;
+}
+// Attachments a size limit cut short (parse.py): what was kept, from the attachment's `truncated` note.
+const truncatedWarnings = r => (r.attachments || []).filter(a => a.truncated).map(a => `attachment ${a.name} was cut short by a size limit (${a.truncated}): values after the cut were not read`);
+// When the recipient cannot be used, the page says so once (request view, To field): the rules' own warning
+// about the sender address is left out there.
+const warningsHtml = r => [...r.assessment.warnings.filter(w => recipientOf(r).valid || !/^sender address .* is not a valid email address/.test(w)),
+  ...truncatedWarnings(r)].map(w => noteHtml(w, "warn")).join("");
+// The recipient the server would send to (desk.page_record's `recipient`). The offline build has none: the
+// same check, simplified (one plain address).
+function recipientOf(r) {
+  if (r.recipient) return r.recipient;
+  const to = String(r.email.from_email || "");
+  const ok = /^[A-Za-z0-9!#$%&'*+/=?^_`{|}~.-]+@(?:[A-Za-z0-9-]+\.)+[A-Za-z]{2,63}$/.test(to);
+  return {to, valid: ok, problem: ok ? null : to ? `'${to}' is not a valid email address` : "there is no email address"};
+}
+// The To field of a send form: the customer's address when it can be used, else empty for the rep to type.
+// What the rep types is kept per request, so a refused send does not lose it.
+const TO_TYPED = {};
+function toField(id, r, sentTo) {
+  if (sentTo != null) return `To <b>${esc(sentTo)}</b>`;
+  const rc = recipientOf(r), v = TO_TYPED[id] != null ? TO_TYPED[id] : (rc.valid ? rc.to : "");
+  return `<label class="tofield" for="toAddr">To <input type="email" id="toAddr" value="${esc(v)}" autocomplete="off" spellcheck="false" required aria-describedby="toHelp"></label>
+    <div id="toHelp" class="small ${rc.valid ? "muted" : "flag sec"}">${rc.valid
+      ? "The customer's address. Change it only to send to another address: the change is recorded in the log."
+      : `<span class="kind">Security:</span>The sender's address cannot be used: ${esc(rc.problem)}. Type the customer's address.`}</div>`;
+}
+function typedTo(id) { const el = document.getElementById("toAddr"); const v = el ? el.value.trim() : ""; TO_TYPED[id] = v; return v || undefined; }
 
 function fieldText(name, v) {
   if (v == null) return "";
@@ -323,8 +460,10 @@ const PROCESSED_LABEL = Object.fromEntries(PROCESSED);
 const TERMINAL = {accepted: "accepted", quote_sent: "pending", rejected: "rejected", confirmed_not_request: "not_request",
   taken_over: "taken_over"};
 const AWAITING_CUSTOMER = new Set(["pending", "info", "resend"]);
+// Mirrors workflow.status_of: entries before the last "reopened" do not count; approvals and escalations
+// before the last "repriced" are void.
 function statusOf(id) {
-  const r = BY_ID[id], log = decisionsFor(id);
+  const r = BY_ID[id], log = currentLog(id);
   const done = [...log].reverse().find(d => TERMINAL[d.action] || d.action === "clarification_sent");
   if (done) {
     const key = done.action === "clarification_sent" ? (r.assessment.bucket === "unreadable" ? "resend" : "info") : TERMINAL[done.action];
@@ -385,12 +524,13 @@ function viewQueue() {
     <div class="panel scroll"><table class="queue">
       <thead><tr><th>Waiting</th><th>From</th><th>Subject</th><th>Service</th><th>Route</th><th class="num">Price</th><th>Status</th></tr></thead>
       <tbody>${rows.map(({r, st}) => {
-        const a = r.assessment, id = r.email.email_id, appr = approvedPrice(id);
-        return `<tr data-id="${esc(id)}">
+        const a = r.assessment, id = r.email.email_id, appr = approvedPrice(id), rc = recipientOf(r);
+        const replied = st.processed && ["info", "resend"].includes(st.key) && r.followups.some(f => f.type === "reply");
+        return `<tr data-id="${esc(id)}" tabindex="0" role="link" aria-label="${esc(`Open ${id}: ${r.email.subject || ""}`)}">
           <td>${waiting(waitingNow(r))}${st.processed && AWAITING_CUSTOMER.has(st.key) ? '<div class="small muted">customer\'s turn</div>' : ""}</td>
-          <td>${esc(r.email.from_name)}<div class="small muted">${esc(id)} · ${esc(String(r.extraction.language).toUpperCase())}</div></td>
+          <td>${esc(r.email.from_name)}<div class="small muted">${esc(id)} · ${esc(String(r.extraction.language).toUpperCase())}</div>${!rc.valid && !st.processed && a.bucket !== "not_request" ? `<div class="small flag sec" style="padding:2px 6px;margin:4px 0 0"><span class="kind">Cannot send:</span>${esc(rc.problem)}</div>` : ""}</td>
           <td>${esc(r.email.subject)}${r.email.attachments.length ? ` <span class="tag">${r.email.attachments.length} att.</span>` : ""}</td>
-          <td>${serviceLabel(svcOf(r))}</td><td>${a.link ? (a.link.parent ? `→ <a href="#/r/${esc(encodeURIComponent(a.link.parent))}">${esc(a.link.parent)}</a>` : '<span class="muted">not linked</span>') : esc(route(r))}${r.followups.length ? ` <span class="pill b-missing_info" title="chasers or duplicates received">${r.followups.length} follow-up${r.followups.length > 1 ? "s" : ""}</span>` : ""}</td>
+          <td>${serviceLabel(svcOf(r))}</td><td>${a.link ? (a.link.parent ? `→ <a href="#/r/${esc(encodeURIComponent(a.link.parent))}">${esc(a.link.parent)}</a>` : '<span class="muted">not linked</span>') : esc(route(r))}${r.followups.length ? ` <span class="pill b-missing_info" title="replies, chasers or duplicates received">${r.followups.length} follow-up${r.followups.length > 1 ? "s" : ""}</span>` : ""}${replied ? ' <span class="pill b-ready" title="the customer replied to the request for information: reopen it">reply received</span>' : ""}</td>
           <td class="num">${appr ? `${eur0(appr.price)} <div class="small muted">approved</div>` : (a.draft && a.draft.price_eur ? `${eur0(a.draft.price_eur)} <div class="small muted">draft</div>` : "–")}</td>
           <td>${statusPill(id)}${st.processed ? `<div class="small muted">from ${esc(META.buckets[a.bucket])}</div>` : ""}</td></tr>`;
       }).join("") || `<tr><td colspan="7" class="muted">No emails here.</td></tr>`}</tbody>
@@ -399,7 +539,11 @@ function viewQueue() {
   $app.querySelectorAll(".card").forEach(c => c.onclick = () => { state.sub = c.dataset.sub; viewQueue(); });
   $app.querySelector("#fLang").onchange = e => { state.lang = e.target.value; viewQueue(); };
   $app.querySelector("#fSvc").onchange = e => { state.service = e.target.value; viewQueue(); };
-  $app.querySelectorAll("tbody tr[data-id]").forEach(tr => tr.onclick = ev => { if (ev.target.closest("a")) return; location.hash = `#/r/${tr.dataset.id}`; });
+  $app.querySelectorAll("tbody tr[data-id]").forEach(tr => {
+    const open = () => { location.hash = `#/r/${encodeURIComponent(tr.dataset.id)}`; };
+    tr.onclick = ev => { if (ev.target.closest("a")) return; open(); };
+    rowKeys(tr, open);
+  });
 }
 
 function modeBanner() {
@@ -440,9 +584,10 @@ function sourcePanel(r) {
   for (const a of r.attachments) {
     html += `<div class="panel"><h3>Attachment · ${esc(a.name)} <span class="pill ${a.status === "ok" ? "s-confirmed" : "s-unconfirmed"}">${esc(a.status)}</span></h3><div class="body">`;
     if (a.status !== "ok") html += `<div class="flag bad">${esc(a.detail)}</div>`;
+    if (a.truncated) html += noteHtml(`cut short by a size limit (${a.truncated}): values after the cut were not read`, "warn");
     if (a.kind === "xlsx") {
       const cells = cellsFor(r, a.name);
-      for (const [sheet, rows] of Object.entries(a.sheets)) {
+      for (const [sheet, rows] of Object.entries(a.sheets || {})) {
         let maxCol = 0; const grid = {};
         rows.forEach(row => row.forEach(c => { const m = c.ref.match(/^([A-Z]+)(\d+)$/); const ci = colIndex(m[1]); maxCol = Math.max(maxCol, ci); (grid[m[2]] = grid[m[2]] || {})[ci] = c; }));
         const rowNums = Object.keys(grid).map(Number); const last = Math.max(...rowNums);
@@ -471,11 +616,13 @@ function sourcePanel(r) {
 
 function fieldsPanel(r) {
   const x = r.extraction;
-  const present = META.fields.filter(([n]) => r.checks[n].status !== "absent");
-  const absent = META.fields.filter(([n]) => r.checks[n].status === "absent");
+  // a field added after the record was made (no check for it) shows as not stated
+  const status = n => (r.checks[n] || {status: "absent"}).status;
+  const present = META.fields.filter(([n]) => status(n) !== "absent");
+  const absent = META.fields.filter(([n]) => status(n) === "absent");
   const rows = present.map(([n, label]) => {
     const f = x[n], c = r.checks[n];
-    return `<tr class="f" data-field="${n}"><td>${esc(label)}</td><td><b>${esc(fieldText(n, f.value))}</b></td>
+    return `<tr class="f" data-field="${esc(n)}" tabindex="0" role="button" aria-label="${esc(`Show ${label} in the source`)}"><td>${esc(label)}</td><td><b>${esc(fieldText(n, f.value))}</b></td>
       <td><div class="q">“${esc(f.quote)}”</div><div class="small muted">${esc(f.source || "")}</div></td>
       <td><span class="pill s-${esc(c.status)}"${c.reason ? ` title="${esc(c.reason)}"` : ""}>${esc(c.status)}</span>${c.reason ? `<div class="small muted">${esc(c.reason)}</div>` : ""}</td></tr>`;
   }).join("");
@@ -494,22 +641,27 @@ function draftPanel(r) {
   const a = r.assessment, d = a.draft;
   if (!d) return "";
   if (d.status !== "priced") return `<div class="panel"><h3>Priced draft</h3><div class="body">
-    <div class="flag senior"><b>No price.</b> ${esc(d.flags.map(f => f.detail).join("; "))}</div>
-    <div class="small muted">The rules refuse to price this request from the rate sheets. A senior rep quotes it by hand.</div></div></div>`;
+    <div class="flag senior"><b>No price.</b> The rules refuse to price this request from the rate sheets. A senior rep quotes it by hand.</div>
+    ${d.flags.map(f => flagHtml(f, "bad")).join("")}</div></div>`;
   const svc = d.service, target = Number(META.target_margin[svc]), floor = Number(META.margin_floor[svc]);
-  const prev = [...decisionsFor(r.email.email_id)].reverse().find(x => x.margin != null);
+  const prev = [...currentLog(r.email.email_id)].reverse().find(x => x.margin != null);
+  const fx = d.fx && d.fx.pair ? d.fx : null, scope = d.scope && (d.scope.includes || []).length ? d.scope : null;
   const m0 = prev ? prev.margin : Number(d.margin);
   return `<div class="panel"><h3>Priced draft · rules, not AI</h3><div class="body">
     <table class="cost"><thead><tr><th>Cost line</th><th>Source</th><th class="num">EUR</th></tr></thead><tbody>
     ${d.cost_lines.map(l => `<tr><td>${esc(l.label)}<div class="cite">${esc(l.basis)}</div></td>
       <td class="cite">${esc(l.sheet)} · row ${esc(l.row)}<br>valid ${esc(l.valid_from)} to ${esc(l.valid_to)}</td><td class="num">${eur(l.amount_eur)}</td></tr>`).join("")}
+    ${fx ? `<tr><td>Exchange rate ${esc(fx.pair)} ${esc(fx.rate)}${fx.unit ? ` <span class="muted">(${esc(fx.unit)})</span>` : ""}<div class="cite">USD rates converted to EUR at this rate</div></td>
+      <td class="cite">${esc(fx.sheet)} · row ${esc(fx.row)}<br>valid ${esc(fx.valid_from)} to ${esc(fx.valid_to)}</td><td class="num muted">–</td></tr>` : ""}
     <tr><td colspan="2"><b>Cost</b></td><td class="num"><b>${eur(d.cost_eur)}</b></td></tr></tbody></table>
+    ${scope ? `<div class="small" style="margin-top:8px"><b>What the price covers</b> (${scope.incoterm ? `Incoterm ${esc(scope.incoterm)}` : "no Incoterm stated"}): ${[...scope.includes].sort((x, y) => SCOPE_ORDER.indexOf(x) - SCOPE_ORDER.indexOf(y)).map(k => esc(SCOPE_LABEL[k] || k)).join("; ")}.${scope.supported ? "" : " <b>The requested term is not one the rules price: priced on the FOB scope.</b>"} Not included: duties and taxes, insurance.</div>` : ""}
+    ${d.flags.length ? `<div style="margin-top:8px">${d.flags.map(f => flagHtml(f, "senior")).join("")}</div>` : ""}
     <div class="small muted" style="margin-top:8px">${esc(d.chargeable)}</div>
     ${d.notes.map(n => `<div class="small muted">${esc(n)}</div>`).join("")}
     <div class="total">
       <label>Margin on price <input type="number" id="margin" min="0" max="60" step="0.5" value="${(m0 * 100).toFixed(1)}" style="width:80px"> %
         <span class="small muted">target ${pct(target)}, floor ${pct(floor)}</span></label>
-      <div style="text-align:right"><div class="small muted">Price, rounded to EUR ${esc(META.round_to_eur)}</div><div class="price" id="price"></div></div>
+      <div style="text-align:right"><div class="small muted">Price, rounded to EUR ${esc(META.round_to_eur)}</div><div class="price" id="price"></div><div class="small muted" id="effMargin"></div></div>
     </div>
     <div id="marginMsg"></div>
     <div class="small muted">Valid until ${fmtDate(d.valid_until)} · rates valid on ${fmtDate(d.pricing_date)} · price = cost ÷ (1 − margin)</div>
@@ -519,14 +671,14 @@ function draftPanel(r) {
 function currentPrice(r) {
   const d = r.assessment.draft, el = document.getElementById("margin");
   const m = el ? Number(el.value) / 100 : Number(d.margin);
-  const p = Math.abs(m - Number(d.margin)) < 1e-9 ? Number(d.price_eur) : round5(Number(d.cost_eur) / (1 - m));
+  const p = Math.abs(m - Number(d.margin)) < 1e-9 ? Number(d.price_eur) : priceForMargin(Number(d.cost_eur), m, Number(META.margin_floor[d.service]));
   return {margin: m, price: p, margin_pct: el ? el.value : null};
 }
 
 function statusBar(id, st) {
   const when = x => esc(new Date(x).toLocaleString("en-GB"));
   if (!st.processed) return st.flag ? `<div class="statusbar flag ${st.flag.startsWith("senior") ? "senior" : "warn"}">${esc(st.flag[0].toUpperCase() + st.flag.slice(1))}.</div>` : "";
-  const e = st.entry, sent = decisionsFor(id).filter(d => d.action === "quote_sent").pop();
+  const e = st.entry, sent = currentLog(id).filter(d => d.action === "quote_sent").pop();
   const text = {
     accepted: `<b>Approved: Accepted.</b> The customer accepted on ${when(st.at)}${sent ? ` (quote sent ${when(sent.at)} at ${eur0(sent.price)})` : ""}. Nothing left to do on this request.`,
     pending: `<b>Approved: Pending.</b> Quote sent ${when(st.at)} at ${eur0(e.price)}; waiting for the customer to accept (${waiting(waitingNow(BY_ID[id]))}).`,
@@ -539,11 +691,23 @@ function statusBar(id, st) {
   return `<div class="statusbar pill st-${st.key}" style="display:block;white-space:normal;font-weight:500;font-size:14px">${text}</div>`;
 }
 
+const LINK_TYPE = {reply: "Reply with details", chaser: "Chaser", duplicate: "Duplicate"};
 function viewRequest(id) {
   const r = BY_ID[id]; if (!r) return notFound();
+  if (SERVER && r.slim) {  // the list carries slim records: fetch this one in full (attachments) first
+    $app.innerHTML = `<div class="small"><a href="#/">← Queue</a></div><p class="muted" role="status">Loading ${esc(id)}…</p>`;
+    loadFull(id).then(ok => {
+      if (ok && hashParts()[0] === "r" && hashParts()[1] === id && !hashParts()[2]) viewRequest(id);
+      else if (!ok) $app.innerHTML = `<div class="small"><a href="#/">← Queue</a></div><p>This request could not be loaded. <button class="btn" type="button" id="retryLoad">Try again</button></p>`;
+      const retry = document.getElementById("retryLoad"); if (retry) retry.onclick = () => viewRequest(id);
+    });
+    return;
+  }
   const a = r.assessment, e = r.email, d = a.draft;
   const priced = d && d.status === "priced";
-  const log = decisionsFor(id), st = statusOf(id);
+  const log = decisionsFor(id), st = statusOf(id), rc = recipientOf(r);
+  const current = new Set(sinceReprice(log));  // approvals on the draft shown now: their margin after rounding
+  const hasReply = r.followups.some(f => f.type === "reply");
   $app.innerHTML = `
     <div class="small"><a href="#/">← Queue</a></div>
     <div class="head"><h2>${esc(e.subject)}</h2>
@@ -553,24 +717,29 @@ function viewRequest(id) {
     <div class="rule">${statusPill(id)} ${st.processed
         ? `<span class="muted">came from the ${esc(META.buckets[a.bucket])} queue</span>`
         : st.key !== a.bucket ? `<span class="muted">first queued as ${esc(META.buckets[a.bucket])}: ${esc(a.rule)}</span>` : `<span>${esc(a.rule)}</span>`}</div>
-    ${a.warnings.map(w => `<div class="flag warn">${esc(w)}</div>`).join("")}
+    ${!rc.valid && !st.processed && a.bucket !== "not_request" ? `<div class="flag sec"><span class="kind">Security:</span><b>Cannot email the customer:</b> ${esc(rc.problem)}. Nothing is sent to it: type the customer's address in the To field when you send.</div>` : ""}
+    ${warningsHtml(r)}
     ${SERVER && !st.processed && (r.stale || []).length ? `<div class="flag bad"><b>This quote can no longer be approved or sent:</b> ${r.stale.map(esc).join("; ")}. Re-price it from the current rates, then review the new price.</div>` : ""}
     <div class="grid2">
       <div class="stack">${sourcePanel(r)}</div>
       <div class="stack">
-        ${a.link ? `<div class="panel"><h3>${esc(a.link.type)}</h3><div class="body">${a.link.parent
+        ${a.link ? `<div class="panel"><h3>${esc(LINK_TYPE[a.link.type] || a.link.type)}</h3><div class="body">${a.link.parent
             ? `Belongs to <a href="#/r/${esc(encodeURIComponent(a.link.parent))}">${esc(a.link.parent)} · ${esc((BY_ID[a.link.parent] || {email: {}}).email.subject)}</a> (${esc(a.link.reason)}). Handle it there.`
             : `Not linked: ${esc(a.link.reason)}.`}</div></div>` : ""}
         ${r.followups.length ? `<div class="panel"><h3>Follow-ups from the customer</h3><div class="body">${r.followups.map(f =>
-            `<div><a href="#/r/${esc(encodeURIComponent(f.email_id))}">${esc(f.email_id)}</a> · ${esc(f.type)} · ${esc(f.received_at)}</div>`).join("")}
-            <div class="small muted" style="margin-top:6px">The customer is waiting: answer this request first.</div></div></div>` : ""}
+            `<div><a href="#/r/${esc(encodeURIComponent(f.email_id))}">${esc(f.email_id)}</a> · ${esc(LINK_TYPE[f.type] || f.type)} · ${esc(f.received_at)}</div>`).join("")}
+            <div class="small muted" style="margin-top:6px">${hasReply && st.processed && ["info", "resend"].includes(st.key)
+              ? "The customer replied to the request for information: reopen this request to work on it again."
+              : "The customer is waiting: answer this request first."}</div></div></div>` : ""}
         ${a.bucket !== "not_request" ? fieldsPanel(r) : ""}
-        ${a.senior_reasons.length ? `<div class="panel"><h3>Senior review</h3><div class="body">${a.senior_reasons.map(s => `<div class="flag senior">${esc(s)}</div>`).join("")}</div></div>` : ""}
+        ${a.senior_reasons.length ? `<div class="panel"><h3>Senior review</h3><div class="body">${a.senior_reasons.map(s => noteHtml(s, "senior")).join("")}</div></div>` : ""}
         ${draftPanel(r)}
         <div class="panel"><h3>Decision</h3><div class="body">
           ${statusBar(id, st)}
+          <div id="seniorNoteBox" class="noteBox hidden"><label for="seniorNote"><b>Why approve below the floor?</b> Required for a senior approval below the margin floor; kept in the decision log and the audit log.</label>
+            <textarea id="seniorNote" required aria-required="true" maxlength="2000"></textarea></div>
           <div class="actions" id="actions"></div>
-          ${log.length ? `<ul class="log small">${log.map(x => `<li>${esc(new Date(x.at).toLocaleString("en-GB"))}: ${esc(ACTION_TEXT[x.action] || x.action)}${x.price != null ? ` at ${eur0(x.price)} (margin ${pct(x.margin)})` : ""}${x.note ? ` · ${esc(x.note)}` : ""}${SERVER && x.by ? ` · ${esc(x.by)}` : ""}</li>`).join("")}</ul>` : `<div class="small muted" style="margin-top:8px">No decision yet. Nothing is sent without a rep's approval.</div>`}
+          ${log.length ? `<ul class="log small">${log.map(x => `<li>${esc(new Date(x.at).toLocaleString("en-GB"))}: ${esc(ACTION_TEXT[x.action] || x.action)}${x.price != null ? ` at ${eur0(x.price)} (margin ${pct(x.margin)}${priced && current.has(x) && ["approved", "senior_approved", "escalated"].includes(x.action) ? `, ${pct(x.effective_margin != null ? Number(x.effective_margin) : effMargin(d.cost_eur, x.price))} after rounding` : ""})` : ""}${x.to ? ` · to ${esc(x.to)}` : ""}${x.note ? ` · ${esc(x.note)}` : ""}${SERVER && x.by ? ` · ${esc(x.by)}` : ""}</li>`).join("")}</ul>` : `<div class="small muted" style="margin-top:8px">No decision yet. Nothing is sent without a rep's approval.</div>`}
         </div></div>
         ${SERVER && ((r.outbound || []).length || (r.tms || []).length) ? deliveryPanel(id, r, st) : ""}
       </div>
@@ -582,20 +751,24 @@ function viewRequest(id) {
   let approveBtn;
   if (st.processed) {
     if (["pending", "accepted"].includes(st.key)) {
-      btn("View quote email", "", () => location.hash = `#/r/${id}/quote`);
-      btn("View customer quote page", "", () => location.hash = `#/q/${id}`);
+      btn("View quote email", "", () => location.hash = `#/r/${encodeURIComponent(id)}/quote`);
+      btn("View customer quote page", "", () => location.hash = `#/q/${encodeURIComponent(id)}`);
     }
-    if (["info", "resend"].includes(st.key)) btn("View email sent", "", () => location.hash = `#/r/${id}/clarify`);
+    if (["info", "resend"].includes(st.key)) btn("View email sent", "", () => location.hash = `#/r/${encodeURIComponent(id)}/clarify`);
+    // The customer's reply is linked: open the request again (the server checks the same: workflow, "reopened").
+    if (["info", "resend"].includes(st.key) && hasReply) btn("Reopen: the customer replied", "primary", () => {
+      saveDecision(id, {action: "reopened"}).then(ok => { if (ok) viewRequest(id); });
+    });
   } else if (priced) {
     const senior = st.key === "senior_review";
     approveBtn = btn(senior ? "Approve as senior rep" : "Approve and prepare quote email", "primary", () => {
       const {margin, price, margin_pct} = currentPrice(r);
-      saveDecision(id, {action: senior ? "senior_approved" : "approved", margin, price, margin_pct}).then(ok => { if (ok) location.hash = `#/r/${id}/quote`; });
+      saveDecision(id, {action: senior ? "senior_approved" : "approved", margin, price, margin_pct}).then(ok => { if (ok) location.hash = `#/r/${encodeURIComponent(id)}/quote`; });
     });
   }
-  if (!st.processed && approvedPrice(id) && st.flag && st.flag.startsWith("approved")) btn("Open quote email to send", "primary", () => location.hash = `#/r/${id}/quote`);
+  if (!st.processed && approvedPrice(id) && st.flag && st.flag.startsWith("approved")) btn("Open quote email to send", "primary", () => location.hash = `#/r/${encodeURIComponent(id)}/quote`);
   if (st.processed) { /* nothing more to decide */ }
-  else if (a.clarification) btn(a.bucket === "unreadable" ? "Ask customer to resend" : "Review clarification email", priced ? "" : "primary", () => location.hash = `#/r/${id}/clarify`);
+  else if (a.clarification) btn(a.bucket === "unreadable" ? "Ask customer to resend" : "Review clarification email", priced ? "" : "primary", () => location.hash = `#/r/${encodeURIComponent(id)}/clarify`);
   if (!st.processed && a.bucket === "senior_review" && !priced) btn("Take over: quote by hand", "primary", () => {
     const note = prompt("Note for the log (the price is set outside the desk for this request):", "");
     if (note === null) return;
@@ -608,139 +781,200 @@ function viewRequest(id) {
     saveDecision(id, {action: "rejected", note}).then(ok => { if (ok) { stopTimer(); viewRequest(id); } });
   });
   if (SERVER && !st.processed && (r.stale || []).length) btn("Re-price from current rates", "primary", () => {
-    api(`/api/requests/${encodeURIComponent(id)}/reprice`).then(out => { if (out) location.reload(); });
+    api(`/api/requests/${encodeURIComponent(id)}/reprice`).catch(unreachable).then(out => { if (out) location.reload(); });
   });
   if (SERVER && !st.processed && r.pipeline && r.pipeline.status !== "ok" && !log.length) btn("Run the extraction again", "", () => {
-    api(`/api/requests/${encodeURIComponent(id)}/reprocess`).then(out => { if (out) location.reload(); });
+    api(`/api/requests/${encodeURIComponent(id)}/reprocess`).catch(unreachable).then(out => { if (out) location.reload(); });
   });
 
   const tmsRetry = document.getElementById("tmsRetry");
-  if (tmsRetry) tmsRetry.onclick = () => api(`/api/requests/${encodeURIComponent(id)}/tms-retry`).then(out => {
+  // After an answer that left the TMS record uncertain, the rep confirms they checked the TMS first.
+  const uncertainTms = Boolean(((r.tms || []).slice(-1)[0] || {}).maybe_created);
+  if (tmsRetry) tmsRetry.onclick = () => (uncertainTms && !confirm("The TMS gave no definite answer last time, so the quote may already be recorded there. Have you checked the TMS and want to record it again?"))
+    ? null : api(`/api/requests/${encodeURIComponent(id)}/tms-retry`, uncertainTms ? {confirmed: true} : {}).catch(unreachable).then(out => {
     if (!out) return;
     r.tms = [...(r.tms || []), {...out.tms, at: new Date().toISOString()}];
-    if (!out.tms.ok) alert(`Recording in the TMS failed again: ${out.tms.detail}`);
     viewRequest(id);
+    if (!out.tms.ok) showNotice(`Recording in the TMS failed again: ${out.tms.detail}`, "warn");
   });
 
   // field ↔ source highlighting
-  document.querySelectorAll(".fields tr.f").forEach(tr => tr.onclick = () => {
-    const f = tr.dataset.field;
-    document.querySelectorAll(".active").forEach(x => x.classList.remove("active"));
-    tr.classList.add("active");
-    const hits = [...document.querySelectorAll(`mark[data-field="${f}"], td.cell[data-field~="${f}"]`)];
-    hits.forEach(h => h.classList.add("active"));
-    if (hits[0]) hits[0].scrollIntoView({behavior: "smooth", block: "center"});
+  document.querySelectorAll(".fields tr.f").forEach(tr => {
+    const show = () => {
+      const f = tr.dataset.field;
+      document.querySelectorAll(".active").forEach(x => x.classList.remove("active"));
+      tr.classList.add("active");
+      const hits = [...document.querySelectorAll("mark[data-field], td.cell[data-field]")]
+        .filter(h => h.dataset.field.split(" ").includes(f));
+      hits.forEach(h => h.classList.add("active"));
+      if (hits[0]) hits[0].scrollIntoView({behavior: "smooth", block: "center"});
+    };
+    tr.onclick = show;
+    rowKeys(tr, show);
   });
 
   // live margin
   if (priced && !st.processed) {
     const input = document.getElementById("margin"), out = document.getElementById("price"), msg = document.getElementById("marginMsg");
+    const effOut = document.getElementById("effMargin"), noteBox = document.getElementById("seniorNoteBox"), noteEl = document.getElementById("seniorNote");
     const floor = Number(META.margin_floor[d.service]);
     const update = () => {
       const {margin, price} = currentPrice(r);
       const bad = !(margin >= 0 && margin < 0.6);
       out.textContent = bad ? "–" : eur0(price);
+      // what the server reports and audits as the effective margin: 1 − cost ÷ price, after rounding
+      const eff = bad ? null : effMargin(d.cost_eur, price);
+      effOut.textContent = eff == null ? "" : `margin after rounding ${pct(eff)}`;
+      const seniorDesk = st.key === "senior_review", below = margin < floor - 1e-9;
       const notes = [];
-      if (margin < floor - 1e-9) notes.push(`<div class="flag senior">Margin below the ${pct(floor)} floor: needs senior approval before it can be sent.</div>`);
+      if (below) notes.push(seniorDesk
+        ? `<div class="flag senior">Margin below the ${pct(floor)} floor: a senior approval below the floor needs a note saying why.</div>`
+        : `<div class="flag senior">Margin below the ${pct(floor)} floor: needs senior approval before it can be sent.</div>`);
       if (!bad && price > Number(META.senior_above_eur)) notes.push(`<div class="flag senior">Quote above EUR ${Number(META.senior_above_eur).toLocaleString("en-GB")}: senior review.</div>`);
       msg.innerHTML = notes.join("");
-      const seniorDesk = st.key === "senior_review";
       // The server also sends a quote above the EUR threshold to senior approval, so the page offers that.
-      const needsSenior = (margin < floor - 1e-9 || (SERVER && !bad && price > Number(META.senior_above_eur))) && !seniorDesk;
-      approveBtn.disabled = bad;
+      const needsSenior = (below || (SERVER && !bad && price > Number(META.senior_above_eur))) && !seniorDesk;
+      const needsNote = seniorDesk && below, note = noteEl.value.trim();
+      noteBox.classList.toggle("hidden", !needsNote);
+      approveBtn.disabled = bad || (needsNote && !note);
+      approveBtn.title = needsNote && !note ? "Write why in the note first" : "";
       approveBtn.textContent = needsSenior ? "Request senior approval" : (seniorDesk ? "Approve as senior rep" : "Approve and prepare quote email");
       approveBtn.onclick = needsSenior
         ? () => { const p = currentPrice(r); saveDecision(id, {action: "escalated", margin: p.margin, price: p.price, margin_pct: p.margin_pct, note: p.margin < floor - 1e-9 ? "margin below floor" : "quote above the senior-review threshold"}).then(ok => { if (ok) { stopTimer(); viewRequest(id); } }); }
-        : () => { const p = currentPrice(r); saveDecision(id, {action: seniorDesk ? "senior_approved" : "approved", margin: p.margin, price: p.price, margin_pct: p.margin_pct}).then(ok => { if (ok) location.hash = `#/r/${id}/quote`; }); };
+        : () => { const p = currentPrice(r); saveDecision(id, {action: seniorDesk ? "senior_approved" : "approved", margin: p.margin, price: p.price, margin_pct: p.margin_pct, note: needsNote ? note : undefined}).then(ok => { if (ok) location.hash = `#/r/${encodeURIComponent(id)}/quote`; }); };
     };
-    input.oninput = update; update();
+    input.oninput = update; noteEl.oninput = update; update();
   }
 }
 
+const CL_TYPED = {};  // the clarification text as edited, kept when a send is refused
 function viewClarify(id) {
   const r = BY_ID[id]; if (!r || !r.assessment.clarification) return notFound();
   const c = r.assessment.clarification, a = r.assessment;
-  const sent = decisionsFor(id).find(x => x.action === "clarification_sent");
+  const sent = currentLog(id).find(x => x.action === "clarification_sent");
   $app.innerHTML = `
     <div class="small"><a href="#/r/${esc(encodeURIComponent(id))}">← Back to request</a></div>
     <div class="head"><h2>Clarification email</h2><div class="meta"><span>${bucketPill(a.bucket)}</span><span>Language: ${esc(String(c.language).toUpperCase())}</span><span>Drafted by the rules from the missing items. Edit before sending.</span>${clockTag(id)}</div></div>
-    ${a.warnings.map(w => `<div class="flag warn">${esc(w)}</div>`).join("")}
+    ${warningsHtml(r)}
     <div class="panel" style="max-width:760px;margin:12px 0"><h3>Missing items</h3><div class="body">${
       a.missing.length ? `<ul>${a.missing_labels.map(m => `<li>${esc(m)}</li>`).join("")}</ul>` : `<div>${esc(a.rule)}</div>`}</div></div>
     <div class="mail">
-      <div class="hdr">To <b>${esc(c.to)}</b><br>Subject <b>${esc(c.subject)}</b></div>
-      <div class="content"><textarea id="clBody">${esc(sent ? sent.note : c.body)}</textarea>
+      <div class="hdr">${toField(id, r, sent ? (sent.to || c.to) : null)}<div style="margin-top:6px">Subject <b>${esc(c.subject)}</b></div></div>
+      <div class="content"><label class="small muted" for="clBody">Email text</label><textarea id="clBody">${esc(sent ? sent.note : CL_TYPED[id] != null ? CL_TYPED[id] : c.body)}</textarea>
         <div class="actions"><button class="btn primary" id="send" ${sent ? "disabled" : ""}>${sent ? "Sent" + SIM : "Send" + SIM}</button>
         <span class="small muted" style="align-self:center">${SIM ? "Simulated: the demo sends nothing." : "Sent from this desk when you click Send."}</span></div></div>
     </div>`;
   document.getElementById("send").onclick = () => {
-    saveDecision(id, {action: "clarification_sent", note: document.getElementById("clBody").value}).then(ok => { if (ok) { stopTimer(); viewClarify(id); } });
+    const note = CL_TYPED[id] = document.getElementById("clBody").value;
+    saveDecision(id, {action: "clarification_sent", note, to: typedTo(id)}).then(ok => { if (ok) { stopTimer(); viewClarify(id); } });
   };
 }
 
+// The customer's quote email, word for word as quote_email.QUOTE_TEXT (tests/test_desk_page.py compares them).
+// The price is not called a total for everything: the email lists what is included and says what is not.
 const QUOTE_TEXT = {
-  en: {subj: "Your quote {ref}: {route}", hi: "Dear {name},", intro: "Thank you for your request. Our all-in price for the shipment below is:",
-       valid: "Valid until {date}.", link: "View and accept your quote", bye: "Kind regards,\n" + META.brand.signoff.en,
-       svc: "Service", rt: "Route", date: "Pick-up / cargo ready", cargo: "Cargo", incl: "Included"},
-  de: {subj: "Ihr Angebot {ref}: {route}", hi: "Guten Tag {name},", intro: "vielen Dank für Ihre Anfrage. Unser Gesamtpreis für die folgende Sendung:",
-       valid: "Gültig bis {date}.", link: "Angebot ansehen und annehmen", bye: "Mit freundlichen Grüßen\n" + META.brand.signoff.de,
-       svc: "Leistung", rt: "Strecke", date: "Ladedatum / Ware bereit", cargo: "Ware", incl: "Enthalten"},
-  it: {subj: "La vostra offerta {ref}: {route}", hi: "Gentile {name},", intro: "grazie per la vostra richiesta. Il nostro prezzo complessivo per la spedizione seguente è:",
-       valid: "Valida fino al {date}.", link: "Vedi e accetta l'offerta", bye: "Cordiali saluti\n" + META.brand.signoff.it,
-       svc: "Servizio", rt: "Tratta", date: "Data di ritiro / merce pronta", cargo: "Merce", incl: "Incluso"},
+  en: {subj: "Your quote {ref}: {route}", hi: "Dear {name},", intro: "Thank you for your request. Our price for the shipment below is:",
+       valid: "Valid until {date}.", link: "View and accept your quote", bye: "Kind regards,",
+       svc: "Service", rt: "Route", date: "Pick-up / cargo ready", cargo: "Cargo", incl: "Included",
+       excl: "Not included", excl_text: "import duties and taxes, insurance, and anything not listed as included"},
+  de: {subj: "Ihr Angebot {ref}: {route}", hi: "Guten Tag {name},", intro: "vielen Dank für Ihre Anfrage. Unser Preis für die folgende Sendung:",
+       valid: "Gültig bis {date}.", link: "Angebot ansehen und annehmen", bye: "Mit freundlichen Grüßen",
+       svc: "Leistung", rt: "Strecke", date: "Ladedatum / Ware bereit", cargo: "Ware", incl: "Enthalten",
+       excl: "Nicht enthalten", excl_text: "Einfuhrabgaben und Steuern, Versicherung sowie alles, was nicht als enthalten aufgeführt ist"},
+  it: {subj: "La vostra offerta {ref}: {route}", hi: "Gentile {name},", intro: "grazie per la vostra richiesta. Il nostro prezzo per la spedizione seguente è:",
+       valid: "Valida fino al {date}.", link: "Vedi e accetta l'offerta", bye: "Cordiali saluti",
+       svc: "Servizio", rt: "Tratta", date: "Data di ritiro / merce pronta", cargo: "Merce", incl: "Incluso",
+       excl: "Non incluso", excl_text: "dazi e imposte all'importazione, assicurazione e tutto ciò che non è indicato come incluso"},
 };
 // Approvals and escalations before a re-pricing were given on the old price: they no longer count.
-function sinceReprice(log) { const i = log.map(d => d.action).lastIndexOf("repriced"); return i < 0 ? log : log.slice(i + 1); }
-function approvedPrice(id) { const x = [...sinceReprice(decisionsFor(id))].reverse().find(d => ["approved", "senior_approved"].includes(d.action)); return x || null; }
-function quoteFacts(r, T) {
-  const x = r.extraction, d = r.assessment.draft;
-  const cargo = [x.pieces.value && `${x.pieces.value} pcs`, x.gross_weight_kg.value && `${Number(x.gross_weight_kg.value).toLocaleString("en-GB")} kg`,
-    x.containers.value && fieldText("containers", x.containers.value), x.commodity.value].filter(Boolean).join(" · ");
-  return [[T.svc, serviceLabel(svcOf(r))], [T.rt, route(r)], [T.date, fmtDate(x.pickup_date.value)], [T.cargo, cargo],
-          [T.incl, d.cost_lines.map(l => l.label.replace(/ \(.*\)$/, "")).join("; ")]];
+function sinceReprice(log) { return sinceLast(log, "repriced"); }
+function approvedPrice(id) { const x = [...sinceReprice(currentLog(id))].reverse().find(d => ["approved", "senior_approved"].includes(d.action)); return x || null; }
+// quote_email.usable: the extracted value only when the citation check confirmed it. Unconfirmed values never
+// reach the customer, as they are never priced.
+function usable(r, name) {
+  const f = r.extraction[name] || {}, c = r.checks[name] || {}, v = f.value;
+  return v == null || v === "" || (Array.isArray(v) && !v.length) || c.status !== "confirmed" ? null : v;
+}
+function customerRoute(r) {  // quote_email.route
+  const o = usable(r, "origin_city") || usable(r, "port_of_loading"), d = usable(r, "destination_city");
+  return (o || d) ? `${o || "?"} → ${d || "?"}` : "–";
+}
+function quoteFacts(r, T) {  // quote_email.facts, row for row
+  const d = r.assessment.draft, val = n => usable(r, n);
+  const containers = (val("containers") || []).filter(c => c && typeof c === "object");
+  const cargo = [val("pieces") && `${val("pieces")} pcs`, val("gross_weight_kg") && `${Number(val("gross_weight_kg")).toLocaleString("en-GB", {maximumFractionDigits: 3})} kg`,
+    containers.length && containers.map(c => `${c.count} × ${c.type}`).join(", "), val("commodity")].filter(Boolean).map(String).join(" · ");
+  return [[T.svc, serviceLabel(svcOf(r))], [T.rt, customerRoute(r)], [T.date, fmtDate(val("pickup_date"))], [T.cargo, cargo],
+          [T.incl, d.cost_lines.map(l => l.label.endsWith(")") ? l.label.split(" (")[0] : l.label).join("; ")],
+          [T.excl, T.excl_text]];
+}
+const signoffFor = lang => META.brand.signoff[lang] || META.brand.signoff.en || "";
+// quote_email.build_quote_email's body, line for line. `link` is the accept URL once the quote is sent, else
+// a placeholder: the link is created when the email goes out.
+function quoteEmail(r, T, price, link) {
+  const lang = r.extraction.language || "en";
+  const lines = [fill(T.hi, {name: r.email.from_name || ""}), "", T.intro, "", eur0(price), "",
+    ...quoteFacts(r, T).map(([k, v]) => `${k}: ${v}`), "", fill(T.valid, {date: fmtDate(r.assessment.draft.valid_until)}), "",
+    `${T.link}: ${link}`, "", T.bye, signoffFor(lang)];
+  return {subject: fill(T.subj, {ref: `Q-${r.email.email_id}`, route: customerRoute(r)}), lines};
 }
 
 function viewQuote(id) {
   const r = BY_ID[id]; if (!r || !r.assessment.draft || r.assessment.draft.status !== "priced") return notFound();
   const ok = approvedPrice(id), d = r.assessment.draft;
-  const T = QUOTE_TEXT[r.extraction.language] || QUOTE_TEXT.en, ref = `Q-${id}`;
-  const sent = decisionsFor(id).some(x => x.action === "quote_sent");
+  const T = QUOTE_TEXT[r.extraction.language] || QUOTE_TEXT.en;
+  const sentEntry = currentLog(id).filter(x => x.action === "quote_sent").pop(), sent = !!sentEntry;
   const price = ok ? ok.price : Number(d.price_eur);
-  const acceptHref = SERVER && r.quote ? esc(r.quote.accept_url) : `#/q/${esc(encodeURIComponent(id))}`;
+  // The accept URL exists only in the response to the send (the server stores a hash of its token).
+  const url = SERVER && r.quote ? r.quote.accept_url : null;
+  const LINK = "\u0000link\u0000", mail = quoteEmail(r, T, price, LINK);
+  const linkHtml = !SERVER ? `<a href="#/q/${esc(encodeURIComponent(id))}">[accept link: the simulated customer page]</a>`
+    : url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(url)}</a>`
+    : r.quote ? `<span class="muted">[accept link: in the customer's email only, not stored]</span>`
+    : `<span class="muted">[accept link: created when the quote is sent]</span>`;
+  const body = mail.lines.map(l => l === `${T.link}: ${LINK}` ? `${esc(T.link)}: ${linkHtml}` : esc(l)).join("\n");
   $app.innerHTML = `
     <div class="small"><a href="#/r/${esc(encodeURIComponent(id))}">← Back to request</a></div>
-    <div class="head"><h2>Customer quote email</h2><div class="meta"><span>${ok ? `Approved at ${eur0(ok.price)} (margin ${pct(ok.margin)})` : "Preview only: not approved yet"}</span><span>Language: ${esc(String(r.extraction.language).toUpperCase())}</span>${clockTag(id)}</div></div>
-    ${r.assessment.warnings.map(w => `<div class="flag warn">${esc(w)}</div>`).join("")}
+    <div class="head"><h2>Customer quote email</h2><div class="meta"><span>${ok ? `Approved at ${eur0(ok.price)} (margin ${pct(ok.margin)}, ${pct(ok.effective_margin != null ? Number(ok.effective_margin) : effMargin(d.cost_eur, ok.price))} after rounding)` : "Preview only: not approved yet"}</span><span>Language: ${esc(String(r.extraction.language).toUpperCase())}</span>${clockTag(id)}</div></div>
+    ${warningsHtml(r)}
+    ${url ? `<div class="flag warn" style="max-width:760px"><b>The customer's accept link, shown only now.</b> The server keeps only a hash of it: it will not be shown again after you leave or reload this page. Copy it now if you need it; the customer has it in the email.
+      <div class="oncelink"><label class="small" for="onceUrl">Accept link</label><input type="text" id="onceUrl" readonly value="${esc(url)}"><button class="btn" type="button" id="copyUrl">Copy</button></div></div>` : ""}
     <div class="mail" style="margin-top:12px">
-      <div class="hdr">To <b>${esc(r.email.from_email)}</b><br>Subject <b>${esc(T.subj.replace("{ref}", ref).replace("{route}", route(r)))}</b></div>
+      <div class="hdr">${toField(id, r, sent ? (sentEntry.to || recipientOf(r).to) : null)}<div style="margin-top:6px">Subject <b>${esc(mail.subject)}</b></div></div>
       <div class="content">
-        <p>${esc(T.hi.replace("{name}", r.email.from_name))}</p><p>${esc(T.intro)}</p>
-        <p class="price">${eur0(price)}</p>
-        <div class="kv">${quoteFacts(r, T).map(([k, v]) => `<div>${esc(k)}</div><div>${esc(v)}</div>`).join("")}</div>
-        <p>${esc(T.valid.replace("{date}", fmtDate(d.valid_until)))}</p>
-        <p><a href="${acceptHref}"${SERVER && r.quote ? ' target="_blank" rel="noopener noreferrer"' : ""}>${esc(T.link)} →</a></p>
-        <p style="white-space:pre-line">${esc(T.bye)}</p>
+        <div class="mailbody" aria-label="Email text">${body}</div>
+        <div class="small muted">This is the text the customer receives: only values confirmed word for word in the request are used.</div>
         <div class="actions"><button class="btn primary" id="send" ${!ok || sent ? "disabled" : ""}>${sent ? "Sent" + SIM : "Send quote" + SIM}</button>
           <span class="small muted" style="align-self:center">${!ok ? "Approve the draft first: nothing is sent without a rep's approval." : SIM ? "Simulated: the demo sends nothing." : "Sends the email with the accept link and records the quote in the TMS."}</span></div>
       </div></div>`;
-  document.getElementById("send").onclick = () => { saveDecision(id, {action: "quote_sent", price, margin: ok.margin}).then(done => { if (done) { stopTimer(); viewQuote(id); } }); };
+  document.getElementById("send").onclick = () => {
+    saveDecision(id, {action: "quote_sent", price, margin: ok.margin, to: typedTo(id)}).then(done => { if (done) { stopTimer(); viewQuote(id); } });
+  };
+  const copy = document.getElementById("copyUrl");
+  if (copy) copy.onclick = () => {
+    const input = document.getElementById("onceUrl"); input.select();
+    const done = () => { copy.textContent = "Copied"; };
+    if (navigator.clipboard) navigator.clipboard.writeText(url).then(done, () => { document.execCommand("copy"); done(); });
+    else { document.execCommand("copy"); done(); }
+  };
 }
 
 function viewCustomerPage(id) {
   const r = BY_ID[id]; if (!r || !r.assessment.draft || r.assessment.draft.status !== "priced") return notFound();
   const ok = approvedPrice(id), d = r.assessment.draft, T = QUOTE_TEXT[r.extraction.language] || QUOTE_TEXT.en;
-  const accepted = decisionsFor(id).some(x => x.action === "accepted");
+  const accepted = currentLog(id).some(x => x.action === "accepted");
   if (SERVER) {  // the real customer page is public at the accept link; this is the rep's preview
     $app.innerHTML = `
     <div class="small"><a href="#/r/${esc(encodeURIComponent(id))}/quote">← Back to quote email</a> · <span class="muted">preview of the customer's quote page</span></div>
     <div class="quotepage" style="margin-top:14px">
       <div class="muted">${esc(META.brand.company_name)} · Quote Q-${esc(id)}</div>
       <div class="big">${eur0(ok ? ok.price : d.price_eur)}</div>
-      <div class="muted">${esc(T.valid.replace("{date}", fmtDate(d.valid_until)))}</div>
+      <div class="muted">${esc(fill(T.valid, {date: fmtDate(d.valid_until)}))}</div>
       <div class="kv">${quoteFacts(r, T).map(([k, v]) => `<div>${esc(k)}</div><div>${esc(v)}</div>`).join("")}</div>
       ${accepted ? `<div class="flag warn">Accepted by the customer.</div>` : ""}
-      ${r.quote ? `<a class="btn primary" href="${esc(r.quote.accept_url)}" target="_blank" rel="noopener noreferrer">Open the customer's page</a>
-        <div class="small muted" style="margin-top:8px">The customer accepts on that page, from the link in the quote email. It works once.</div>`
+      ${r.quote && r.quote.accept_url ? `<a class="btn primary" href="${esc(r.quote.accept_url)}" target="_blank" rel="noopener noreferrer">Open the customer's page</a>
+        <div class="small muted" style="margin-top:8px">The customer accepts on that page, from the link in the quote email. It works once. This link is shown only until you leave this page.</div>`
+        : r.quote ? `<div class="small muted" style="margin-top:8px">The customer's page is at the link in the quote email. The desk does not keep the link (only a hash of it), so it cannot open the page for you.</div>`
         : `<div class="small muted" style="margin-top:8px">The customer's page exists once the approved quote is sent.</div>`}
     </div>`;
     return;
@@ -750,7 +984,7 @@ function viewCustomerPage(id) {
     <div class="quotepage" style="margin-top:14px">
       <div class="muted">${esc(META.brand.company_name)} · Quote Q-${esc(id)}</div>
       <div class="big">${eur0(ok ? ok.price : d.price_eur)}</div>
-      <div class="muted">${esc(T.valid.replace("{date}", fmtDate(d.valid_until)))}</div>
+      <div class="muted">${esc(fill(T.valid, {date: fmtDate(d.valid_until)}))}</div>
       <div class="kv">${quoteFacts(r, T).map(([k, v]) => `<div>${esc(k)}</div><div>${esc(v)}</div>`).join("")}</div>
       <button class="btn primary" id="accept" ${accepted || !ok ? "disabled" : ""}>${accepted ? "Accepted: thank you" : "Accept quote"}</button>
       ${ok ? "" : `<div class="small muted" style="margin-top:8px">Not approved by a rep yet, so it cannot be accepted.</div>`}
@@ -763,7 +997,10 @@ const ITEM_LABEL = {kind: "Is a quote request", service: "Service", origin: "Ori
   gross_weight: "Gross weight", containers: "Containers", incoterm: "Incoterm", dg_details: "Dangerous goods (UN, class)"};
 const pctR = r => r.n ? `${(r.rate * 100).toFixed(1).replace(/\.0$/, "")}%` : "–";
 const rng = r => r.n ? `${Math.round(r.lo * 100)}–${Math.round(r.hi * 100)}%` : "–";
-const cell = r => `<td class="num">${r.k}/${r.n}</td><td class="num">${pctR(r)}</td><td class="num muted">${rng(r)}</td>`;
+// Below SMALL_N the 95% range is wide: the count is flagged so a 10/10 is not read as "always".
+const SMALL_N = 30;
+const smallN = r => r.n && r.n < SMALL_N ? ` <span class="tag" title="Only ${esc(r.n)} cases: read the 95% range, not the rate">small n</span>` : "";
+const cell = r => `<td class="num">${esc(r.k)}/${esc(r.n)}${smallN(r)}</td><td class="num">${pctR(r)}</td><td class="num muted">${rng(r)}</td>`;
 const rateTable = (title, obj, labels) => `<div class="panel"><h3>${title}</h3><div class="scroll"><table class="metrics"><thead><tr><th></th><th class="num">Correct</th><th class="num">Rate</th><th class="num">95% range</th></tr></thead><tbody>
   ${Object.entries(obj).map(([k, r]) => `<tr><td>${esc((labels && labels[k]) || k)}</td>${cell(r)}</tr>`).join("")}</tbody></table></div></div>`;
 
@@ -805,14 +1042,25 @@ function viewAccuracy() {
   const tile = (label, r, note) => `<div class="card" style="cursor:default"><div class="n">${r.k}/${r.n}</div><div class="l">${label}</div><div class="small muted">${note || `95% range ${rng(r)}`}</div></div>`;
   const queues = ["ready_to_approve", "missing_information", "senior_review", "unreadable", "not_a_quote_request", "duplicate"];
   const qLabel = {ready_to_approve: "Ready", missing_information: "Missing info", senior_review: "Senior", unreadable: "Unreadable", not_a_quote_request: "Not a request", duplicate: "Duplicate"};
+  const raw = h.requests_all_correct_raw, prov = m.run_provenance;
+  // emails priced near the EUR 10,000 threshold, counted in the queue figure (older metrics: reported apart)
+  const near = q.near_threshold || {emails: (q.near_threshold_excluded || []).map(d => ({...d, agrees: false})), agree: 0, disagree: 0};
+  const band = near.band_eur ? near.band_eur.map(x => Number(x).toLocaleString("en-GB")).join("–") : "";
+  const dg = h.dangerous_goods, DG_ROWS = [["flagged_recall", "Dangerous-goods requests flagged (recall)"], ["details_correct_recall", "UN number and class right (recall)"],
+    ["flag_precision", "Flags that were dangerous goods (precision)"], ["false_alarms", "Flagged without dangerous goods (false alarms, lower is better)"]];
+  const dgPanel = dg && dg.system ? `<div class="panel"><h3>Dangerous goods (test requests)</h3><div class="scroll"><table class="metrics"><thead><tr><th></th><th class="num">System</th><th class="num">Rate</th><th class="num">95% range</th>${dg.raw ? `<th class="num">Raw</th><th class="num">Rate</th><th class="num">95% range</th>` : ""}</tr></thead><tbody>
+    ${DG_ROWS.filter(([k]) => dg.system[k]).map(([k, label]) => `<tr><td>${esc(label)}</td>${cell(dg.system[k])}${dg.raw && dg.raw[k] ? cell(dg.raw[k]) : ""}</tr>`).join("")}</tbody></table></div>
+    <div class="body small muted">${esc(dg.n_labelled_dg)} labelled dangerous-goods requests and ${esc(dg.n_not_dg)} without: with so few, the ranges are wide. System: confirmed values only; raw: every value the model returned.</div></div>` : "";
   const cost = Object.entries(m.cost_full_run).map(([mod, c]) => `${esc(mod)}: ${c.calls} calls, ${c.input_tokens.toLocaleString("en-GB")} in / ${c.output_tokens.toLocaleString("en-GB")} out tokens, ${c.cost_usd == null ? "cost unknown" : "USD " + c.cost_usd.toFixed(2)}`).join("<br>");
   $app.innerHTML = `${modeBanner()}
     <div class="head"><h2>Accuracy on the bundled synthetic set</h2>
       <div class="meta"><span>Test emails E0151–E0300 (${h.emails}), not used to adjust the instructions or rules</span><span>${esc(m.model)}, prompt ${esc(m.prompt_version)}, reasoning ${esc(m.reasoning_effort)}</span></div></div>
-    <div class="banner" style="margin-top:10px">What this measures: the fields each service requires (a field the email does not state must be left empty), the service, whether it is a request, and the queue. It does not score optional fields. The inbox is synthetic and templated, so a real inbox is likely to score lower. Ranges are 95% Wilson intervals.</div>
+    <div class="banner" style="margin-top:10px">What this measures: the fields each service requires (a field the email does not state must be left empty), the service, whether it is a request, and the queue. It does not score optional fields.
+      <b>Headline figures are the system's view:</b> a value counts only when the citation check confirmed it word for word, as the desk uses it${raw ? `; "raw" figures count every value the model returned` : ""}.
+      The inbox is synthetic and templated, so a real inbox is likely to score lower. Ranges are 95% Wilson intervals; "small n" marks counts under ${SMALL_N}.</div>
     <div class="cards">
-      ${tile("Requests with every required field right", h.requests_all_correct)}
-      ${tile("Emails in the right queue", q.agree, q.near_threshold_excluded.length ? `${q.near_threshold_excluded.length} near EUR 10,000 reported apart · 95% range ${rng(q.agree)}` : undefined)}
+      ${tile("Requests with every required field right", h.requests_all_correct, `95% range ${rng(h.requests_all_correct)}${raw ? ` · raw (every model value) ${esc(raw.k)}/${esc(raw.n)}` : ""}`)}
+      ${tile("Emails in the right queue", q.agree, `${near.emails.length ? `${near.emails.length} near EUR 10,000, counted · ` : ""}95% range ${rng(q.agree)}`)}
       ${tile("Stated values failing the quote check", h.citation_unconfirmed, "lower is better")}
       ${tile("Unreadable emails detected", h.unreadable_detected)}
       ${tile("Duplicates linked", h.linking.duplicates)}
@@ -828,27 +1076,32 @@ function viewAccuracy() {
         ${rateTable("All required fields right, by language", h.by_language, {en: "English", de: "German", it: "Italian"})}
         ${rateTable("By where the details were", h.by_attachment, {body: "Email body", xlsx: "Excel attachment", pdf: "PDF attachment"})}
         ${rateTable("By dangerous goods", h.by_dangerous_goods)}
+        ${dgPanel}
       </div>
     </div>
     <div class="panel" style="margin-top:14px"><h3>Queue: label (rows) against the desk (columns), test emails</h3><div class="scroll"><table class="metrics">
       <thead><tr><th></th>${queues.map(x => `<th class="num">${qLabel[x]}</th>`).join("")}</tr></thead><tbody>
       ${queues.filter(x => q.confusion[x]).map(x => `<tr><td>${qLabel[x]}</td>${queues.map(y => { const n = (q.confusion[x] || {})[y] || 0; return `<td class="num" style="${n && x === y ? "font-weight:700" : n ? "color:var(--unread);font-weight:700" : "color:var(--muted)"}">${n || "·"}</td>`; }).join("")}</tr>`).join("")}
       </tbody></table></div>
-      <div class="body small">${q.disagreements.length ? q.disagreements.map(d => `<div>✗ <a href="#/r/${d.email_id}">${d.email_id}</a>: desk ${esc(qLabel[d.ours])}, label ${esc(qLabel[d.expected])} · ${esc(d.rule)}</div>`).join("") : "No queue disagreements."}
-      ${q.near_threshold_excluded.map(d => `<div>≈ <a href="#/r/${d.email_id}">${d.email_id}</a>: EUR ${Math.round(d.price_eur).toLocaleString("en-GB")}, near the EUR 10,000 senior-review threshold; the label was priced with a different cost estimate, so not counted as an error.</div>`).join("")}</div></div>
+      <div class="body small">${q.disagreements.length ? q.disagreements.map(d => `<div>✗ <a href="#/r/${esc(encodeURIComponent(d.email_id))}">${esc(d.email_id)}</a>: desk ${esc(qLabel[d.ours])}, label ${esc(qLabel[d.expected])} · ${esc(d.rule)}</div>`).join("") : "No queue disagreements."}
+      ${near.emails.map(d => `<div>≈ <a href="#/r/${esc(encodeURIComponent(d.email_id))}">${esc(d.email_id)}</a>: EUR ${esc(Math.round(d.price_eur).toLocaleString("en-GB"))}, near the EUR 10,000 senior-review threshold${band ? ` (band EUR ${esc(band)})` : ""}: desk ${esc(qLabel[d.ours] || d.ours)}, label ${esc(qLabel[d.expected] || d.expected)}, ${d.agrees ? "agrees" : "disagrees"}. Counted in the queue figure.</div>`).join("")}
+      ${q.agree_outside_near_band ? `<div style="margin-top:6px">Sensitivity: outside the band near EUR 10,000 (${esc(near.agree)} agree, ${esc(near.disagree)} disagree inside it), ${esc(q.agree_outside_near_band.k)}/${esc(q.agree_outside_near_band.n)} in the right queue (${pctR(q.agree_outside_near_band)}, 95% range ${rng(q.agree_outside_near_band)}).</div>` : ""}</div></div>
     <div class="panel" style="margin-top:14px"><h3>Context</h3><div class="body small">
       <div><b>Adjustment set</b> (E0001–E0150, the instructions and house rules were adjusted on it, so optimistic): requests ${t.requests_all_correct.k}/${t.requests_all_correct.n}, queue ${t.queue.agree.k}/${t.queue.agree.n}.</div>
       <div style="margin-top:6px"><b>Chaser misses</b> are chasers with a generic subject whose labelled request came from another sender; the desk leaves them to the rep or links the same sender's request.</div>
       <div style="margin-top:6px"><b>Escalations to the fallback model:</b> ${h.escalated} test, ${t.escalated} adjustment.</div>
-      <div style="margin-top:6px"><b>Full run cost</b> (token counts from the run, prices from the configured price table):<br>${cost}</div>
+      <div style="margin-top:6px"><b>Full run cost</b> (token counts from the run, prices from the configured price table):<br>${cost}${prov ? `
+        <div class="muted" style="margin-top:4px">${esc(prov.cached_results)} of ${esc(prov.results)} results are cache hits from earlier runs and ${esc(prov.new_results)} are new calls${prov.run_file_seconds != null ? ` (the run took ${esc(prov.run_file_seconds)} s for the new calls only)` : ""}: the cost of the full set is an estimate from the recorded usage of every call, and latency for the full set was not measured.
+        ${prov.checks === "recomputed" ? `Citation checks were recomputed with the current code${prov.stored_checks_differ_emails ? ` (they differ from the run file's on ${esc(prov.stored_checks_differ_emails)} email${prov.stored_checks_differ_emails === 1 ? "" : "s"})` : ""}.` : ""}</div>` : ""}</div>
       <div class="muted" style="margin-top:6px">Run ${esc(m.run)} · built ${esc(META.generated_at)}.</div>
     </div></div>${reviewPanel()}`;
 }
 
 function notFound() { $app.innerHTML = `<p>Not found. <a href="#/">Back to the queue</a></p>`; }
 
+function hashParts() { return location.hash.replace(/^#\/?/, "").split("/").map(x => { try { return decodeURIComponent(x); } catch (e) { return x; } }); }
 function router() {
-  const h = location.hash.replace(/^#\/?/, "").split("/");
+  const h = hashParts();
   document.querySelectorAll("header nav a").forEach(a => a.classList.toggle("on",
     (a.dataset.nav === "accuracy") === (h[0] === "accuracy")));
   window.scrollTo(0, 0);
@@ -869,7 +1122,7 @@ if (SERVER) {
   document.getElementById("serverTools").classList.remove("hidden");
   document.getElementById("userTag").textContent = SERVER.user;
   document.getElementById("exportBtn").title = "Save every rep decision stored on the server as a JSON file";
-  document.getElementById("logoutBtn").onclick = () => api("/logout").then(() => { location.href = "/login"; });
+  document.getElementById("logoutBtn").onclick = () => api("/logout").catch(unreachable).then(() => { location.href = "/login"; });
   document.getElementById("aboutGood").textContent = SERVER.demo
     ? "Demo mode: the AI results come from a recorded run, and outgoing email and the transport management system are simulated. Decisions are stored on the server, with who made them and when."
     : "Decisions are stored on the server, with who made them and when. Prices are recomputed on the server; nothing is sent without a recorded approval.";
@@ -899,7 +1152,7 @@ let introSeen = false;
 try { introSeen = localStorage.getItem(INTRO_KEY) === "1"; } catch (e) { /* storage blocked: show it */ }
 if (!introSeen) openAbout();
 
-window.addEventListener("hashchange", router);
+window.addEventListener("hashchange", () => { showNotice(""); router(); });
 router();
 </script>
 </body>

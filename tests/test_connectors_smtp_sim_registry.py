@@ -83,9 +83,10 @@ def test_empty_env_gives_simulated_connectors():
     assert build_connectors(blanks).demo_mode
 
 
-def test_partial_graph_config_stays_simulated():
-    cs = build_connectors({"GRAPH_TENANT_ID": "t", "GRAPH_CLIENT_ID": "c"})
-    assert cs.simulated["mailbox"] and "microsoft_graph" not in cs.webhooks
+def test_partial_graph_config_is_refused_and_names_the_missing_variables():
+    with pytest.raises(ConnectorNotConfigured) as e:
+        build_connectors({"GRAPH_TENANT_ID": "t", "GRAPH_CLIENT_ID": "c"})
+    assert all(name in str(e.value) for name in ("GRAPH_CLIENT_SECRET", "GRAPH_MAILBOX", "GRAPH_WEBHOOK_CLIENT_STATE"))
 
 
 def test_full_config_builds_real_connectors(tmp_path):
@@ -99,7 +100,7 @@ def test_full_config_builds_real_connectors(tmp_path):
     assert not cs.demo_mode and cs.describe()["mailbox"] == "microsoft_graph"
     smtp = build_connectors({**env, "SMTP_HOST": "h", "SMTP_FROM": "a@b.test"})
     assert isinstance(smtp.email_sender, SmtpEmailSender)
-    assert isinstance(build_connectors({**env, "TMS_WEBHOOK_URL": ""}).tms, FileExportRecorder)
+    assert isinstance(build_connectors({**env, "TMS_WEBHOOK_URL": "", "TMS_WEBHOOK_SECRET": ""}).tms, FileExportRecorder)
 
 
 def test_explicit_email_sender_choice_validated():

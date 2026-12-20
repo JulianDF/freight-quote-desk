@@ -38,6 +38,12 @@ from tests.test_app_support import (EXTRACTION, LIVE_PASSWORD, LIVE_SECRET, MESS
                                     restore_data_dir, seeded_db)  # noqa: F401
 from tests.connectors.graph_fixtures import NOTIFICATION
 
+
+def _csv_rows(path) -> list[dict]:
+    with path.open(newline="", encoding="utf-8") as f:
+        return list(csv.DictReader(f))
+
+
 HOSTILE = "<!--<script> x </script><script>alert(1)</script>     & > end"
 
 
@@ -97,7 +103,9 @@ def test_hostile_subject_body_and_attachment_cannot_break_the_desk_page(tmp_path
     assert rec["email"]["subject"] == "Quote " + HOSTILE and rec["email"]["body"] == "hello " + HOSTILE
     assert rec["email"]["from_name"] == "</script><b>x</b>"
     core = "<!--<script> x </script><script>alert(1)</script>"  # the parser folds the line separators to spaces
-    assert any(core in json.dumps(a, ensure_ascii=False) for a in rec["attachments"])
+    # the page's list is slim (no parsed sheets); the request view's full record carries the cell
+    full = client.get(f"/api/requests/{rid}").json()
+    assert any(core in json.dumps(a, ensure_ascii=False) for a in full["attachments"])
     # the data element closes where it should: the application script follows it intact
     assert html.count("</script>") == 2 and html.index("const DATA = JSON.parse") > html.index("desk-data")
     assert payload_of(html)["records"]  # the helper the other tests use still reads it
@@ -382,7 +390,7 @@ def test_implicit_demo_mode_refuses_real_settings_without_a_provider(tmp_path, v
 
 def test_explicit_demo_mode_with_real_settings_still_starts(tmp_path, seeded_db):
     client = demo_client(tmp_path, seeded_db)  # QUOTE_DESK_DEMO=1
-    assert client.get("/healthz").json() == {"status": "ok", "demo": True}
+    assert client.get("/healthz").json() == {"status": "ok"}
 
 
 def test_demo_banner_on_every_page(tmp_path, seeded_db):
@@ -430,7 +438,8 @@ def test_expired_quote_cannot_be_approved_or_sent_and_can_be_repriced(tmp_path, 
     assert act(client, rid, token, action="approved").status_code == 409
     r = client.post(f"/api/requests/{rid}/reprice", headers={"X-CSRF-Token": token})
     assert r.status_code == 200, r.text
-    assert r.json()["assessment"]["draft"]["valid_until"] == "2026-10-09" and r.json()["stale"] == []
+    # 25 Sep + 14 days = 9 Oct, but road validity is capped at the rate rows' end (30 Sep)
+    assert r.json()["assessment"]["draft"]["valid_until"] == "2026-09-30" and r.json()["stale"] == []
     # the old approval was given on the old price: it is void
     r = act(client, rid, token, action="quote_sent")
     assert r.status_code == 409 and "approve the quote first" in r.json()["detail"]
@@ -490,7 +499,8 @@ def test_senior_approval_audit_records_margin_and_floor(tmp_path, seeded_db):
     token = csrf(client)
     rid = first_in_bucket(client, "ready", "groupage")["email"]["email_id"]
     assert act(client, rid, token, action="escalated", margin_pct="0").status_code == 200
-    assert act(client, rid, token, action="senior_approved", margin_pct="0").status_code == 200
+    assert act(client, rid, token, action="senior_approved", margin_pct="0").status_code == 400  # needs a note
+    assert act(client, rid, token, action="senior_approved", margin_pct="0", note="loss leader").status_code == 200
     entry = next(e for e in client.get("/api/audit", params={"request_id": rid}).json()["entries"]
                  if e["action"] == "decision:senior_approved")
     assert entry["actor"] == "admin"
@@ -505,10 +515,10 @@ def test_csv_export_neutralises_formulas(tmp_path):
              "origin": "+Hamburg", "destination": "-Milan", "cost_eur": "1", "price_eur": "2",
              "cost_lines": [{"label": "=1+1", "amount_eur": "2"}]}
     FileExportRecorder(tmp_path).record_quote(quote)
-    head = next(csv.DictReader((tmp_path / "quote_headers.csv").open()))
+    head = _csv_rows(tmp_path / "quote_headers.csv")[0]
     assert head["customer_name"].startswith("'=") and head["customer_email"] == "'@x"
     assert head["origin"] == "'+Hamburg" and head["destination"] == "'-Milan" and head["price_eur"] == "2"
-    assert next(csv.DictReader((tmp_path / "quote_cost_lines.csv").open()))["label"] == "'=1+1"
+    assert _csv_rows(tmp_path / "quote_cost_lines.csv")[0]["label"] == "'=1+1"
 
 
 def test_changing_the_password_ends_existing_sessions(tmp_path):

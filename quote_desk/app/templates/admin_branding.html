@@ -47,7 +47,7 @@ __DEMO_BANNER__
 <main>
   <h2>Branding</h2>
   <p class="muted">Names, sign-offs, colours and logos used on the desk, the login page and the customer's quote page. Changes show at once.</p>
-  <div id="msg" class="msg hidden"></div>
+  <div id="msg" class="msg hidden" role="status" aria-live="polite"></div>
   <form id="brandForm">
     <div class="panel"><h3>Names</h3><div class="body" id="textFields"></div></div>
     <div class="panel"><h3>Email sign-off</h3><div class="body" id="signoffFields"></div></div>
@@ -94,10 +94,11 @@ function fill(st) {
   for (const mode of ["light", "dark"]) {
     $("colors_" + mode).innerHTML = st.variables[mode].map(v => {
       const val = ((st.colors || {})[mode] || {})[v] || "";
-      return `<div><label class="small" for="c_${mode}_${v}">${esc(v)}</label><div class="colour"><span class="swatch" id="w_${mode}_${v}" style="background:${esc(val)}"></span><input type="text" id="c_${mode}_${v}" data-mode="${mode}" data-var="${esc(v)}" maxlength="64" value="${esc(val)}"></div></div>`;
+      return `<div><label class="small" for="c_${mode}_${v}">${esc(v)}</label><div class="colour"><span class="swatch" id="w_${mode}_${v}" data-colour="${esc(val)}"></span><input type="text" id="c_${mode}_${v}" data-mode="${mode}" data-var="${esc(v)}" maxlength="64" value="${esc(val)}"></div></div>`;
     }).join("");
   }
-  document.querySelectorAll("input[data-var]").forEach(inp => inp.oninput = () => { $(`w_${inp.dataset.mode}_${inp.dataset.var}`).style.background = inp.value; });
+  document.querySelectorAll(".swatch").forEach(sw => { sw.style.background = sw.dataset.colour; });
+  document.querySelectorAll("input[data-var]").forEach(inp => inp.addEventListener("input", () => { $(`w_${inp.dataset.mode}_${inp.dataset.var}`).style.background = inp.value; }));
   const stamp = Date.now();
   for (const slot of ["light", "dark"]) {
     $("box_" + slot).innerHTML = st.logos[slot] ? `<img alt="${slot} logo" src="/brand/logo/${slot}?t=${stamp}">` : `<span class="small muted">No logo</span>`;
@@ -119,16 +120,16 @@ function collect() {
   }
   return form;
 }
-$("brandForm").onsubmit = async ev => {
+$("brandForm").addEventListener("submit", async ev => {
   ev.preventDefault();
   const out = await call("/api/brand", collect());
   if (out) { fill(out); show("Saved. Reload the desk to see the new branding.", true); }
-};
-$("resetBtn").onclick = async () => {
+});
+$("resetBtn").addEventListener("click", async () => {
   if (!confirm("Replace the branding with the default kit? Uploaded logos are removed.")) return;
   const out = await call("/api/brand/reset", new FormData());
   if (out) { fill(out); show("Reset to the default kit.", true); }
-};
+});
 call("/api/brand").then(st => st && fill(st));
 </script>
 </body>

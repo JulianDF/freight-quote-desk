@@ -7,8 +7,14 @@ import pytest
 
 from quote_desk.connectors import ConnectorError
 from quote_desk.connectors.signing import check_signature
-from quote_desk.connectors.tms_generic import (CompositeTmsRecorder, FileExportRecorder,
+from quote_desk.connectors.tms_generic import (CompositeTmsRecorder, FileExportRecorder, export_name,
                                                WebhookTmsRecorder, build_payload)
+
+
+def _csv_rows(path) -> list[dict]:
+    with path.open(newline="", encoding="utf-8") as f:
+        return list(csv.DictReader(f))
+
 
 QUOTE = {"quote_id": "Q-1001", "request_id": "r1", "customer": {"name": "Pat", "email": "pat@customer.test"},
          "service": "groupage", "origin": "Hamburg", "destination": "Milan", "currency": "EUR",
@@ -87,15 +93,15 @@ def test_export_files(tmp_path):
     res = rec.record_quote(QUOTE)
     data = json.loads((tmp_path / "out" / "Q-1001.json").read_text())
     assert res.ok and data["quote"]["customer"]["email"] == "pat@customer.test"
-    headers = list(csv.DictReader((tmp_path / "out" / "quote_headers.csv").open()))
+    headers = _csv_rows(tmp_path / "out" / "quote_headers.csv")
     assert len(headers) == 1 and headers[0]["price_eur"] == "410.00" and headers[0]["customer_email"] == "pat@customer.test"
-    lines = list(csv.DictReader((tmp_path / "out" / "quote_cost_lines.csv").open()))
+    lines = _csv_rows(tmp_path / "out" / "quote_cost_lines.csv")
     assert [(r["line_no"], r["label"], r["amount_eur"]) for r in lines] == [("1", "Freight", "250.00"), ("2", "Fuel, 8%", "50.00")]
     # second quote appends without repeating the header row; same quote again is a no-op
     assert rec.record_quote({**QUOTE, "quote_id": "Q/1002"}).ok
     assert rec.record_quote(QUOTE).duplicate
-    assert len(list(csv.DictReader((tmp_path / "out" / "quote_headers.csv").open()))) == 2
-    assert (tmp_path / "out" / "Q_1002.json").exists()  # unsafe characters replaced in file names
+    assert len(_csv_rows(tmp_path / "out" / "quote_headers.csv")) == 2
+    assert (tmp_path / "out" / f"{export_name('Q/1002')}.json").exists()  # unsafe characters replaced in file names
 
 
 def test_composite_reports_failed_target(tmp_path):

@@ -21,13 +21,17 @@ import json
 from collections.abc import Mapping
 from datetime import datetime, timezone
 
-from .base import (Attachment, ConnectorError, EventReference, InboundMessage, VerificationResult,
-                   clean, get_header)
-from .signing import DEFAULT_REPLAY_WINDOW_SECONDS, TIMESTAMP_HEADER, check_signature
+from .base import (Attachment, ConnectorError, ConnectorNotConfigured, EventReference, InboundMessage,
+                   VerificationResult, clean, get_header, single_address)
+from .signing import DEFAULT_REPLAY_WINDOW_SECONDS, TIMESTAMP_HEADER, check_headers, check_signature
 
 SOURCE = "web_form"
 MAX_ATTACHMENTS = 10
 MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024
+MAX_REPLAY_WINDOW_SECONDS = 24 * 3600
+# field limits (characters): a form post is untrusted input, and these values reach the rep's screen
+MAX_ID, MAX_NAME, MAX_SUBJECT, MAX_MESSAGE, MAX_TIMESTAMP = 128, 200, 300, 100_000, 64
+MAX_EXTRA_FIELDS, MAX_FIELD_KEY, MAX_FIELD_VALUE = 50, 100, 2000
 
 
 class WebFormWebhook:
@@ -35,9 +39,24 @@ class WebFormWebhook:
 
     def __init__(self, secret: str, *, window_seconds: int = DEFAULT_REPLAY_WINDOW_SECONDS,
                  now=None) -> None:
+        if not isinstance(window_seconds, int) or not 0 < window_seconds <= MAX_REPLAY_WINDOW_SECONDS:
+            raise ConnectorNotConfigured("WEBFORM_REPLAY_WINDOW_SECONDS must be a whole number of seconds "
+                                         f"between 1 and {MAX_REPLAY_WINDOW_SECONDS}")
         self._secret = secret or ""
         self._window = window_seconds
         self._now = now
+
+    def precheck(self, headers: Mapping[str, str]) -> VerificationResult:
+        """Refuse a request from its headers alone (no secret configured, missing or malformed
+        signature headers, outside the replay window) before the body is read. ok=True means only
+        that the body may be read; `verify` still checks the signature."""
+        if not self._secret:
+            return VerificationResult(ok=False, status=503, reason="webhook secret is not configured")
+        ok, reason = check_headers(headers, window_seconds=self._window,
+                                   now=self._now() if self._now else None)
+        if not ok:
+            return VerificationResult(ok=False, status=401, reason=reason)
+        return VerificationResult(ok=True, status=202)
 
     def verify(self, headers: Mapping[str, str], raw_body: bytes,
                query: Mapping[str, str] | None = None) -> VerificationResult:
@@ -53,6 +72,10 @@ class WebFormWebhook:
             return VerificationResult(ok=False, status=400, reason="body is not valid JSON")
         if not isinstance(payload, dict):
             return VerificationResult(ok=False, status=400, reason="body must be a JSON object")
+        try:
+            validate_payload(payload)
+        except ConnectorError as exc:
+            return VerificationResult(ok=False, status=400, reason=str(exc))
         return VerificationResult(ok=True, status=202)
 
     def parse(self, headers: Mapping[str, str], raw_body: bytes) -> list[EventReference]:
@@ -77,7 +100,7 @@ class WebFormReader:
             lines.extend(f"{k}: {v}" for k, v in extra.items())
         return InboundMessage(
             source=SOURCE, external_id=reference.external_id,
-            sender=str(p.get("email") or ""), sender_name=str(p.get("name") or ""),
+            sender=str(p.get("email") or "").strip(), sender_name=str(p.get("name") or ""),
             subject=str(p.get("subject") or "Web form quote request"),
             body_text="\n".join(lines).strip(), received_at=_received_at(p),
             attachments=_attachments(p.get("attachments")),
@@ -89,8 +112,47 @@ def from_env(env: Mapping[str, str]) -> tuple[WebFormWebhook, WebFormReader] | N
     if not secret:
         return None
     window = clean(env, "WEBFORM_REPLAY_WINDOW_SECONDS")
-    return (WebFormWebhook(secret, window_seconds=int(window) if window else DEFAULT_REPLAY_WINDOW_SECONDS),
-            WebFormReader())
+    try:
+        seconds = int(window) if window else DEFAULT_REPLAY_WINDOW_SECONDS
+    except ValueError as exc:
+        raise ConnectorNotConfigured("WEBFORM_REPLAY_WINDOW_SECONDS must be a whole number of seconds") from exc
+    return WebFormWebhook(secret, window_seconds=seconds), WebFormReader()
+
+
+def _text(payload: dict, key: str, limit: int) -> str:
+    value = payload.get(key)
+    if value is None:
+        return ""
+    if not isinstance(value, str):
+        raise ConnectorError(f"{key} must be a string")
+    if len(value) > limit:
+        raise ConnectorError(f"{key} is longer than {limit} characters")
+    return value
+
+
+def validate_payload(payload: dict) -> None:
+    """Check types, lengths and the recipient address of a form post; ConnectorError on the first problem.
+    The email must be one plain address (it becomes the recipient of the quote)."""
+    _text(payload, "id", MAX_ID)
+    _text(payload, "name", MAX_NAME)
+    _text(payload, "subject", MAX_SUBJECT)
+    _text(payload, "message", MAX_MESSAGE)
+    _text(payload, "submitted_at", MAX_TIMESTAMP)
+    email = _text(payload, "email", 254)
+    if email.strip():
+        single_address(email)
+    extra = payload.get("fields")
+    if extra is not None:
+        if not isinstance(extra, dict) or len(extra) > MAX_EXTRA_FIELDS:
+            raise ConnectorError(f"fields must be an object with at most {MAX_EXTRA_FIELDS} entries")
+        for k, v in extra.items():
+            if len(str(k)) > MAX_FIELD_KEY or not (v is None or isinstance(v, (str, int, float, bool))) \
+                    or len(str(v)) > MAX_FIELD_VALUE:
+                raise ConnectorError("fields entries must be short text, number or boolean values")
+    items = payload.get("attachments")
+    if items is not None and (not isinstance(items, list)
+                              or not all(isinstance(i, dict) for i in items)):
+        raise ConnectorError("attachments must be a list of objects")
 
 
 def _received_at(p: dict) -> datetime:

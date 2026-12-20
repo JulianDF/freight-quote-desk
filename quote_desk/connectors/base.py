@@ -10,6 +10,8 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any, Protocol, runtime_checkable
 
+from quote_desk.addresses import recipient_problem
+
 
 class ConnectorError(Exception):
     """A connector could not complete a call (network failure, bad status, bad payload)."""
@@ -120,3 +122,15 @@ def get_header(headers: Mapping[str, str], name: str) -> str | None:
 
 def clean(env: Mapping[str, str], name: str) -> str:
     return (env.get(name) or "").strip()
+
+
+def single_address(value: object) -> str:
+    """One plain email address (local@domain.tld), or ConnectorError.
+
+    Rejects lists (comma, semicolon, whitespace), display names and angle brackets, control
+    characters (header injection) and non-ASCII text, so a recipient field can never address two
+    people or smuggle headers."""
+    text = value.strip() if isinstance(value, str) else ""
+    if recipient_problem(text) is not None:  # the same check as the desk's (quote_desk/addresses.py)
+        raise ConnectorError("recipient must be one plain email address")
+    return text

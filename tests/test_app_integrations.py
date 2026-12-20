@@ -352,8 +352,8 @@ def test_demo_mode_ignores_configured_real_connectors(tmp_path, seeded_db):
 
 
 def test_status_explains_why_the_graph_subscription_is_not_managed(tmp_path):
-    for extra, reason in (({}, "QUOTE_DESK_PUBLIC_URL is not set"),
-                          ({"QUOTE_DESK_PUBLIC_URL": "http://desk.example.test"}, "not an https://")):
+    # outside demo mode the app refuses to start without QUOTE_DESK_PUBLIC_URL or with a non-local http:// one
+    for extra, reason in (({"QUOTE_DESK_PUBLIC_URL": "http://localhost:8000"}, "not an https://"),):
         folder = tmp_path / reason[:8].replace(" ", "_")
         folder.mkdir()
         app, _, _ = graph_app(folder, GraphMock(), extra=extra)

@@ -10,6 +10,7 @@ to the rep, and `reprocess` runs it again later. The model never sets a price.
 from __future__ import annotations
 
 import json
+import logging
 import re
 import tempfile
 from collections.abc import Callable, Iterable
@@ -23,14 +24,20 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, sessionmaker
 
 from quote_desk import citations, config, providers, render, rules
+from quote_desk.citations import REPLY_MARK
 from quote_desk.extract import extract_request
 from quote_desk.parse import ParsedAttachment, attachment_path, parse_attachment
 from quote_desk.schema import Extraction
 
-from .db import AuditEntry, PipelineResult, Request, StoredAttachment
+from .db import AuditEntry, Decision, PipelineResult, Request, StoredAttachment, utcnow
+from .workflow import REOPENED
+
+log = logging.getLogger("quote_desk.pipeline")
 
 MAX_ATTACHMENT_BYTES = 15 * 1024 * 1024
 MAX_ATTACHMENTS = 20
+MAX_FILENAME_BYTES = 200  # a file name is limited to 255 BYTES on most file systems, not characters
+STALE_AFTER_SECONDS = 600  # a stored request with no result after this long was left by a crash: run it again
 
 # extractor(email, parsed attachments, attachment files) -> extract_request's result dict
 Extractor = Callable[[dict, list[ParsedAttachment], list[Path]], dict]
@@ -63,9 +70,17 @@ def live_extractor(settings: config.LLMSettings, provider: providers.Provider | 
 _UNSAFE = re.compile(r"[\x00-\x1f\x7f/\\:*?\"<>|]+")
 
 
+def _fit_bytes(name: str) -> str:
+    """The last MAX_FILENAME_BYTES bytes of `name` (keeps the extension), on a character boundary."""
+    raw = name.encode("utf-8")
+    if len(raw) <= MAX_FILENAME_BYTES:
+        return name
+    return raw[-MAX_FILENAME_BYTES:].decode("utf-8", "ignore").lstrip(" .") or "attachment"
+
+
 def safe_filename(name: str | None, position: int) -> str:
     base = _UNSAFE.sub("_", Path(str(name or "")).name).strip(" .")
-    return (base or f"attachment-{position + 1}")[-200:]
+    return _fit_bytes(base or f"attachment-{position + 1}")
 
 
 def normalise_received(value) -> str:
@@ -80,6 +95,9 @@ def normalise_received(value) -> str:
         except ValueError as e:
             raise IntakeError(f"received_at is not an ISO date and time: {value!r}") from e
     if dt.tzinfo is not None:
+        # The rules read the UTC date and time. A server in another time zone, or a customer writing at
+        # night, can therefore see a different calendar date than the sender's; naive times (no offset)
+        # are taken as already UTC.
         dt = dt.astimezone(timezone.utc).replace(tzinfo=None)
     return dt.strftime("%Y-%m-%d %H:%M")
 
@@ -92,21 +110,39 @@ def materialise(attachments: Iterable[StoredAttachment]):
         for att in attachments:
             folder = Path(tmp) / str(att.position)
             folder.mkdir()
-            path = folder / att.filename
+            path = folder / _fit_bytes(att.filename)  # old rows may hold a name that is too long
             path.write_bytes(att.data)
             paths.append(path)
         yield paths
 
 
+# Message headers kept from the source and passed to the rules, which link a reply to the request it
+# answers on them (rules.link_emails: in_reply_to / references against message_id / internet_message_id).
+THREAD_KEYS = ("message_id", "internet_message_id", "in_reply_to", "references")
+LATER_REPLIES = "later_replies"  # Request.message key: customer replies merged into a reopened request
+
+
 def email_dict(req: Request) -> dict:
-    """The email in the shape the rules, citation check and page expect."""
+    """The email in the shape the rules, citation check and page expect. A reopened request that took in
+    the customer's later reply (Pipeline.reprocess) has the reply appended to its body, clearly marked."""
     msg = dict(req.message or {})
-    return {
+    email = {
         "email_id": req.id, "received_at": req.received_at, "from_name": req.from_name,
         "from_email": req.from_email, "to": req.to_addr or msg.get("to", ""), "subject": req.subject,
-        "body": req.body,
+        "body": req.body + "".join(_reply_section(r) for r in msg.get(LATER_REPLIES) or []),
         "attachments": msg.get("attachments") or [a.filename for a in req.attachments],
     }
+    email.update({k: msg[k] for k in THREAD_KEYS if msg.get(k)})
+    if msg.get(LATER_REPLIES):
+        email["later_replies"] = [r.get("id") for r in msg[LATER_REPLIES]]
+    return email
+
+
+def _reply_section(reply: dict) -> str:
+    return (f"\n\n{REPLY_MARK} (request {reply.get('id')}, received {reply.get('received_at')}, "
+            f"from {reply.get('from_email') or 'unknown sender'}): this is later information; where it differs "
+            f"from the message above, it replaces it -----\nSubject: {reply.get('subject') or ''}\n\n"
+            f"{reply.get('body') or ''}")
 
 
 def _not_run_result(email: dict, atts: list[ParsedAttachment], reason: str) -> dict:
@@ -147,7 +183,8 @@ class Pipeline:
             raise IntakeError(f"at most {MAX_ATTACHMENTS} attachments per request")
         for att in attachments:
             if len(att.content) > MAX_ATTACHMENT_BYTES:
-                raise IntakeError(f"attachment {att.filename!r} is larger than {MAX_ATTACHMENT_BYTES // (1024 * 1024)} MB")
+                raise IntakeError(f"attachment {att.filename!r} is larger than "
+                                  f"{MAX_ATTACHMENT_BYTES // (1024 * 1024)} MB")
         received = normalise_received(message.get("received_at"))
         for attempt in range(5):
             try:
@@ -165,9 +202,26 @@ class Pipeline:
         raise AssertionError("unreachable")
 
     def exists(self, source: str, external_id: str) -> bool:
+        """True when the request is stored and has a result, or is still being processed. A stored
+        request that never got a result and is older than STALE_AFTER_SECONDS (a crash) does not count:
+        the next delivery runs it again."""
         with self.sessions() as s:
-            return s.scalar(select(func.count()).select_from(Request).where(
-                Request.source == source, Request.external_id == external_id)) > 0
+            req = s.scalar(select(Request).where(Request.source == source, Request.external_id == external_id))
+            return req is not None and (req.result is not None or not self._stale(req))
+
+    @staticmethod
+    def _stale(req: Request) -> bool:
+        return (utcnow() - req.created_at).total_seconds() > STALE_AFTER_SECONDS
+
+    def recover_stale(self, actor: str = "system") -> list[str]:
+        """Run again every stored request that has no result and is older than STALE_AFTER_SECONDS (the
+        process died between storing and finishing). Call at start-up. Returns the request ids."""
+        with self.sessions() as s:
+            ids = [r.id for r in s.scalars(select(Request).where(~Request.result.has())) if self._stale(r)]
+        for rid in ids:
+            log.warning("request %s was stored without a result: processing it again", rid)
+            self._run(rid, actor)
+        return ids
 
     def find(self, source: str, external_id: str) -> PipelineResult | None:
         """The stored result for (source, external_id), or None. Used to skip repeated notifications."""
@@ -181,8 +235,25 @@ class Pipeline:
                 dup = s.scalar(select(Request).where(Request.source == source, Request.external_id == external_id))
                 if dup is not None:
                     if dup.result is None:
-                        raise DuplicateInProgress(f"{source} {external_id} is already being processed")
-                    return dup.result
+                        if not self._stale(dup):
+                            raise DuplicateInProgress(f"{source} {external_id} is already being processed")
+                        dup_id = dup.id  # left by a crash: run it again instead of failing for ever
+                    else:
+                        return dup.result
+                    log.warning("request %s was stored without a result: processing it again", dup_id)
+                    return self._run(dup_id, actor)
+            same = self._same_message(s, source, message.get("internet_message_id"))
+            if same is not None:
+                # The same email under another source id (Graph ids stored before the switch to immutable
+                # ids differ for the same message): never a second request.
+                if same.result is None and not self._stale(same):
+                    raise DuplicateInProgress(f"{source} message {message.get('internet_message_id')} "
+                                              "is already being processed")
+                log.info("%s %s: same internetMessageId as request %s, not stored again", source, external_id,
+                         same.id)
+                if same.result is not None:
+                    return same.result
+                return self._run(same.id, actor)
             req = Request(
                 id=self._next_id(s), source=source, external_id=external_id, received_at=received,
                 from_name=str(message.get("from_name") or "")[:255],
@@ -204,11 +275,75 @@ class Pipeline:
             request_id = req.id
         return self._run(request_id, actor)
 
+    @staticmethod
+    def _same_message(s: Session, source: str, internet_message_id) -> Request | None:
+        """A request of `source` already stored for this RFC 5322 Message-ID (Graph: internetMessageId)."""
+        if not internet_message_id or not isinstance(internet_message_id, str):
+            return None
+        return s.scalar(select(Request).where(
+            Request.source == source,
+            Request.message["internet_message_id"].as_string() == internet_message_id).limit(1))
+
     def reprocess(self, request_id: str, actor: str = "system") -> PipelineResult:
+        """Run the pipeline again. When the request was reopened after the customer replied (the last desk
+        decision is "reopened"), the linked replies are taken in first (merge_replies), so the extraction
+        reads the original message and the later information together."""
         with self.sessions() as s:
             if s.get(Request, request_id) is None:
                 raise KeyError(request_id)
+            last = s.scalar(select(Decision.action).where(Decision.request_id == request_id)
+                            .order_by(Decision.id.desc()).limit(1))
+        if last == REOPENED:
+            self.merge_replies(request_id, actor)
         return self._run(request_id, actor)
+
+    def merge_replies(self, request_id: str, actor: str = "system") -> list[str]:
+        """Take the customer's linked replies into a reopened request: each reply's text is kept in
+        `message["later_replies"]` (email_dict appends it to the body, marked as later information) and
+        its attachments are copied after the request's own, renamed when a name is already taken, so
+        every citation names one source the citation check can read. Each reply is merged once.
+        The original message and the reply's own request are kept as they are. Returns the merged ids."""
+        with self.sessions() as s:
+            req = s.get(Request, request_id)
+            message = dict(req.message or {})
+            done = {r.get("id") for r in message.get(LATER_REPLIES) or []}
+            replies = []
+            for res in s.scalars(select(PipelineResult).where(PipelineResult.link_parent == request_id)):
+                link = ((res.record or {}).get("assessment") or {}).get("link") or {}
+                if link.get("type") == "reply" and res.request_id not in done:
+                    replies.append(res.request)
+            if not replies:
+                return []
+            replies.sort(key=lambda r: (r.received_at, r.id))
+            names = {a.filename for a in req.attachments}
+            files = list(message.get("attachments") or [a.filename for a in req.attachments])
+            later = list(message.get(LATER_REPLIES) or [])
+            position = max((a.position for a in req.attachments), default=-1) + 1
+            for reply in replies:
+                copied = []
+                for att in reply.attachments:
+                    name = att.filename
+                    if name in names:
+                        name = safe_filename(f"reply-{reply.id}-{att.filename}", position)
+                    n = 2
+                    while name in names:  # still taken: number it
+                        name = safe_filename(f"reply-{reply.id}-{n}-{att.filename}", position)
+                        n += 1
+                    names.add(name)
+                    req.attachments.append(StoredAttachment(position=position, filename=name,
+                                                            content_type=att.content_type, size=att.size,
+                                                            data=att.data))
+                    files.append(name)
+                    copied.append(name)
+                    position += 1
+                later.append({"id": reply.id, "received_at": reply.received_at, "from_email": reply.from_email,
+                              "subject": reply.subject, "body": reply.body, "attachments": copied})
+            req.message = {**message, LATER_REPLIES: later, "attachments": files}
+            merged = [r.id for r in replies]
+            s.add(AuditEntry(actor=actor, action="replies_merged", request_id=request_id,
+                             detail={"replies": merged}))
+            s.commit()
+            return merged
 
     @staticmethod
     def _load(s: Session, request_id: str) -> tuple[Request, list[StoredAttachment]]:
@@ -232,7 +367,7 @@ class Pipeline:
             record = dict(req.result.record)
         email, ex = record["email"], record["extraction"]
         with materialise(stored) as files:
-            atts = [parse_attachment(p) for p in files]
+            atts = [parse_attachment(p) for p in files]  # never raises: a bad file is an unreadable attachment
         checks = citations.check(ex, email, atts)
         link = (record.get("assessment") or {}).get("link")
         try:
@@ -258,6 +393,41 @@ class Pipeline:
         return f"R{(max(numbers) + 1) if numbers else 1:05d}"
 
     def _run(self, request_id: str, actor: str) -> PipelineResult:
+        """Run the pipeline and store the result. Whatever goes wrong inside (a damaged attachment, a
+        full disk, a bug), the request ends with a visible `pipeline_error` result and is never left
+        without one, so it shows on the desk and `reprocess` can run it again."""
+        try:
+            return self._run_steps(request_id, actor)
+        except KeyError:
+            raise
+        except Exception as e:
+            log.exception("request %s: pipeline failed", request_id)
+            reason = f"processing failed: {type(e).__name__}: {str(e)[:300]}"
+            return self._store_failure(request_id, reason, actor)
+
+    def _store_failure(self, request_id: str, reason: str, actor: str) -> PipelineResult:
+        with self.sessions() as s:
+            req = s.get(Request, request_id)
+            email = email_dict(req)
+            result = _not_run_result(email, [], reason)
+            ex = Extraction.model_validate(result["extraction"]).model_dump()
+            ex["email_id"] = request_id
+            record = {"email": email, "attachments": [], "extraction": ex, "checks": result["checks"],
+                      "assessment": _fallback_assessment(request_id, reason), "ai": None}
+            res = req.result or PipelineResult(request_id=request_id)
+            res.status, res.error, res.kind, res.record = "pipeline_error", reason, ex.get("kind"), record
+            res.bucket = record["assessment"]["bucket"]
+            res.link_parent = None
+            res.processed_at = utcnow()
+            if req.result is None:
+                s.add(res)
+            s.add(AuditEntry(actor=actor, action="request_processed", request_id=request_id,
+                             detail={"status": "pipeline_error", "bucket": res.bucket, "error": reason,
+                                     "model": None}))
+            s.commit()
+            return res
+
+    def _run_steps(self, request_id: str, actor: str) -> PipelineResult:
         """Parse, extract, check, link, price and store. No database session is held during the model
         call: the request is read in one session and the result written in another."""
         with self.sessions() as s:
