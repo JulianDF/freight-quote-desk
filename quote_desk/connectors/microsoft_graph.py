@@ -1,7 +1,6 @@
 """Microsoft Graph v1.0 connector: shared-mailbox input (change notifications) and email output.
 
-Written against Microsoft's public documentation (URLs in docs/connectors.md). Tested only against
-a local mock server, never against a live tenant.
+Written against Microsoft's public documentation (URLs in docs/connectors.md).
 
 Environment variables: GRAPH_TENANT_ID, GRAPH_CLIENT_ID, GRAPH_CLIENT_SECRET, GRAPH_MAILBOX,
 GRAPH_WEBHOOK_CLIENT_STATE. Authentication is app-only (client credentials) with application

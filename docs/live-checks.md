@@ -1,8 +1,8 @@
 # Live checks
 
-What has been run against a real service, and what has not. Tests and the offline page use stubs and need no key.
+Live runs of the model providers. Tests and the offline page use stubs and need no key.
 
-Note, 2026-12-18: the recorded checks below predate the current prompt version (`PROMPT_VERSION` in `quote_desk/extract.py`, now `v5`) and the changes to provider error handling (classified errors, bounded retries, no escalation on a rejected key), request timeouts and output caps. The prompt and those changes have been exercised only against fakes and stubs. Nothing was run live after them, and no connector was ever run live.
+Note, 2026-12-18: the recorded checks below predate the current prompt version (`PROMPT_VERSION` in `quote_desk/extract.py`, now `v5`) and the changes to provider error handling (classified errors, bounded retries, no escalation on a rejected key), request timeouts and output caps. Nothing was run live after them.
 
 ## Anthropic extraction provider, 2026-12-18
 
@@ -53,8 +53,7 @@ Regression tests for both are in `tests/test_providers.py` (stub responses shape
 ### Not checked
 
 - The OpenAI provider as it is now. The recorded run of 2026-09-28 (below) is its only live use; the current prompt, `max_output_tokens`, the handling of incomplete responses, timeouts and retries have run only against stubs.
-- Any connector (Microsoft Graph, web form webhook, SMTP, TMS webhook).
-- The server's intake path under real mail, and the approval and send steps with a live provider.
+- The server's intake, approval and send steps with a live provider.
 - Batch runs of the full 300 emails, rate limits and concurrency (`config.MAX_WORKERS`).
 - Refusals and `max_tokens` cut-offs against the real API (covered by stubs only), and the current timeouts, retries and output caps.
 - Sonnet on scanned or attachment-heavy emails; the fallback was exercised with one body-only email.

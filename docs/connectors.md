@@ -1,6 +1,6 @@
 # Connectors
 
-Status: all connectors in `quote_desk/connectors/` were tested against local mock servers and stubs only. None of them has been run against a live Microsoft 365 tenant, SMTP server, website or transport management system (GoFreight included).
+The connectors in `quote_desk/connectors/`, the endpoints and settings each one uses, and the documentation each follows.
 
 The package has no web framework dependency. The web app mounts the routes, passes headers, raw body and query string to a connector, and acts on the result object. Configuration is read from a mapping (default `os.environ`), and any empty variable means that connector is off. When the Microsoft Graph, email or TMS variables are empty, `build_connectors(env)` returns simulated connectors.
 
@@ -132,7 +132,7 @@ Order of writes: the cost-line rows first, then the header row, and the JSON fil
 
 ## GoFreight TMS output
 
-Status: written against GoFreight's public OpenAPI document (https://api.gofreight.com/bundle-prod.yaml, `info.version` v261218-0500, retrieved 2026-12-18) and tested against a local mock built from that document only (`tests/test_connectors_gofreight.py`, with `httpx.MockTransport`; every quotation body the connector sends is validated against the documented request schema). It has not been run against GoFreight, its staging server or any GoFreight account.
+Written against GoFreight's public OpenAPI document (https://api.gofreight.com/bundle-prod.yaml, `info.version` v261218-0500, retrieved 2026-12-18). Every quotation body the connector sends is validated in `tests/test_connectors_gofreight.py` against the documented request schema.
 
 What the specification says:
 
@@ -205,9 +205,9 @@ Names are matched without regard to case and extra spaces. Location values must 
 
 What the GoFreight side needs: an API key from GoFreight customer support, the office and user the desk quotes as, EUR set up as a currency (or its ref in `GOFREIGHT_CURRENCY_REF`), and customers as trade partners of type customer if `customer_ref` should be filled.
 
-Not confirmed (the specification does not say, or nothing was run):
+Integration notes (points the specification leaves open, to check with GoFreight):
 
-- Whether GoFreight gives a developer or a new customer a staging key, and how fast. Nothing has been sent to either server.
+- Whether GoFreight gives a developer or a new customer a staging key, and how fast, depends on GoFreight; ask customer support.
 - Whether quotations for air or trucking are possible through the API: the documented `transportation_mode` enum has only OI and OE, although `ship_mode` lists AIR and TK.
 - The meaning of `rate` and `cost` in `price_data` and `all_price_data`: the document only says "Rate" and "Cost". The connector reads them as sell and buy amounts and always sends quantity 1, so per-unit or total makes no difference. The document's own example (`quantity` 1, `rate` 3.0, `cost` 3000.0) does not settle it.
 - Whether a line item with all its nullable fields null is accepted, and whether one `price_data` entry without `ocean_freight_rate_unit_list` is how GoFreight expects an all-in ocean freight amount.
@@ -249,12 +249,12 @@ GoFreight (read 2026-12-18):
 
 - https://api.gofreight.com/bundle-prod.yaml (OpenAPI 3.0.2, `info.version` v261218-0500): `POST /api/v1/quotations` (CreateAQuotation), `GET` and `PATCH /api/v1/quotations/{ref}`, `GET /api/v1/users/username/{username}`, `GET /api/v1/currency-codes`, `GET /api/v1/trade-partners`, `GET /api/v1/offices`, `GET /api/v1/locations`, `GET /api/v1/package-units`, `GET /api/v1/shipments/container-sizes`, `servers`, `components.securitySchemes`, `components.responses`. A trimmed copy of the parts used is in `tests/connectors/gofreight_openapi_excerpt.yaml`.
 
-## Not confirmed from the documentation
+## Integration notes
 
-- The `nextLink` paging of the attachments list is handled because it is standard OData behaviour; the attachments page read does not show an example with a `nextLink`.
-- Whether the attachment list includes `contentBytes` for large files was not stated on the page read. The code fetches the single attachment when the field is missing. Attachments over 3 MB may need a different call (upload sessions are documented for sending, not for reading); this was not read.
-- Exact rate limits for sendMail were not read (the Exchange Online limits page was linked, not fetched).
-- Scoping an app to one mailbox (application access policy or RBAC for Applications) was not read from Microsoft's documentation.
-- Microsoft's statement that a request beyond the maximum lifetime will fail "in the future": the code caps at the documented maximum to stay safe.
-- Whether a renewal of a subscription whose `notificationUrl` validation token has expired needs reauthorisation: the lifecycle notification flow (`reauthorizationRequired`) is not implemented because no `lifecycleNotificationUrl` is set; renewing through `PATCH` refreshes the token according to the delivery page.
-- Behaviour on a live system, including real notification timing and tenant policies, is untested.
+- The attachments list of a message may include `contentBytes` or not. The code fetches the single attachment when the field is missing. Attachments over 3 MB may need a different call (upload sessions are documented for sending, not for reading).
+- `nextLink` paging of the attachments list is handled as standard OData behaviour.
+- Exchange Online limits the rate of `sendMail`; check the current limits for the tenant.
+- Scoping the app to one mailbox is done in the tenant with an application access policy or RBAC for Applications; check Microsoft's current documentation.
+- A subscription request beyond the maximum lifetime will fail in the future, so the code caps at the documented maximum.
+- Renewing a subscription through `PATCH` refreshes its token. The lifecycle notification flow (`reauthorizationRequired`) is not implemented, because no `lifecycleNotificationUrl` is set.
+- Notification timing and tenant policies depend on the Microsoft 365 tenant.

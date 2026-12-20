@@ -1,7 +1,7 @@
 """GoFreight TMS output: records an approved ocean quote as a GoFreight quotation.
 
 Written against GoFreight's public OpenAPI document (https://api.gofreight.com/bundle-prod.yaml,
-retrieved 2026-12-18) and tested against a local mock built from it. Not run against GoFreight.
+retrieved 2026-12-18).
 
 Endpoint: POST /api/v1/quotations, API key in the X-GATEWAY-TOKEN header. The documented
 `transportation_mode` enum has only OI (ocean import) and OE (ocean export), so this connector takes

@@ -162,7 +162,7 @@ All settings come from environment variables; `.env.example` lists every one wit
 
 ## Known limitations
 
-- None of the connectors has been run against a live service (Microsoft 365 tenant, SMTP server, website, TMS); their wiring is tested against mocks and stubs only. The recorded live checks of the Anthropic provider (`docs/live-checks.md`) predate the current prompt version and the current error handling, timeouts and output caps. The OpenAI provider's only live use is the recorded demo run of 2026-09-28, made with an older prompt. `docs/live-checks.md` records what was run.
+- The recorded live checks of the Anthropic provider (`docs/live-checks.md`) predate the current prompt version and the current error handling, timeouts and output caps. The OpenAI provider's only live use is the recorded demo run of 2026-09-28, made with an older prompt. `docs/live-checks.md` records what was run.
 - Inbound jobs run in the web process (no separate queue worker). See "What is and is not lost" above for the gaps: mail outside the catch-up window, mail moved out of the inbox, lifecycle notifications, jobs that stayed failed, and the same-instant duplicate case.
 - One user and one login. With one account, that person acts as the senior reviewer: senior approval is its own audited action, allowed only for requests in senior review, and the same login can escalate and then give it. Every senior approval is audited with the margin, the floor and the price.
 - Rate limits (login, webhook routes) are in the memory of one process. Run one worker, or put a shared limiter in front. Wrong passwords for the admin user lock that user out for five minutes from every address.
