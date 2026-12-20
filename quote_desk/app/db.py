@@ -1,8 +1,9 @@
 """Database: SQLAlchemy 2 models and the engine/session factory.
 
 Postgres in Docker Compose, a SQLite file for a plain local run and for the tests
-(QUOTE_DESK_DATABASE_URL). Tables are created at start-up with `create_all`; see docs/architecture.md
-for why there is no migration tool yet.
+(QUOTE_DESK_DATABASE_URL). Tables are created at start-up with `create_all` (a table added in a later
+version, such as `users`, appears in an existing database this way); see docs/architecture.md for why there
+is no migration tool yet.
 
 JSON columns keep the shapes the desk page already consumes (email, attachment views, extraction,
 citation checks, assessment with the priced draft). Money is stored as decimal strings, never floats.
@@ -28,6 +29,7 @@ from sqlalchemy import (
     false,
     inspect,
     text,
+    true,
     update,
 )
 from sqlalchemy.exc import IntegrityError
@@ -305,6 +307,28 @@ class AuditEntry(Base):
     def to_dict(self) -> dict:
         return {"id": self.id, "at": self.at, "actor": self.actor, "action": self.action,
                 "request_id": self.request_id, "detail": self.detail}
+
+
+class User(Base):
+    """A login account made by the admin. The environment admin is not stored here.
+
+    `username_key` is the lower-cased name (unique: names are case-insensitive). `token_version` is part of
+    the session cookie: a password reset or a deactivation raises it, which ends that user's sessions."""
+    __tablename__ = "users"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    username: Mapped[str] = mapped_column(String(64))
+    username_key: Mapped[str] = mapped_column(String(64), unique=True, index=True)
+    password_hash: Mapped[str] = mapped_column(String(255))
+    role: Mapped[str] = mapped_column(String(16))  # senior | rep
+    active: Mapped[bool] = mapped_column(Boolean, default=True, server_default=true())
+    token_version: Mapped[int] = mapped_column(Integer, default=1, server_default="1")
+    created_at: Mapped[str] = mapped_column(String(32), default=iso_now)
+    updated_at: Mapped[str] = mapped_column(String(32), default=iso_now)
+
+    def public(self) -> dict:
+        return {"id": self.id, "username": self.username, "role": self.role, "active": bool(self.active),
+                "created_at": self.created_at, "updated_at": self.updated_at}
 
 
 def make_engine(url: str):

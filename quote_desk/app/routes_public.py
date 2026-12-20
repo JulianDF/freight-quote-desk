@@ -13,7 +13,7 @@ from starlette.concurrency import run_in_threadpool
 
 from quote_desk import render
 
-from . import admin, auth, quote_email
+from . import accounts, admin, auth, quote_email
 from .context import AppContext, audit
 from .db import Quote
 from .security import audit_name, client_ip
@@ -62,9 +62,11 @@ def register(app: FastAPI, ctx: AppContext) -> None:
         if not auth.csrf_ok(request.session, form.get("csrf")):
             return login_page(request, "The form expired. Please sign in again.", username, 403)
         ip = client_ip(request)
-        known = username.casefold() == creds.user.casefold()
-        # one key for the configured user, one shared key for every other name: bounded memory
-        keys = (f"ip:{ip}", f"user:{creds.user.casefold()}" if known else "user:?")
+        is_admin = username.casefold() == creds.user.casefold()
+
+        # keys: the address, and the address with the typed name; no key depends on whether the name is an account
+        keys = auth.login_keys(ip, username)
+        pair_key = keys[1]
         wait = limiter.reserve(*keys)  # counts this attempt before the password is checked
         if wait:
             resp = login_page(request, f"Too many failed attempts. Try again in {int(wait) + 1} seconds.",
@@ -72,20 +74,38 @@ def register(app: FastAPI, ctx: AppContext) -> None:
             resp.headers["Retry-After"] = str(int(wait) + 1)
             return resp
 
-        def check_and_audit() -> bool:  # database work in the thread pool, not on the event loop
+        def check_and_audit() -> dict | None:  # database and password work in the thread pool
             with sessions() as s:
-                ok = creds.check(username, password)
-                if ok:
-                    limiter.reset(*keys)
-                actor = creds.user if known else audit_name(username)
-                audit(s, actor, "login" if ok else "login_failed", ip=ip)
+                session_data, actor, detail = None, audit_name(username), {"ip": ip}
+                if is_admin:
+                    ok = creds.check(username, password)
+                    accounts.burn_time(password)  # the three kinds of name cost about the same
+                    actor = creds.user
+                    if ok:
+                        session_data = {"user": creds.user, "pw": ctx.password_mark}
+                else:
+                    row = accounts.find_by_name(s, username)
+                    if row is None:
+                        accounts.burn_time(password)
+                    else:
+                        actor = row.username
+                        ok = accounts.verify_password(password, row.password_hash)
+                        if ok and not row.active:
+                            detail["reason"] = "deactivated"
+                        elif ok:
+                            session_data = {"user": row.username, "uid": row.id, "tv": row.token_version}
+                if session_data is not None:
+                    limiter.reset(pair_key)
+                    limiter.forgive(keys[0])  # a success does not count against the address
+                audit(s, actor, "login" if session_data is not None else "login_failed", **detail)
                 s.commit()
-                return ok
+                return session_data
 
-        if not await run_in_threadpool(check_and_audit):
+        session_data = await run_in_threadpool(check_and_audit)
+        if session_data is None:
             return login_page(request, "Wrong user or password.", username, 401)
         request.session.clear()
-        request.session.update({"user": creds.user, "csrf": auth.new_csrf(), "pw": ctx.password_mark})
+        request.session.update({**session_data, "csrf": auth.new_csrf()})
         return RedirectResponse("/", status_code=303)
 
     @app.post("/logout")

@@ -28,18 +28,19 @@ import secrets
 
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, RedirectResponse, Response
+from starlette.concurrency import run_in_threadpool
 from starlette.middleware.sessions import SessionMiddleware
 
 from quote_desk import config, pricing
 from quote_desk.connectors import ConnectorSet
 
-from . import admin, auth, integrations, routes_desk, routes_public, webhooks
+from . import accounts, admin, auth, integrations, routes_desk, routes_public, routes_users, webhooks
 from .context import AppContext
 from .db import create_tables, make_engine, make_sessionmaker
 from .inbound import InboundJobs
 from .pipeline import Pipeline, live_extractor
 from .ports import EmailSender, TmsRecorder, is_simulated
-from .security import UNSAFE_METHODS, BodyLimit, BodyTooLarge, Guard, is_public, too_large
+from .security import UNSAFE_METHODS, BodyLimit, BodyTooLarge, Guard, is_admin_path, is_public, too_large
 from .startup import (
     COMPOSE_DATABASE_URL,  # noqa: F401  (kept importable from here: the tests read it)
     check_database_password,
@@ -94,7 +95,7 @@ def create_app(*, environ=None, provider=None, llm_settings: config.LLMSettings 
             raise auth.StartupRefused(str(e)) from e
     email_sender = email_sender or connectors.email_sender
     tms_recorder = tms_recorder or connectors.tms
-    desk = Desk(email_sender, tms_recorder, settings.public_url, settings.demo)
+    desk = Desk(email_sender, tms_recorder, settings.public_url, settings.demo, admin_user=settings.admin_user)
     simulated = {"email": is_simulated(email_sender), "tms": is_simulated(tms_recorder),
                  "extraction": extractor is None, "mailbox": "microsoft_graph" not in connectors.webhooks}
     ignored = integrations.ignored_in_demo(env, settings.demo)
@@ -157,7 +158,7 @@ def create_app(*, environ=None, provider=None, llm_settings: config.LLMSettings 
         log.warning("Microsoft Graph subscription not managed: %s", plan.reason)
     run_jobs = bool(connectors.webhooks) and not settings.demo
     creds = auth.Credentials(settings)
-    limiter = auth.RateLimiter()
+    limiter = auth.RateLimiter(limits={"ip:": auth.MAX_FAILURES_PER_IP})
     # Without QUOTE_DESK_SECRET_KEY (demo mode only) sessions are signed with a random key per process.
     session_key = settings.secret_key or secrets.token_urlsafe(32)
     # Sessions carry a fingerprint of the password: changing QUOTE_DESK_ADMIN_PASSWORD ends every session.
@@ -201,17 +202,30 @@ def create_app(*, environ=None, provider=None, llm_settings: config.LLMSettings 
     app.state.inbound_jobs, app.state.demo_purged, app.state.login_limiter = jobs, purged, limiter
     ctx = AppContext(settings=settings, sessions=sessions, pipeline=pipeline, desk=desk, connectors=connectors,
                      email_sender=email_sender, tms_recorder=tms_recorder, jobs=jobs, creds=creds, limiter=limiter,
-                     password_mark=password_mark, simulated=simulated, ignored=ignored, plan=plan, keeper=keeper)
+                     password_mark=password_mark, simulated=simulated, ignored=ignored, plan=plan, keeper=keeper,
+                     accounts=accounts.Accounts(sessions, settings.admin_user))
 
-    def refuse(request: Request) -> Response | None:
-        """Login and CSRF on every non-public route: the response that refuses the request, or None."""
+    app.state.accounts = ctx.accounts
+
+    async def refuse(request: Request) -> Response | None:
+        """Login, role and CSRF on every non-public route: the response that refuses the request, or None.
+        On success the signed-in account is left in request.state.principal for the routes."""
         path = request.url.path
         if is_public(path):
             return None
-        if not request.session.get("user") or not ctx.signed_in(request.session):
+        if not request.session.get("user"):
+            principal = None
+        elif request.session.get("uid") is None:
+            principal = ctx.principal(request.session)  # the environment admin: no database access
+        else:
+            principal = await run_in_threadpool(ctx.principal, request.session)  # a stored user: one lookup
+        if principal is None:
             if path.startswith("/api/") or request.method != "GET":
                 return JSONResponse({"detail": "login required"}, status_code=401)
             return RedirectResponse("/login", status_code=303)
+        request.state.principal = principal
+        if is_admin_path(path) and not principal.is_admin:
+            return JSONResponse({"detail": "this needs the admin account"}, status_code=403)
         if request.method in UNSAFE_METHODS and not auth.csrf_ok(request.session, request.headers.get("x-csrf-token")):
             return JSONResponse({"detail": "missing or wrong CSRF token"}, status_code=403)
         return None
@@ -229,6 +243,7 @@ def create_app(*, environ=None, provider=None, llm_settings: config.LLMSettings 
     routes_desk.register(app, ctx)
     webhooks.register(app, pipeline=pipeline, connectors=connectors, jobs=jobs, env=env,
                       subscription_id=known_subscription if keeper is not None else None)
+    routes_users.register(app, ctx)
     admin.register(app, settings=settings, sessions=sessions, kit_dir=kit_dir)
 
     log.info("quote desk started (demo=%s, seeded=%s, database=%s)", settings.demo, seeded,

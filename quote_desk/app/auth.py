@@ -5,9 +5,12 @@
   HttpOnly and SameSite=Lax, Secure outside demo mode unless QUOTE_DESK_COOKIE_SECURE=0.
 - Every state-changing request by a logged-in user carries the session's CSRF token in the
   X-CSRF-Token header; the login form carries it in a hidden field.
-- Failed logins are limited per client address and per user name (in memory, per process). Each attempt
-  is counted before the password is checked (RateLimiter.reserve), so concurrent guesses cannot get past
-  the limit; a successful login clears the counters again. Memory is bounded (MAX_TRACKED_KEYS).
+- Failed logins are limited per client address (MAX_FAILURES_PER_IP) and per pair of client address and
+  the name as typed (MAX_FAILURES, case-folded, capped in length); there is no key for a name alone, so
+  nobody can lock a name out for other addresses and whether a name exists changes no key. In memory,
+  per process. Each attempt is counted before the password is checked (RateLimiter.reserve), so
+  concurrent guesses cannot get past the limit; a successful login clears the pair's counter. Memory is
+  bounded (MAX_TRACKED_KEYS).
 - A session also carries a fingerprint of the password, so changing QUOTE_DESK_ADMIN_PASSWORD (or
   QUOTE_DESK_SECRET_KEY) ends every session. Logout clears the browser's cookie only; a copied cookie
   stays valid until it expires (12 hours) or one of the two changes.
@@ -24,12 +27,14 @@ from urllib.parse import urlsplit
 
 from quote_desk.config import DEMO_ADMIN_PASSWORD, DEMO_ADMIN_USER, AppSettings
 
-MAX_FAILURES = 5
+MAX_FAILURES = 5  # per (client address, name as typed)
+MAX_FAILURES_PER_IP = 20  # per client address, over all names (a shared office address is not locked by one typo)
+MAX_NAME_KEY = 64  # characters of the typed name kept in a limiter key
 WINDOW_SECONDS = 300
 SESSION_MAX_AGE = 12 * 3600
 MIN_SECRET_KEY_LENGTH = 32
 MIN_PASSWORD_LENGTH = 12
-MAX_TRACKED_KEYS = 10_000  # rate-limit entries kept in memory; the oldest client-address entries go first
+MAX_TRACKED_KEYS = 10_000  # rate-limit entries kept in memory; the oldest go first
 LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1"}
 
 
@@ -104,16 +109,18 @@ class Credentials:
 
 
 class RateLimiter:
-    """At most `max_failures` attempts per key in `window` seconds.
+    """At most `max_failures` attempts per key in `window` seconds (`limits` gives other budgets for keys
+    that start with a given prefix).
 
     reserve() counts the attempt and checks the limit in one step under the lock (check-then-act would
     let concurrent guesses all pass the check before any of them was counted); reset() clears the keys
     after a successful login. Empty entries are dropped and at most `max_keys` entries are kept: past
-    that, the oldest client-address ("ip:") entries are dropped first, then the oldest of any kind."""
+    that, expired entries go, then the oldest entries."""
 
     def __init__(self, max_failures: int = MAX_FAILURES, window: float = WINDOW_SECONDS,
-                 max_keys: int = MAX_TRACKED_KEYS, clock=time.monotonic):
+                 max_keys: int = MAX_TRACKED_KEYS, clock=time.monotonic, limits: dict[str, int] | None = None):
         self.max, self.window, self.max_keys, self._clock = max_failures, window, max_keys, clock
+        self._limits = limits or {}
         self._fail: OrderedDict[str, deque] = OrderedDict()
         self._lock = threading.Lock()
 
@@ -128,8 +135,15 @@ class RateLimiter:
             return None
         return q
 
+    def _limit(self, key: str) -> int:
+        return next((n for prefix, n in self._limits.items() if key.startswith(prefix)), self.max)
+
     def _wait(self, keys, now: float) -> float:
-        waits = [self.window - (now - q[0]) for q in (self._prune(k, now) for k in keys) if q and len(q) >= self.max]
+        waits = []
+        for k in keys:
+            q = self._prune(k, now)
+            if q and len(q) >= self._limit(k):
+                waits.append(self.window - (now - q[0]))
         return max(waits, default=0)
 
     def blocked(self, *keys: str) -> float:
@@ -162,6 +176,17 @@ class RateLimiter:
                 self._fail.move_to_end(k)
             self._evict(now)
 
+    def forgive(self, *keys: str) -> None:
+        """Take back the latest counted attempt of each key: a successful login does not use up the
+        address budget, so people behind one shared address are not shut out by signing in."""
+        with self._lock:
+            for k in keys:
+                q = self._fail.get(k)
+                if q:
+                    q.pop()
+                    if not q:
+                        del self._fail[k]
+
     def reset(self, *keys: str) -> None:
         with self._lock:
             for k in keys:
@@ -176,8 +201,13 @@ class RateLimiter:
         for k in list(self._fail):  # expired entries first
             self._prune(k, now)
         while len(self._fail) > self.max_keys:
-            victim = next((k for k in self._fail if k.startswith("ip:")), None) or next(iter(self._fail))
-            del self._fail[victim]
+            del self._fail[next(iter(self._fail))]  # least recently used
+
+
+def login_keys(ip: str, username: str) -> tuple[str, str]:
+    """Limiter keys of a login attempt: the client address, and the address with the name as typed
+    (stripped, case-folded, length-capped). Nothing depends on whether the name is an account."""
+    return f"ip:{ip}", f"pair:{ip}|{username.strip().casefold()[:MAX_NAME_KEY]}"
 
 
 def new_csrf() -> str:

@@ -11,8 +11,10 @@ applies is checked again before anything is stored or sent:
 - A quote below the margin floor, above the threshold, or flagged for senior review cannot be
   approved with the normal "approved" action: the rep escalates it ("escalated") and it is approved
   with "senior_approved". A senior approval below the floor needs a note saying why, and is never
-  below cost. With one login the same person can escalate and give the senior approval; every senior
-  approval is audit-logged with the margin, the floor, the price and the margin left after rounding.
+  below cost. Only a senior or the admin can give a senior approval (a rep gets 403), and not the person
+  who escalated that request, unless no other active senior-capable account exists (the admin counts),
+  so an installation with the admin alone works as before. Every senior approval is audit-logged with
+  who escalated and who approved, the margin, the floor, the price and the margin left after rounding.
 - Outside demo mode a quote past its valid-until date, priced from a rate row whose validity has
   ended, or priced from a rate sheet row that has changed or gone since, cannot be approved or sent:
   the rep re-prices it from the current rates ("repriced", which voids earlier approvals and
@@ -42,7 +44,7 @@ from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal, InvalidOperation
 
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -52,6 +54,7 @@ from quote_desk.connectors.gofreight import QuotationMaybeCreated
 from quote_desk.pricing import effective_margin, price_for_margin, round_to_5  # noqa: F401 (round_to_5: API)
 
 from . import quote_email
+from .accounts import SENIOR_CAPABLE, other_senior_capable
 from .db import (
     Acceptance,
     AuditEntry,
@@ -197,7 +200,11 @@ def _pct(x: Decimal) -> str:
 
 
 class Desk:
-    def __init__(self, email_sender: EmailSender, tms_recorder: TmsRecorder, public_url: str, demo: bool):
+    def __init__(self, email_sender: EmailSender, tms_recorder: TmsRecorder, public_url: str, demo: bool,
+                 admin_user: str | None = None):
+        # admin_user: the environment admin's name (counts as a senior-capable account for the separation
+        # of duties); None when not known, then the acting admin is taken to be the only one
+        self.admin_user = admin_user
         self.email_sender = email_sender
         self.tms = tms_recorder
         self.public_url = public_url.rstrip("/")
@@ -230,12 +237,41 @@ class Desk:
         it run one after the other. SQLite has no row locks: there `decisions.seq` is the guard."""
         return s.get(Request, request_id, with_for_update=True)
 
+    def lock_for_reprocess(self, s: Session, request_id: str) -> None:
+        """Called by the pipeline in the transaction that stores a re-run's result, before it reads or
+        writes anything, so that exactly one of a decision and a re-run wins. The (possibly long)
+        extraction runs before this, outside any lock or transaction; a re-run that loses is refused
+        with a 409 and its result is dropped, the stored record stays as the rep saw it.
+
+        Postgres: the request row is locked (the lock `apply` takes), then the log is checked again.
+        SQLite has no row locks: a no-op UPDATE takes the database's single write lock for this
+        transaction (a decision committing at the same moment finishes first), then the log is checked.
+        The other direction is `_commit`: a decision refuses to commit on a record that was replaced
+        since it read it (`apply` notes the record's `processed_at`)."""
+        if s.get_bind().dialect.name == "sqlite":
+            s.execute(update(Request).where(Request.id == request_id).values(id=request_id))
+        self._lock(s, request_id)
+        reason = self.reprocess_refusal(s, request_id)
+        if reason is not None:
+            raise ActionRefused(reason)
+
     @staticmethod
     def _sending(s: Session, request_id: str) -> SendClaim | None:
         return s.scalar(select(SendClaim).where(SendClaim.request_id == request_id, SendClaim.state == "sending"))
 
     @staticmethod
     def _commit(s: Session, what: str = "decision") -> None:
+        seen = s.info.get("seen_result")
+        if seen is not None:  # the decision rests on the record `apply` read: refuse if a re-run replaced it
+            request_id, processed_at = seen
+            with s.no_autoflush:  # the decision is stored by the commit below, where a clash is caught
+                replaced = not s.execute(update(PipelineResult).where(
+                    PipelineResult.request_id == request_id, PipelineResult.processed_at == processed_at)
+                    .values(processed_at=processed_at)).rowcount
+            if replaced:
+                s.rollback()
+                raise ActionRefused("the request was processed again at the same moment: reload the request "
+                                    "and decide again")
         try:
             s.commit()
         except IntegrityError:
@@ -270,10 +306,12 @@ class Desk:
         self._commit(s)
         return entry
 
-    def apply(self, s: Session, request_id: str, payload: dict, user: str) -> dict:
+    def apply(self, s: Session, request_id: str, payload: dict, user: str, role: str = "admin") -> dict:
         action = str(payload.get("action") or "")
         if action not in DESK_ACTIONS:
             raise ActionRefused(f"unknown action {action!r}", 400)
+        if action == "senior_approved" and role not in SENIOR_CAPABLE:
+            raise ActionRefused("senior approval needs a senior or admin account", 403)
         req = self._lock(s, request_id)
         if req is None or req.result is None:
             raise ActionRefused("request not found", 404)
@@ -282,6 +320,7 @@ class Desk:
                                 "interrupted): reload the request, and check the sent mail before doing "
                                 "anything else")
         record = req.result.record
+        s.info["seen_result"] = (request_id, req.result.processed_at)  # checked in _commit
         a = record["assessment"]
         draft = a.get("draft")
         priced = bool(draft) and draft.get("status") == "priced"
@@ -332,6 +371,14 @@ class Desk:
             elif action == "senior_approved":
                 if st.key != rules.SENIOR:
                     raise ActionRefused("senior approval is only for quotes in senior review: approve it normally")
+                esc = next((d for d in reversed(_since_last(_since_last(log, REOPENED), REPRICED))
+                            if d.action == "escalated"), None)
+                extra_audit["escalated_by"] = esc.by_user if esc else None
+                if esc is not None and esc.by_user.casefold() == user.casefold():
+                    if other_senior_capable(s, user, self.admin_user):
+                        raise ActionRefused("you sent this quote for senior approval: another senior or the "
+                                            "admin has to approve it", 403)
+                    extra_audit["separation_waived"] = "no other active senior-capable account"
                 if r.below_floor:
                     if not (note and note.strip()):
                         raise ActionRefused(f"margin {_pct(r.margin)} is below the {_pct(r.floor)} floor: a "

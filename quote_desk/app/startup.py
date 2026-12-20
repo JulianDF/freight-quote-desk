@@ -10,7 +10,7 @@ from sqlalchemy.engine import make_url
 from quote_desk import config
 
 from . import auth
-from .db import Acceptance, AuditEntry, Base, Quote
+from .db import Acceptance, AuditEntry, Base, Quote, User
 from .db import Request as RequestRow
 
 log = logging.getLogger("quote_desk.app")
@@ -74,7 +74,7 @@ def check_demo_database(sessions, settings: config.AppSettings) -> int:
     simulated connectors). Requests typed in while the demo ran (manual intake) are fine in a database the
     demo seeded (it carries the demo_seeded audit entry). Outside demo mode the app refuses a database
     that holds the demo requests or the demo marker, unless QUOTE_DESK_PURGE_DEMO_DATA=1, which deletes
-    the demo requests (with everything that refers to them) and the marker first."""
+    the demo requests (with everything that refers to them), the user accounts and the marker first."""
     with sessions() as s:
         demo_rows = s.scalar(select(func.count()).select_from(RequestRow).where(RequestRow.source == DEMO_SOURCE))
         other_rows = s.scalar(select(func.count()).select_from(RequestRow).where(RequestRow.source != DEMO_SOURCE))
@@ -105,7 +105,9 @@ def check_demo_database(sessions, settings: config.AppSettings) -> int:
                     s.execute(delete(table).where(table.c.request_id.in_(chunk)))
             s.execute(delete(RequestRow).where(RequestRow.id.in_(chunk)))
         s.execute(delete(AuditEntry).where(AuditEntry.action == DEMO_SEEDED_ACTION))
-        s.add(AuditEntry(actor="system", action="demo_purged", detail={"requests": len(ids)}))
+        # accounts added while the demo ran (behind the published admin / admin login) must not carry over
+        users = s.execute(delete(User)).rowcount or 0
+        s.add(AuditEntry(actor="system", action="demo_purged", detail={"requests": len(ids), "users": users}))
         s.commit()
         log.warning("QUOTE_DESK_PURGE_DEMO_DATA: deleted %s demo request(s); %s other request(s) kept",
                     len(ids), other_rows)

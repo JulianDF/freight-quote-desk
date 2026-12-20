@@ -136,7 +136,7 @@ td.cell.hl { background: var(--mark); color: var(--mark-ink, inherit); }
   <div class="spacer"></div>
   <span class="tag" id="modeTag"></span>
   <button class="btn" id="exportBtn" title="Save every rep decision recorded in this browser as a JSON file">Export decisions</button>
-  <span id="serverTools" class="hidden"><a class="btn" href="/admin/branding">Branding</a> <a class="btn" href="/admin/rate-sheets">Rate sheets</a> <span class="tag" id="userTag"></span> <button class="btn" id="logoutBtn">Sign out</button></span>
+  <span id="serverTools" class="hidden"><span id="adminLinks"><a class="btn" href="/admin/branding">Branding</a> <a class="btn" href="/admin/rate-sheets">Rate sheets</a> <a class="btn" href="/admin/users">Users</a></span> <span class="tag" id="userTag"></span> <button class="btn" id="logoutBtn">Sign out</button></span>
 </header>
 <div id="notice" role="alert" aria-live="assertive"></div>
 <main id="app"></main>
@@ -559,7 +559,7 @@ function modeBanner() {
 function rateSheetBanner() {
   const rs = SERVER.rate_sheets;
   if (!rs || rs.ok) return "";
-  return `<div class="banner"><b>Rate sheets need attention.</b> ${rs.problems.map(esc).join(" ")} New requests cannot be priced until this is fixed. <a href="/admin/rate-sheets">Rate sheets</a></div>`;
+  return `<div class="banner"><b>Rate sheets need attention.</b> ${rs.problems.map(esc).join(" ")} New requests cannot be priced until this is fixed. ${SERVER.role === "admin" ? '<a href="/admin/rate-sheets">Rate sheets</a>' : "Ask the admin to fix the rate sheets."}</div>`;
 }
 
 // Emails and TMS records for a request, with failures and a retry for a failed TMS record.
@@ -836,8 +836,9 @@ function viewRequest(id) {
       const needsSenior = (below || (SERVER && !bad && price > Number(META.senior_above_eur))) && !seniorDesk;
       const needsNote = seniorDesk && below, note = noteEl.value.trim();
       noteBox.classList.toggle("hidden", !needsNote);
-      approveBtn.disabled = bad || (needsNote && !note);
-      approveBtn.title = needsNote && !note ? "Write why in the note first" : "";
+      const repWaits = !!SERVER && SERVER.role === "rep" && seniorDesk;  // the server also refuses a rep's senior approval
+      approveBtn.disabled = bad || (needsNote && !note) || repWaits;
+      approveBtn.title = repWaits ? "A senior or the admin has to give this approval" : needsNote && !note ? "Write why in the note first" : "";
       approveBtn.textContent = needsSenior ? "Request senior approval" : (seniorDesk ? "Approve as senior rep" : "Approve and prepare quote email");
       approveBtn.onclick = needsSenior
         ? () => { const p = currentPrice(r); saveDecision(id, {action: "escalated", margin: p.margin, price: p.price, margin_pct: p.margin_pct, note: p.margin < floor - 1e-9 ? "margin below floor" : "quote above the senior-review threshold"}).then(ok => { if (ok) { stopTimer(); viewRequest(id); } }); }
@@ -1120,7 +1121,8 @@ if (SERVER) {
   document.getElementById("accuracyNav").remove();
   document.getElementById("aboutAccuracy").remove();
   document.getElementById("serverTools").classList.remove("hidden");
-  document.getElementById("userTag").textContent = SERVER.user;
+  document.getElementById("userTag").textContent = SERVER.user + (SERVER.role && SERVER.role !== "admin" ? " (" + SERVER.role + ")" : SERVER.role === "admin" ? " (admin)" : "");
+  if (SERVER.role !== "admin") document.getElementById("adminLinks").remove();
   document.getElementById("exportBtn").title = "Save every rep decision stored on the server as a JSON file";
   document.getElementById("logoutBtn").onclick = () => api("/logout").catch(unreachable).then(() => { location.href = "/login"; });
   document.getElementById("aboutGood").textContent = SERVER.demo

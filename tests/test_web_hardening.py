@@ -152,21 +152,21 @@ def test_limiter_drops_expired_entries_and_caps_its_size():
     limiter.reserve("user:admin")
     for i in range(10):
         limiter.reserve(f"ip:10.0.0.{i}")
-    assert len(limiter) == 3 and "user:admin" in limiter._fail  # client-address entries go first
+    assert len(limiter) == 3 and "user:admin" not in limiter._fail  # the least recently used entries go
     now[0] = 100
-    assert limiter.blocked("user:admin", "ip:10.0.0.9") == 0 and len(limiter) == 1
+    assert limiter.blocked("user:admin", "ip:10.0.0.9") == 0 and len(limiter) == 2
     assert limiter.reserve("user:admin") == 0 and limiter.reserve("user:admin") == 0
     assert limiter.reserve("user:admin") > 0
     limiter.reset("user:admin")
     assert limiter.reserve("user:admin") == 0
 
 
-def test_unknown_user_names_share_one_limiter_entry_and_are_not_audited_verbatim(tmp_path, seeded_db):
+def test_unknown_user_names_get_pair_keys_and_are_not_audited_verbatim(tmp_path, seeded_db):
     client = demo_client(tmp_path, seeded_db)
     for i in range(3):
         assert login(client, f"my secret password {i}", "x").status_code == 401
     keys = set(client.app.state.login_limiter._fail)
-    assert keys == {"ip:testclient", "user:?"}
+    assert "ip:testclient" in keys and len(keys) == 4 and all(k.startswith(("ip:", "pair:testclient|")) for k in keys)
     client.app.state.engine.dispose()
     actors = [a for (a,) in sql(tmp_path / "demo.sqlite3", "SELECT actor FROM audit_log WHERE action = 'login_failed'")]
     assert len(actors) == 3 and all(a.startswith("unknown user #") for a in actors)

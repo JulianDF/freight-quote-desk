@@ -3,6 +3,7 @@ CSRF guard, and the request body limit (ASGI middleware, installed by main.creat
 from __future__ import annotations
 
 import hashlib
+import inspect
 import secrets
 
 from fastapi import Request
@@ -16,6 +17,13 @@ from . import admin
 PUBLIC_PREFIXES = ("/accept/", "/webhooks/", admin.LOGO_ROUTE + "/")
 PUBLIC_PATHS = {"/login", "/healthz", "/favicon.ico"}
 UNSAFE_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
+# Administration: only the admin account (the environment admin) may use these, every method. The check is
+# made in main.create_app's refuse(), before any route runs.
+ADMIN_PATHS = ("/admin", "/api/brand", "/api/rate-sheets", "/api/users")
+# Audit entries every role may read: desk work on requests and quotes. Anything else (accounts, logins and
+# failed logins with addresses, branding, rate sheet imports, demo set-up, and any action added later) is
+# admin-only until its name is listed here: default deny.
+DESK_AUDIT_PREFIXES = ("decision:", "email_", "request_", "replies_merged", "tms_", "quote_accepted")
 SECURITY_HEADERS = {
     "X-Content-Type-Options": "nosniff",
     "X-Frame-Options": "DENY",
@@ -41,6 +49,10 @@ def is_public(path: str) -> bool:
     return path in PUBLIC_PATHS or path.startswith(PUBLIC_PREFIXES)
 
 
+def is_admin_path(path: str) -> bool:
+    return any(path == p or path.startswith(p + "/") for p in ADMIN_PATHS)
+
+
 def client_ip(request: Request) -> str:
     """The peer address; behind a reverse proxy uvicorn's --proxy-headers puts the client's address here
     when the proxy is listed in FORWARDED_ALLOW_IPS (see .env.example)."""
@@ -56,7 +68,8 @@ def audit_name(username: str) -> str:
 
 
 class Guard:
-    """ASGI middleware: refuses what `refuse(request)` refuses (login, CSRF), and gives every response the
+    """ASGI middleware: refuses what `refuse(request)` refuses (login, role, CSRF; a function or a coroutine
+    function), and gives every response the
     security headers with a fresh CSP nonce, which it also puts in render.CSP_NONCE for the templates.
     Cache-Control: no-store on everything but PNG images, unless the route set its own.
     Plain ASGI rather than @app.middleware("http"), so the nonce context variable reaches the routes and
@@ -84,6 +97,8 @@ class Guard:
 
         try:
             refused = self.refuse(Request(scope, receive))
+            if inspect.isawaitable(refused):
+                refused = await refused
             if refused is not None:
                 await refused(scope, receive, send_secure)
             else:

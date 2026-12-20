@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>__PAGE_TITLE__ · __BRAND_TITLE__</title>
+<style>
+__BRAND_CSS__
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+a { color: var(--accent); }
+header.top { display: flex; align-items: center; gap: 18px; padding: 10px 20px; background: var(--panel); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+header.top .brand { font-weight: 700; } header.top .brand span { color: var(--muted); font-weight: 500; }
+header.top .spacer { flex: 1; }
+main { max-width: 980px; margin: 20px auto; padding: 0 20px 60px; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; margin-bottom: 16px; }
+.panel > h3 { margin: 0; padding: 10px 14px; font-size: 13px; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); border-bottom: 1px solid var(--line); background: var(--soft); border-radius: 10px 10px 0 0; }
+.panel .body { padding: 12px 14px; }
+.muted { color: var(--muted); } .small { font-size: 12px; }
+table { border-collapse: collapse; width: 100%; } td, th { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.btn { border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 7px; padding: 7px 12px; cursor: pointer; font: inherit; text-decoration: none; display: inline-block; }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; align-items: center; }
+.msg { border-radius: 8px; padding: 8px 12px; margin-bottom: 14px; }
+.msg.ok { background: var(--ready-bg); color: var(--ready); } .msg.err { background: var(--unread-bg); color: var(--unread); }
+.msg.warn { background: var(--warn-bg); color: var(--warn-ink); }
+.sev-error { color: var(--unread); font-weight: 600; } .sev-warning { color: var(--warn-ink); }
+.hidden { display: none; }
+input[type=text], input[type=password], select { font: inherit; padding: 6px 8px; border: 1px solid var(--line); border-radius: 7px; background: var(--panel); color: var(--ink); }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; } .row > div { min-width: 160px; }
+label { display: block; font-weight: 600; margin: 0 0 4px; }
+</style>
+</head>
+<body>
+__DEMO_BANNER__
+<header class="top">
+  <div class="brand">__BRAND_LOGO__ __BRAND_COMPANY__ <span>· __BRAND_PRODUCT__</span></div>
+  <a class="btn" href="/">← Desk</a> <a class="btn" href="/admin/branding">Branding</a> <a class="btn" href="/admin/rate-sheets">Rate sheets</a>
+  <div class="spacer"></div>
+  <span class="muted small">__USER__</span>
+</header>
+<main>
+  <h2>Users</h2>
+  <p class="muted">The admin account (set in the environment) is the first account and is not listed here. Add accounts for your team: a <b>rep</b> works the queue and can send a quote for senior approval; a <b>senior</b> can also give senior approval. Whoever sent a quote for senior approval cannot approve it themselves while another senior or the admin is available. Passwords need at least 12 characters. Resetting a password or deactivating an account signs that person out.</p>
+  <div id="msg" class="msg hidden" role="status" aria-live="polite"></div>
+  <div class="panel"><h3>Accounts</h3><div class="body" id="list"></div></div>
+  <div class="panel"><h3>Add a user</h3><div class="body">
+    <form id="addForm" class="row" autocomplete="off">
+      <div><label for="newName">User name</label><input type="text" id="newName" required minlength="3" maxlength="64" autocomplete="off"></div>
+      <div><label for="newPass">Password (12 characters or more)</label><input type="password" id="newPass" required minlength="12" maxlength="256" autocomplete="new-password"></div>
+      <div><label for="newRole">Role</label><select id="newRole"><option value="rep">Rep</option><option value="senior">Senior</option></select></div>
+      <div><button type="submit" class="btn primary">Add user</button></div>
+    </form>
+  </div></div>
+</main>
+<script>
+"use strict";
+const CSRF = __CSRF_JSON__;
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $ = id => document.getElementById(id);
+function show(text, kind) { const m = $("msg"); m.textContent = text; m.className = "msg " + kind; }
+async function call(method, path, body) {
+  const headers = {"X-CSRF-Token": CSRF};
+  if (body !== undefined) headers["Content-Type"] = "application/json";
+  const res = await fetch(path, {method, credentials: "same-origin", headers, body: body === undefined ? undefined : JSON.stringify(body)});
+  if (res.status === 401) { location.href = "/login"; return null; }
+  const out = await res.json().catch(() => ({}));
+  if (!res.ok) { show(out.detail || `The server refused this (${res.status}).`, "err"); return null; }
+  return out;
+}
+function render(users) {
+  if (!users.length) { $("list").innerHTML = '<p class="muted">No other accounts yet.</p>'; return; }
+  $("list").innerHTML = `<table><tr><th scope="col">User</th><th scope="col">Role</th><th scope="col">Status</th><th scope="col">Actions</th></tr>${users.map(u => `<tr data-id="${u.id}" data-name="${esc(u.username)}">
+    <td>${esc(u.username)}</td>
+    <td><select data-act="role" aria-label="Role of ${esc(u.username)}"><option value="rep"${u.role === "rep" ? " selected" : ""}>Rep</option><option value="senior"${u.role === "senior" ? " selected" : ""}>Senior</option></select></td>
+    <td>${u.active ? "Active" : '<span class="muted">Deactivated</span>'}</td>
+    <td><button type="button" class="btn" data-act="reset">Reset password</button> <button type="button" class="btn" data-act="active">${u.active ? "Deactivate" : "Reactivate"}</button> <button type="button" class="btn" data-act="delete">Delete</button></td></tr>`).join("")}</table>`;
+}
+async function load() { const out = await call("GET", "/api/users"); if (out) render(out.users); }
+$("addForm").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  const out = await call("POST", "/api/users", {username: $("newName").value, password: $("newPass").value, role: $("newRole").value});
+  if (!out) return;
+  show(`Added ${out.username}.`, "ok"); $("addForm").reset(); load();
+});
+$("list").addEventListener("click", async ev => {
+  const b = ev.target.closest("button[data-act]"); if (!b) return;
+  const tr = b.closest("tr"), id = tr.dataset.id, name = tr.dataset.name, act = b.dataset.act;
+  let out;
+  if (act === "reset") {
+    const pw = prompt(`New password for ${name} (12 characters or more). They are signed out.`); if (!pw) return;
+    out = await call("POST", `/api/users/${id}/password`, {password: pw});
+    if (out) show(`Password reset for ${name}. Their sessions ended.`, "ok");
+  } else if (act === "active") {
+    const make = b.textContent === "Reactivate";
+    out = await call("POST", `/api/users/${id}/active`, {active: make});
+    if (out) show(`${name} ${make ? "reactivated" : "deactivated and signed out"}.`, "ok");
+  } else if (act === "delete") {
+    if (!confirm(`Delete ${name}? Their past decisions stay in the log under this name.`)) return;
+    out = await call("DELETE", `/api/users/${id}`);
+    if (out) show(`${name} deleted.`, "ok");
+  }
+  if (out) load();
+});
+$("list").addEventListener("change", async ev => {
+  const sel = ev.target.closest("select[data-act=role]"); if (!sel) return;
+  const tr = sel.closest("tr");
+  const out = await call("PATCH", `/api/users/${tr.dataset.id}`, {role: sel.value});
+  if (out) show(`${tr.dataset.name} is now ${out.role}.`, "ok");
+  load();
+});
+load();
+</script>
+</body>
+</html>

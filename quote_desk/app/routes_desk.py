@@ -13,19 +13,21 @@ from urllib.parse import quote as url_quote
 from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse, JSONResponse, Response
 from pydantic import BaseModel, Field
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from starlette.concurrency import run_in_threadpool
 
 from quote_desk import pricing, render
 from quote_desk.parse import render_page_png
 
 from . import admin, integrations, workflow
+from .accounts import ROLE_ADMIN
 from .context import AppContext
 from .db import AuditEntry, OutboundEmail, PipelineResult, Quote, StoredAttachment, TmsRecord
 from .db import Request as RequestRow
 from .desk import _clock, build_desk_data, page_record
 from .pipeline import MAX_ATTACHMENT_BYTES, IncomingAttachment, IntakeError
 from .ports import describe
+from .security import DESK_AUDIT_PREFIXES
 from .workflow import ActionRefused, status_of
 
 log = logging.getLogger("quote_desk.app")
@@ -64,7 +66,7 @@ def register(app: FastAPI, ctx: AppContext) -> None:
     def desk_data(request: Request) -> dict:
         with sessions() as s:
             return build_desk_data(s, desk, demo=settings.demo, user=request.session["user"],
-                                   csrf=request.session["csrf"], simulated=ctx.simulated,
+                                   role=request.state.principal.role, csrf=request.session["csrf"], simulated=ctx.simulated,
                                    extra_server={"rate_sheets": pricing.rate_sheet_status()})
 
     @app.get("/")
@@ -136,7 +138,10 @@ def register(app: FastAPI, ctx: AppContext) -> None:
             reason = desk.reprocess_refusal(s, request_id)
             if reason is not None:
                 return JSONResponse({"detail": reason}, status_code=409)
-        res = pipeline.reprocess(request_id, actor=request.session["user"])
+        try:  # the guard runs when the result is stored: a decision taken meanwhile wins (409)
+            res = pipeline.reprocess(request_id, actor=request.session["user"], guard=lambda s2: desk.lock_for_reprocess(s2, request_id))
+        except ActionRefused as e:
+            return JSONResponse({"detail": e.message}, status_code=e.status)
         return {"id": res.request_id, "status": res.status, "error": res.error, "bucket": res.bucket}
 
     @app.post("/api/requests/{request_id}/reprice")
@@ -175,12 +180,12 @@ def register(app: FastAPI, ctx: AppContext) -> None:
             return JSONResponse({"detail": "body must be JSON"}, status_code=400)
         if not isinstance(payload, dict):
             return JSONResponse({"detail": "body must be a JSON object"}, status_code=400)
-        user = request.session["user"]
+        user, role = request.session["user"], request.state.principal.role
 
         def run():  # sending and the TMS call block: in the thread pool, never on the event loop
             with sessions() as s:
                 try:
-                    return desk.apply(s, request_id, payload, user)
+                    return desk.apply(s, request_id, payload, user, role)
                 except ActionRefused as e:
                     s.rollback()
                     return JSONResponse({"detail": e.message}, status_code=e.status)
@@ -246,9 +251,13 @@ def register(app: FastAPI, ctx: AppContext) -> None:
 
     # --- audit log and status ---------------------------------------------------------------------
     @app.get("/api/audit")
-    def audit_log(limit: int = 200, request_id: str | None = None):
+    def audit_log(request: Request, limit: int = 200, request_id: str | None = None):
+        """The admin reads everything; other roles only desk work (security.DESK_AUDIT_PREFIXES)."""
         with sessions() as s:
             q = select(AuditEntry).order_by(AuditEntry.id.desc()).limit(max(1, min(limit, 2000)))
+            if request.state.principal.role != ROLE_ADMIN:
+                q = q.where(or_(*(AuditEntry.action.startswith(p, autoescape=True)
+                                  for p in DESK_AUDIT_PREFIXES)))
             if request_id:
                 q = q.where(AuditEntry.request_id == request_id)
             return {"entries": [e.to_dict() for e in s.scalars(q)]}

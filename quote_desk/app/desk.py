@@ -74,8 +74,8 @@ def page_record(req: Request, res: PipelineResult, as_of: datetime, desk: Desk,
     }
 
 
-def build_desk_data(s: Session, desk: Desk, *, demo: bool, user: str, csrf: str,
-                    simulated: dict[str, bool], extra_server: dict | None = None) -> dict:
+def build_desk_data(s: Session, desk: Desk, *, demo: bool, user: str, role: str = "admin",
+                    csrf: str, simulated: dict[str, bool], extra_server: dict | None = None) -> dict:
     as_of = _clock(s, demo)
     reqs = s.scalars(select(Request).options(selectinload(Request.result)).order_by(Request.received_at,
                                                                                      Request.id)).all()
@@ -115,7 +115,7 @@ def build_desk_data(s: Session, desk: Desk, *, demo: bool, user: str, csrf: str,
             "round_to_eur": str(config.ROUND_TO_EUR),
             "brand": render.brand_meta(),
             "review_idle_seconds": config.REVIEW_IDLE_SECONDS,
-            "server": {"user": user, "csrf": csrf, "demo": demo, "simulated": simulated, **(extra_server or {})},
+            "server": {"user": user, "role": role, "csrf": csrf, "demo": demo, "simulated": simulated, **(extra_server or {})},
         },
         "records": records,
         "decisions": decisions,

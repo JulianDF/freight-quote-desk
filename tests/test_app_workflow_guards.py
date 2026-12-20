@@ -479,3 +479,49 @@ def test_live_send_to_an_invalid_customer_address_needs_a_typed_one(tmp_path):
     assert [m["to"] for m in sender.sent] == ["a@x.test"]
     with make_sessionmaker(app.state.engine)() as s:
         assert s.scalar(select(Decision.recipient).where(Decision.action == "quote_sent")) == "a@x.test"
+
+
+def test_a_decision_taken_while_reprocess_runs_wins_and_the_record_is_not_replaced(tmp_path, seeded_db, monkeypatch):
+    """The model call runs outside any lock. A decision that lands meanwhile wins: the re-run is refused
+    with a 409 when it comes to store its result, and the decided record stays as it was."""
+    from quote_desk.app import pipeline as pipeline_module
+    client, token, _, _ = _demo(tmp_path, seeded_db)
+    rid = first_in_bucket(client, "ready", "groupage")["email"]["email_id"]
+    before = client.get(f"/api/requests/{rid}").json()["assessment"]
+    real, fired = pipeline_module.citations.check, []
+
+    def check_then_decide_first(*a, **kw):
+        if not fired:
+            fired.append(1)
+            assert act(client, rid, token, action="approved").status_code == 200  # lands during the re-run
+        return real(*a, **kw)
+
+    monkeypatch.setattr(pipeline_module.citations, "check", check_then_decide_first)
+    r = client.post(f"/api/requests/{rid}/reprocess", headers={"X-CSRF-Token": token})
+    assert r.status_code == 409 and "already decided" in r.json()["detail"]
+    rec = client.get(f"/api/requests/{rid}").json()
+    assert [d["action"] for d in rec["decisions"]] == ["approved"] and rec["assessment"] == before
+
+
+def test_reprocess_that_stores_first_means_the_decision_sees_the_new_record(tmp_path, seeded_db):
+    client, token, _, _ = _demo(tmp_path, seeded_db)
+    rid = first_in_bucket(client, "ready", "groupage")["email"]["email_id"]
+    assert client.post(f"/api/requests/{rid}/reprocess", headers={"X-CSRF-Token": token}).status_code == 200
+    assert act(client, rid, token, action="rejected").status_code in (200, 409)
+    assert client.post(f"/api/requests/{rid}/reprocess", headers={"X-CSRF-Token": token}).status_code in (200, 409)
+
+
+def test_a_decision_is_refused_when_a_rerun_replaced_the_record_it_read(tmp_path, seeded_db):
+    client, token, _, _ = _demo(tmp_path, seeded_db)
+    rid = first_in_bucket(client, "ready", "groupage")["email"]["email_id"]
+    app = client.app
+
+    def rerun_stores_meanwhile():
+        app.state.pipeline.reprocess(rid, guard=lambda s2: app.state.desk.lock_for_reprocess(s2, rid))
+
+    desk = Interleaved(RecordingSender(), Tms(), "http://x", True, other=rerun_stores_meanwhile)
+    with app.state.sessions() as s:
+        with pytest.raises(ActionRefused) as e:
+            desk.apply(s, rid, {"action": "approved", "margin_pct": "9"}, "admin")
+    assert e.value.status == 409 and "processed again" in e.value.message
+    assert client.get(f"/api/requests/{rid}").json()["decisions"] == []

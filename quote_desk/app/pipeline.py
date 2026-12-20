@@ -30,7 +30,7 @@ from quote_desk.parse import ParsedAttachment, attachment_path, parse_attachment
 from quote_desk.schema import Extraction
 
 from .db import AuditEntry, Decision, PipelineResult, Request, StoredAttachment, utcnow
-from .workflow import REOPENED
+from .workflow import REOPENED, ActionRefused
 
 log = logging.getLogger("quote_desk.pipeline")
 
@@ -284,10 +284,14 @@ class Pipeline:
             Request.source == source,
             Request.message["internet_message_id"].as_string() == internet_message_id).limit(1))
 
-    def reprocess(self, request_id: str, actor: str = "system") -> PipelineResult:
+    def reprocess(self, request_id: str, actor: str = "system", guard=None) -> PipelineResult:
         """Run the pipeline again. When the request was reopened after the customer replied (the last desk
         decision is "reopened"), the linked replies are taken in first (merge_replies), so the extraction
-        reads the original message and the later information together."""
+        reads the original message and the later information together.
+
+        `guard(session)`, when given, runs first in the transaction that stores the result (never during
+        the model call) and may raise ActionRefused to drop the result: the desk passes
+        Desk.lock_for_reprocess, so a decision taken since the run began wins over the re-run."""
         with self.sessions() as s:
             if s.get(Request, request_id) is None:
                 raise KeyError(request_id)
@@ -295,7 +299,7 @@ class Pipeline:
                             .order_by(Decision.id.desc()).limit(1))
         if last == REOPENED:
             self.merge_replies(request_id, actor)
-        return self._run(request_id, actor)
+        return self._run(request_id, actor, guard)
 
     def merge_replies(self, request_id: str, actor: str = "system") -> list[str]:
         """Take the customer's linked replies into a reopened request: each reply's text is kept in
@@ -392,21 +396,23 @@ class Pipeline:
         numbers = [int(i[1:]) for i in ids if i[1:].isdigit()]
         return f"R{(max(numbers) + 1) if numbers else 1:05d}"
 
-    def _run(self, request_id: str, actor: str) -> PipelineResult:
+    def _run(self, request_id: str, actor: str, guard=None) -> PipelineResult:
         """Run the pipeline and store the result. Whatever goes wrong inside (a damaged attachment, a
         full disk, a bug), the request ends with a visible `pipeline_error` result and is never left
         without one, so it shows on the desk and `reprocess` can run it again."""
         try:
-            return self._run_steps(request_id, actor)
-        except KeyError:
+            return self._run_steps(request_id, actor, guard)
+        except (KeyError, ActionRefused):
             raise
         except Exception as e:
             log.exception("request %s: pipeline failed", request_id)
             reason = f"processing failed: {type(e).__name__}: {str(e)[:300]}"
-            return self._store_failure(request_id, reason, actor)
+            return self._store_failure(request_id, reason, actor, guard)
 
-    def _store_failure(self, request_id: str, reason: str, actor: str) -> PipelineResult:
+    def _store_failure(self, request_id: str, reason: str, actor: str, guard=None) -> PipelineResult:
         with self.sessions() as s:
+            if guard is not None:
+                guard(s)
             req = s.get(Request, request_id)
             email = email_dict(req)
             result = _not_run_result(email, [], reason)
@@ -427,7 +433,7 @@ class Pipeline:
             s.commit()
             return res
 
-    def _run_steps(self, request_id: str, actor: str) -> PipelineResult:
+    def _run_steps(self, request_id: str, actor: str, guard=None) -> PipelineResult:
         """Parse, extract, check, link, price and store. No database session is held during the model
         call: the request is read in one session and the result written in another."""
         with self.sessions() as s:
@@ -453,6 +459,8 @@ class Pipeline:
         ex["email_id"] = request_id
         checks = citations.check(ex, email, atts)  # re-checked here, never trusted from the extractor
         with self.sessions() as s:
+            if guard is not None:
+                guard(s)  # takes the request lock and re-checks that no decision came in meanwhile
             req = s.get(Request, request_id)
             return self._store_result(s, req, email, atts, ex, checks, result, status, error, actor)
 
