@@ -1,21 +1,80 @@
-MIT License
+Noncommercial Fork-and-Attribution License, version 1.0
 
-Copyright (c) 2026 Julian Feder
+Copyright (c) 2026 Julian Feder. All rights reserved except as granted below.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+Original repository: https://github.com/JulianDF/freight-quote-desk
+Permission requests: https://julianfeder.me
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+"The software" means the code, documentation and other files in this
+repository. "You" means the person or organisation using it. By using, copying,
+modifying or sharing the software you accept these terms.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+1. What you may do
+
+   For noncommercial purposes, and free of charge, you may:
+
+   a. download, copy, run and study the software;
+   b. modify it, under section 3;
+   c. share it, modified or not, under section 4.
+
+   You may also run the software to evaluate it, including on behalf of a
+   business, as long as it is not used for real business operations.
+
+2. Commercial use needs permission
+
+   You may not use the software, or anything based on it, for a commercial
+   purpose without prior written permission from the copyright holder.
+   Commercial purposes include:
+
+   a. using it in the operations of a business, including internal use;
+   b. selling, renting or licensing it, or charging for access to it;
+   c. offering it as a hosted or managed service for payment or other
+      commercial advantage;
+   d. including it in a paid product, or using it to deliver paid work.
+
+3. Modifications only in a fork
+
+   You may modify the software only in a fork of the original repository. A fork
+   is a copy made with GitHub's fork function or, outside GitHub, a repository
+   that keeps the original commit history and links to the original repository.
+   This includes local working copies of that fork.
+
+   Setting configuration values, loading your own data and uploading your own
+   brand kit through the features the software provides are not modifications.
+
+4. Attribution and sharing
+
+   Every copy or fork that you share, and anything based on the software, must:
+
+   a. include this license, unchanged, and keep all copyright notices;
+   b. credit Julian Feder as the original author and link to the original
+      repository, in the README or an equally visible place;
+   c. if modified, say clearly that it was modified;
+   d. be shared under these same terms, with no right to commercial use.
+
+   You may not suggest that the copyright holder endorses you or your version.
+
+5. Third-party material
+
+   Dependencies, and any material in this repository marked as coming from a
+   third party, stay under their own licenses. This license does not limit
+   rights those licenses give you.
+
+6. Rights not granted
+
+   All rights not expressly granted are reserved. Nothing here limits fair use
+   or other rights you have by law, or rights you have under the terms of the
+   service that hosts the repository.
+
+7. Termination
+
+   If you break these terms, your rights under this license end. They are
+   restored if you fully comply within 30 days of being told of the breach.
+
+8. No warranty and no liability
+
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR
+   PURPOSE AND NONINFRINGEMENT. AS FAR AS THE LAW ALLOWS, THE COPYRIGHT HOLDER IS
+   NOT LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY ARISING FROM THE SOFTWARE
+   OR ITS USE.
