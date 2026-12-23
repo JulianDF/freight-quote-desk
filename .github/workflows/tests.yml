@@ -115,4 +115,7 @@ jobs:
       - name: Audit pinned dependencies for known vulnerabilities
         run: |
           python -m pip install "pip-audit>=2.7,<3"
-          pip-audit -r constraints.txt
+          # CVE-2026-137940 (Pillow <= 13.0.0): crash in ImageMath integer division and modulo.
+          # This app does not use ImageMath, and no fixed Pillow release existed on 2026-12-23.
+          # Remove the exception and raise the Pillow pin once a fixed version is out.
+          pip-audit -r constraints.txt --ignore-vuln CVE-2026-137940
