@@ -28,6 +28,8 @@ The fields added since the recorded run (`stackable`, `injection_note`) were emp
 
 Six further emails were posted and refused with 400 (`recipient must be one plain email address`): their sender addresses in the demo set have no `@`.
 
+Note added 2026-12-24: the sender addresses in `demo/inbox/emails.jsonl` were corrected after this check (65 of 300 had no `@`). The results above are as observed on 2026-12-20.
+
 ### Usage and cost
 
 8 extraction calls, about 6,300 to 6,800 input tokens each; 6,108 tokens per call were served from the prompt cache on 6 of the 8. Cost as the app reports it: about USD 0.006 in total.

@@ -80,6 +80,11 @@ def test_ready_draft_uses_volume_from_packing_list(fixtures, emails):
     assert a.derived == ["volume 9.84 cbm computed from the piece dimensions"]
     assert [l.amount_eur for l in a.draft.cost_lines] == [D("400.09"), D("64.01")]
     assert a.draft.price_eur == D("540")
+
+
+def test_malformed_sender_address_is_warned_about(fixtures, emails):
+    bad = {**emails, "E0004": {**emails["E0004"], "from_email": "silvia.mancini-trading.example"}}  # no @
+    a, _ = assess("E0004", fixtures["E0004"], bad)
     assert any("not a valid email address" in w for w in a.warnings)
 
 
