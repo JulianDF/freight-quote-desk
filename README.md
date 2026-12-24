@@ -1,12 +1,47 @@
-# Freight quote desk
+# Freight Quote Desk
 
-AI-assisted quoting for freight price requests. It reads incoming requests, extracts the shipment details with AI, prices the quote from your rate sheets with fixed rules, drafts the email and waits for a person to approve it.
+Freight forwarders can turn an email or web request into a quote for review. AI extracts shipment details, fixed rules calculate prices from Excel rate sheets, and a rep approves each quote. The model never sets a price.
 
-AI sorts, links and extracts. Fixed rules price deterministically. A person confirms fields and approves every quote.
+[Watch the walkthrough](https://julianfeder.me/work/freight-quote-desk/) · [Run locally](#how-to-run-it) · [Testing](#development-and-tests) · [Deployment limits](#limitations)
 
-## The problem
+[![Freight Quote Desk walkthrough preview](https://julianfeder.me/media/freight-walkthrough.jpg)](https://julianfeder.me/work/freight-quote-desk/)
+
+## Business problem
 
 Spot-quote requests reach a freight forwarder by email, web form and phone, and each waits until a rep has time. They arrive in a shared mailbox, in personal inboxes and through a web form. The rep retypes the cargo details, finds a rate in Excel sheets, calculates on paper, retypes the quote into the transport management system (TMS) and sends it.
+
+## Workflow and integrations
+
+```mermaid
+flowchart TD
+  A[Microsoft 365 mailbox or web form] --> B[AI extracts fields and cites sources]
+  B --> C[Citation check]
+  C --> D{Queue rules}
+  D -->|Details complete| E[Automatic pricing]
+  R[Excel rate sheets] --> E
+  D -->|Missing information| M[Rep sends clarification email]
+  M -.->|Customer reply, rep reopens| B
+  E --> G[Rep approves, edits, escalates or rejects]
+  G -->|Escalated or flagged for review| S[Senior approves or rejects]
+  G -->|Approved| H[Email quote to customer]
+  S -->|Approved| H
+  H --> T[TMS: GoFreight for ocean quotes, or generic webhook or file export]
+```
+
+The diagram shows the main path. Requests that cannot be read, or are not quote requests, go to their own queues.
+
+### Design decisions
+
+The model only reads. Fixed rules price the quote, and each cost line points to a rate row, so the rep can trace the calculation. Each extracted field cites its source, and a value whose quoted text cannot be found there is not used. That check does not show the text describes the right shipment, so a person approves every quote before it is sent. When required details are missing, the desk drafts a clarification email for the rep to send.
+
+### Validation
+
+- **Recorded run, 300 synthetic emails** (`gpt-6-luna`, fallback `gpt-6-sol`, prompt `v3`). On the held-out half (150 emails not used to adjust the instructions), all 123 requests were fully correct on citation-confirmed values, and the queue matched the label on 150 of 150. The emails are templated and written by the same author as the prompts, so this is a regression check, not accuracy on a real inbox. See [how to read these numbers](demo/README.md#how-to-read-these-numbers).
+- **Current prompt `v5`, 8 synthetic emails** (Anthropic `claude-haiku-5-5`, through the running server). Compared with the recorded run, one field differed on one email. This small sample exercises the integration and does not measure accuracy. See [live checks](docs/live-checks.md#anthropic-provider-through-the-running-server-2026-12-20).
+
+### My role
+
+I made all the product decisions and devised the business logic. The engineering was done with coding agents, and I tested and reviewed the result.
 
 ## What it does
 
