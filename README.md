@@ -39,6 +39,10 @@ The model only reads. Fixed rules price the quote, and each cost line points to 
 - **Recorded run, 300 synthetic emails** (`gpt-6-luna`, fallback `gpt-6-sol`, prompt `v3`). On the held-out half (150 emails not used to adjust the instructions), all 123 requests were fully correct on citation-confirmed values, and the queue matched the label on 150 of 150. The emails are templated and written by the same author as the prompts, so this is a regression check, not accuracy on a real inbox. See [how to read these numbers](demo/README.md#how-to-read-these-numbers).
 - **Current prompt `v5`, 8 synthetic emails** (Anthropic `claude-haiku-5-5`, through the running server). Compared with the recorded run, one field differed on one email. This small sample exercises the integration and does not measure accuracy. See [live checks](docs/live-checks.md#anthropic-provider-through-the-running-server-2026-12-20).
 
+### My role
+
+I made all the product decisions and devised the business logic. The engineering was done with coding agents, and I tested and reviewed the result.
+
 ## What it does
 
 One queue, rules for prices, a person approves.
