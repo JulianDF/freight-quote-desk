@@ -240,11 +240,23 @@ def test_send_to_a_list_is_refused(tmp_path, seeded_db):
     assert r.status_code == 400 and "one plain email address" in r.json()["detail"] and sender.sent == []
 
 
+MALFORMED_SENDER = "silvia.mancini-trading.example"  # no @: the demo senders are all valid
+
+
+def _with_sender(client, rid, address):
+    """Replace one stored request's sender, as a source system with a bad From value would deliver it."""
+    with make_sessionmaker(client.app.state.engine)() as s:
+        s.get(Request, rid).from_email = address
+        result = s.scalars(select(PipelineResult).where(PipelineResult.request_id == rid)).one()
+        result.record = {**result.record, "email": {**result.record["email"], "from_email": address}}
+        s.commit()
+
+
 def test_rep_can_send_to_a_typed_address_when_the_sender_address_is_invalid(tmp_path, seeded_db):
     client, token, sender, _ = _demo(tmp_path, seeded_db)
-    data = client.get("/api/desk").json()
-    rec = next(r for r in data["records"] if r["assessment"]["bucket"] == "ready" and "@" not in r["email"]["from_email"])
-    rid = rec["email"]["email_id"]
+    rid = first_in_bucket(client, "ready", "groupage")["email"]["email_id"]
+    _with_sender(client, rid, MALFORMED_SENDER)
+    rec = next(r for r in client.get("/api/desk").json()["records"] if r["email"]["email_id"] == rid)
     assert rec["recipient"]["valid"] is False and "not a valid email address" in rec["recipient"]["problem"]
     assert act(client, rid, token, action="approved").status_code == 200
     r = act(client, rid, token, action="quote_sent")
