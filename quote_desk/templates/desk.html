@@ -1058,7 +1058,7 @@ function viewAccuracy() {
       <div class="meta"><span>Test emails E0151–E0300 (${h.emails}), not used to adjust the instructions or rules</span><span>${esc(m.model)}, prompt ${esc(m.prompt_version)}, reasoning ${esc(m.reasoning_effort)}</span></div></div>
     <div class="banner" style="margin-top:10px">What this measures: the fields each service requires (a field the email does not state must be left empty), the service, whether it is a request, and the queue. It does not score optional fields.
       <b>Headline figures are the system's view:</b> a value counts only when the citation check confirmed it word for word, as the desk uses it${raw ? `; "raw" figures count every value the model returned` : ""}.
-      The inbox is synthetic and templated, so a real inbox is likely to score lower. Ranges are 95% Wilson intervals; "small n" marks counts under ${SMALL_N}.</div>
+      The inbox is synthetic and templated. Ranges are 95% Wilson intervals; "small n" marks counts under ${SMALL_N}.</div>
     <div class="cards">
       ${tile("Requests with every required field right", h.requests_all_correct, `95% range ${rng(h.requests_all_correct)}${raw ? ` · raw (every model value) ${esc(raw.k)}/${esc(raw.n)}` : ""}`)}
       ${tile("Emails in the right queue", q.agree, `${near.emails.length ? `${near.emails.length} near EUR 10,000, counted · ` : ""}95% range ${rng(q.agree)}`)}

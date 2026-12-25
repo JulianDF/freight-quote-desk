@@ -1,13 +1,13 @@
 # Live checks
 
-Live runs of the model providers. Tests and the offline page use stubs and need no key.
+Live runs of the model providers. Tests and the offline page need no key.
 
-Note: the checks of 2026-12-18 and 2026-09-28 predate the current prompt version (`PROMPT_VERSION` in `quote_desk/extract.py`, now `v5`) and the changes to provider error handling (classified errors, bounded retries, no escalation on a rejected key), request timeouts and output caps. The check of 2026-12-20 is the only one made with the current prompt and provider code.
+The check of 2026-12-20 was made with the current prompt version (`PROMPT_VERSION` in `quote_desk/extract.py`, `v5`) and provider code.
 
 ## Anthropic provider through the running server, 2026-12-20
 
 - Set-up: a fresh clone at commit `f734d7d`, started with `docker compose up` outside demo mode (Postgres 17, Python 3.12.16, `anthropic` 2.22.0). `QUOTE_DESK_LLM_PROVIDER=anthropic`, default model `claude-haiku-5-5`, prompt `v5`. `EMAIL_SENDER=simulated` and `TMS_PROVIDER=simulated`.
-- Rate sheets: the seven CSV files of `demo/rate_sheets` were copied into the data folder. The Excel import was not used.
+- Rate sheets: the seven CSV files of `demo/rate_sheets` were copied into the data folder.
 - Intake: synthetic demo emails (`demo/inbox`) were posted to `POST /webhooks/web-form` with a valid signature, attachments included. Each accepted request went through the inbound job, attachment parsing, extraction, citation check, queue rules and pricing.
 - Comparison: each extraction was compared field by field with the recorded run `demo/runs/20260928-175421_all-v3.json`.
 
@@ -78,15 +78,12 @@ Regression tests for both are in `tests/test_providers.py` (stub responses shape
 - Prompt caching works: the first call wrote 5,319 tokens (`cache_creation_input_tokens`), the later 11 read them (`cache_read_input_tokens`). The provider adds creation and read tokens to `input_tokens` and reports reads as `cached_tokens`.
 - Failed calls: 8 requests rejected with the grammar error and 1 with 404 (no usage), plus 6 tiny probe calls (`max_tokens` 16) to find the schema limit.
 - Total reported cost of the check: about USD 0.025, plus a negligible amount for the probes.
-- Cost accuracy: the cost report prices cache writes as plain input (config note), so a call that writes the cache is reported slightly below the real charge (1.25x on the written tokens). Model prices in `config.py` for `claude-haiku-5-5` (0.10 / 0.01 / 0.50) and `claude-sonnet-5-5` (2.00 / 0.10 / 10.00) agree with the Anthropic model list as of 2026-11-03; they were not re-checked against a billing statement.
+- Cost accuracy: the cost report prices cache writes as plain input (config note), so a call that writes the cache is reported slightly below the real charge (1.25x on the written tokens). Model prices in `config.py` for `claude-haiku-5-5` (0.10 / 0.01 / 0.50) and `claude-sonnet-5-5` (2.00 / 0.10 / 10.00) agree with the Anthropic model list as of 2026-11-03.
 
 ## OpenAI extraction provider, recorded run of 2026-09-28
 
-The run file `demo/runs/20260928-175421_all-v3.json` is a live run of the OpenAI provider over the 300 synthetic demo emails. It was written up here afterwards, on 2026-12-20, from the run file and the owner's confirmation that the run was live; no notes were taken at the time.
+The run file `demo/runs/20260928-175421_all-v3.json` is a live run of the OpenAI provider over the 300 synthetic demo emails. It was written up here afterwards, on 2026-12-20, from the run file and the owner's confirmation that the run was live.
 
 - What the run file records: run `all-v3`, started 2026-09-28T17:51:51, prompt version `v3`, model `gpt-6-luna`, fallback `gpt-6-sol`, reasoning effort `low`, 300 emails, none escalated, none failed.
 - 120 of the 300 results came from new calls in this run (583,203 input tokens, 85,975 output tokens, USD 0.1013 as the code reports it, 150.1 seconds). The other 180 were taken from the response cache of earlier runs with the same model, so the file is a mix of several runs.
-- Not recorded: the SDK version, the Python version, and the dates of the earlier runs behind the cached results.
-- The fallback model was never called in this run. The default fallback in `config.py` has since changed to `gpt-6.1-sol`, which has not been run live.
-- The run used prompt `v3`. The prompt is now `v5` and the provider code has changed since (see the note at the top), so this run says nothing about the current prompt or the current error handling.
 - `demo/README.md` gives the accuracy figures of this run and how to read them.

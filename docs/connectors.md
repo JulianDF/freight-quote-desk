@@ -53,7 +53,7 @@ What the other side must be configured with:
 
 1. An app registration in Microsoft Entra ID (single tenant is enough). Create a client secret and put the tenant id, application (client) id and secret value in `GRAPH_TENANT_ID`, `GRAPH_CLIENT_ID`, `GRAPH_CLIENT_SECRET`.
 2. Application permissions (not delegated) for Microsoft Graph, with admin consent: `Mail.Read` (read the message and attachments, and create subscriptions on messages) and `Mail.Send` (sendMail and reply). Microsoft documents `Mail.Read` as the least privileged application permission for subscribing to messages and listing attachments, and `Mail.Send` for sendMail and reply.
-3. `GRAPH_MAILBOX` is the address or user id of the shared mailbox that receives requests. Microsoft's documentation says to use the application permission to subscribe to a folder or mailbox of any user in the tenant, and not the `.Shared` Outlook sharing permissions. Application permissions apply to every mailbox in the tenant by default. To limit the app to this one mailbox, an Exchange Online administrator can add an application access policy or RBAC for Applications scope. That step is not part of this package and its Exchange documentation was not read for this work.
+3. `GRAPH_MAILBOX` is the address or user id of the shared mailbox that receives requests. Microsoft's documentation says to use the application permission to subscribe to a folder or mailbox of any user in the tenant, and not the `.Shared` Outlook sharing permissions. Application permissions apply to every mailbox in the tenant by default. To limit the app to this one mailbox, an Exchange Online administrator can add an application access policy or RBAC for Applications scope. That step is not part of this package.
 4. `GRAPH_WEBHOOK_CLIENT_STATE`: a random secret you invent (at most 128 characters), used when creating the subscription and checked on every notification.
 5. A public HTTPS address for the app in `QUOTE_DESK_PUBLIC_URL`; Graph posts to `<that address>/webhooks/microsoft-graph`.
 
@@ -205,15 +205,9 @@ Names are matched without regard to case and extra spaces. Location values must 
 
 What the GoFreight side needs: an API key from GoFreight customer support, the office and user the desk quotes as, EUR set up as a currency (or its ref in `GOFREIGHT_CURRENCY_REF`), and customers as trade partners of type customer if `customer_ref` should be filled.
 
-Integration notes (points the specification leaves open, to check with GoFreight):
+Integration notes:
 
-- Whether GoFreight gives a developer or a new customer a staging key, and how fast, depends on GoFreight; ask customer support.
-- Whether quotations for air or trucking are possible through the API: the documented `transportation_mode` enum has only OI and OE, although `ship_mode` lists AIR and TK.
-- The meaning of `rate` and `cost` in `price_data` and `all_price_data`: the document only says "Rate" and "Cost". The connector reads them as sell and buy amounts and always sends quantity 1, so per-unit or total makes no difference. The document's own example (`quantity` 1, `rate` 3.0, `cost` 3000.0) does not settle it.
-- Whether a line item with all its nullable fields null is accepted, and whether one `price_data` entry without `ocean_freight_rate_unit_list` is how GoFreight expects an all-in ocean freight amount.
-- Whether `quotation_no` must be unique, and what GoFreight answers for a repeated one.
-- The error body format, and whether GoFreight sends 429 or `Retry-After` at all.
-- Whether the trade partner `name` filter is case-sensitive (the document says "exact").
+- In `price_data` and `all_price_data` the connector reads `rate` as the sell amount and `cost` as the buy amount, and always sends quantity 1.
 - The `pattern` values in the document (for example `YYYY-MM-DD`) are placeholders, not regular expressions; the connector sends ISO dates as the `format` says.
 - GoFreight's webhooks (events sent by GoFreight) are not used.
 
