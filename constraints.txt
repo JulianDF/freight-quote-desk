@@ -39,7 +39,7 @@ pypdf==7.4.1
 pypdfium2==5.15.2
 pytest==9.2.0
 python-dotenv==1.2.4
-python-multipart==0.0.36
+python-multipart==0.0.37
 PyYAML==6.0.5
 referencing==0.37.0
 respx==0.23.1
