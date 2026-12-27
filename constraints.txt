@@ -23,7 +23,7 @@ httpx2==2.18.1
 idna==3.22
 iniconfig==2.3.1
 itsdangerous==2.2.0
-jiter==0.20.1
+jiter==0.21.0
 jsonschema==4.26.0
 jsonschema-specifications==2025.9.1
 openai==3.72.0
