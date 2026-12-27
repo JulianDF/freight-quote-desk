@@ -3,7 +3,7 @@
 # Base image: a tag, so security patches arrive with each rebuild. To pin it byte for byte, resolve the
 # digest yourself (`docker buildx imagetools inspect python:3.12-slim`) and write
 # `FROM python:3.12-slim@sha256:<digest>`; refresh it on a schedule (Dependabot's docker ecosystem can).
-FROM python:3.12-slim
+FROM python:3.15-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1
 WORKDIR /app
