@@ -69,7 +69,7 @@ The primary model was set to a name that does not exist. The API answered 404 (`
 1. The API rejected the extraction schema: `400 The compiled grammar is too large, which would cause performance issues.` This happened with the schema as produced by `anthropic.transform_schema`, on both models, so every email would have ended as "unreadable". Probing with tiny calls showed the cost came from optional properties and from the 40 nullable `source` and `quote` strings. Fix: every property is marked required (nullable values stay nullable), and `source` and `quote` are sent as plain strings where an empty string means "not stated". `restore_nulls` turns the empty strings back into null before validation, so the parsed result is the same as before.
 2. Thinking tokens were reported as 0. Real usage carries `output_tokens_details.thinking_tokens` (part of `output_tokens`). The provider now reads it into `reasoning_tokens`.
 
-Regression tests for both are in `tests/test_providers.py` (stub responses shaped like the real ones; no network or key).
+Regression tests for both are in `tests/test_providers.py`.
 
 ### Usage and cost
 
